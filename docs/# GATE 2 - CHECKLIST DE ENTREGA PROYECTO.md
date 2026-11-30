@@ -16,7 +16,7 @@
 ## 3. Calidad de recuperación y citación - 15%
 
 - [x] Medí precisión y exhaustividad con preguntas de mi propio corpus.
-- [ ] Las respuestas citan sus fuentes y puedo abrirlas para comprobar que respaldan lo que se afirma.
+- [x] Las respuestas citan sus fuentes y puedo abrirlas para comprobar que respaldan lo que se afirma.
 
 ## 4. Personalización justificada - 15%
 
@@ -30,10 +30,10 @@
 
 ## 6. Costo, latencia y checklist operativo - 10%
 
-- [ ] Registré la latencia y el costo por consulta.
-- [ ] El README explica cómo instalar, indexar y ejecutar una consulta para comprobar el flujo.
+- [x] Registré la latencia y el costo por consulta.
+- [x] El README explica cómo instalar, indexar y ejecutar una consulta para comprobar el flujo.
 
 ## Opcionales
 
 - [ ] Integración con un agente con  memoria.
-- [ ] Uso de LangGraph.
+- [x] Uso de LangGraph.

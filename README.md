@@ -126,6 +126,64 @@ Todos los comandos se ejecutan desde la raíz del repositorio.
 - **Consistencia:** 3/3 respuestas JSON válidas en cada uno de los 3 prompts del banco.
 - **Benchmark:** `gemini-3.5-flash-lite` obtuvo 7,28 s de latencia promedio, con el mejor equilibrio entre detalle normativo y costo. El detalle está en `docs/decision-arquitectura.md`.
 
+## Servicio del Gate 2 (`src/servicio_rag.py`)
+
+Servicio RAG de orientación sobre trámites y beneficios, completo en un solo archivo: no importa otros módulos de `src/`. Usa `corpus_tramites.txt` y guarda su índice en `indice_gate2/`. Todos los comandos se ejecutan desde la raíz del repositorio.
+
+### Instalar y configurar
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+En `.env`, escribe tu llave de Gemini en `API_KEY`. El servicio la copia a `GOOGLE_API_KEY` si esta no está definida; si ya tienes una `GOOGLE_API_KEY`, se usa esa. El archivo `.env` no se sube al repositorio.
+
+### Indexar y hacer una consulta
+
+```bash
+python src/servicio_rag.py indexar
+python src/servicio_rag.py "¿Qué requisitos pide el subsidio de agua potable?"
+```
+
+- `indexar` imprime `Fragmentos en el indice: 13` (uno por sección del corpus). Usa la API de embeddings solo si el índice está vacío; si ya tiene documentos no hace nada, tampoco cuando el corpus cambió.
+- La consulta imprime los eventos JSON, la respuesta y la lista `Fuentes:` con la sección y las líneas de `corpus_tramites.txt` (y la URL oficial en los beneficios). Para comprobar el flujo, abre esas líneas y revisa que respalden la respuesta.
+- Un correo o un RUT escritos en la consulta se reemplazan antes de llamar a la API. Otros datos personales no se detectan: no los escribas.
+
+### Latencia y costo por consulta
+
+Cada evento se agrega a `docs/logging_gate2.jsonl`. El evento `consulta_terminada` comparte el `trace_id` de la consulta e incluye:
+
+- `latencia_ms`: tiempo de recuperación y generación.
+- `costo_generacion_usd`: costo estimado a partir de los tokens reales del evento `consumo_llm`. Es `0.0` si no se llamó al modelo y `null` en modo simulado o si no hay tokens.
+- `modo`: `real`, `simulado` o `sin_llamada`.
+
+Tarifa **referencial, por confirmar**, de `gemini-3.5-flash-lite` (nivel pagado estándar): 0.30 USD por millón de tokens de entrada y 2.50 USD por millón de salida, incluidos los de razonamiento. Fuente: https://ai.google.dev/gemini-api/docs/pricing, consultada el 30-11-2026 mediante búsqueda. **El costo no incluye los embeddings.** Hay una corrida documentada en `docs/corrida_gate2.txt`.
+
+### Otros comandos
+
+| Comando | Qué hace | Usa la API | Escribe en |
+|---|---|---|---|
+| `python src/servicio_rag.py evaluar` | Precisión y exhaustividad de la recuperación | Sí (embeddings) | `docs/resultados_evaluacion_gate2.txt` |
+| `python src/servicio_rag.py inyeccion` | Prueba el filtro contra prompt injection | No | `docs/prueba_inyeccion_gate2.txt`, log |
+| `python src/servicio_rag.py versiones` | Versiones del prompt y cuál está activa | No | `docs/versiones_prompt_gate2.json` |
+| `python src/servicio_rag.py matriz` | Matriz de riesgos | No | `docs/matriz_riesgos_gate2.json` y `.md` |
+| `python src/servicio_rag.py aprobar` | Supervisión humana: pausa y pregunta si activar la versión propuesta del prompt | No | `docs/aprobaciones_prompt_gate2.jsonl`, log |
+
+`aprobar` espera `s` o `n` durante 180 segundos en una consola interactiva (macOS o Linux). Sin consola o sin respuesta no aprueba.
+
+### Pruebas
+
+```bash
+python -m pytest tests -v
+```
+
+Las pruebas del servicio (`tests/test_gate2.py` y `tests/test_servicio_rag.py`) usan modelo y embeddings simulados.
+
+---
+
 ## Reglas que se mantienen durante todo el programa
 
 - Ningún secreto (contraseña, llave de API, token) va escrito directamente en el código ni en ningún archivo que se suba al repositorio.

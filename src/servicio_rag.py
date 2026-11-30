@@ -20,6 +20,7 @@ import os
 import re
 import select
 import sys
+import time
 import uuid
 from datetime import date, datetime
 from pathlib import Path
@@ -49,6 +50,11 @@ COLECCION = "asistente_social"
 MODELO = "gemini-3.5-flash-lite"
 MODELO_EMBEDDINGS = "models/gemini-embedding-001"
 K = 3
+#Tarifa referencial, por confirmar: gemini-3.5-flash-lite, nivel pagado estandar, USD por millon de tokens.
+#La salida incluye los tokens de razonamiento. No cubre los embeddings de la consulta ni de la indexacion.
+#Fuente: https://ai.google.dev/gemini-api/docs/pricing (consultada el 30-11-2026 mediante busqueda)
+USD_MILLON_ENTRADA = 0.30
+USD_MILLON_SALIDA = 2.50
 SIN_RESPUESTA = "No tengo contexto confiable para responder esa consulta."
 REGISTRO = DOCS / "logging_gate2.jsonl"
 APROBACIONES = DOCS / "aprobaciones_prompt_gate2.jsonl"  #Una línea por decisión humana
@@ -186,6 +192,7 @@ def version_activa():
 #Devuelve (respuesta con sus fuentes, lista de fuentes). Sin contexto confiable no llama al modelo
 def responder(pregunta, vectorstore, modelo, k=K):
     token = trace_id_var.set("trace-" + uuid.uuid4().hex[:8])  #Antes de recuperar: una falla también se traza
+    inicio = time.perf_counter()
     try:
         activa = version_activa()
         pregunta_segura = ocultar_datos(pregunta)
@@ -194,7 +201,7 @@ def responder(pregunta, vectorstore, modelo, k=K):
 
         if detectar_inyeccion(pregunta):
             evento("consulta_bloqueada_por_inyeccion")
-            return terminar("sin_llamada", activa, SIN_RESPUESTA, [])
+            return terminar("sin_llamada", activa, SIN_RESPUESTA, [], inicio)
 
         documentos = vectorstore.similarity_search(pregunta_segura, k=k)
         limpios = [d for d in documentos if not detectar_inyeccion(d.page_content)]
@@ -204,7 +211,7 @@ def responder(pregunta, vectorstore, modelo, k=K):
         evento("contexto_filtrado", n_recuperados=len(documentos), n_limpios=len(limpios),
                n_descartados=len(documentos) - len(limpios))
         if not limpios:
-            return terminar("sin_llamada", activa, SIN_RESPUESTA, [])
+            return terminar("sin_llamada", activa, SIN_RESPUESTA, [], inicio)
 
         contexto = "\n\n".join(f"[{n}] {d.page_content}" for n, d in enumerate(limpios, 1))
         respuesta = modelo.invoke([
@@ -223,7 +230,7 @@ def responder(pregunta, vectorstore, modelo, k=K):
 
         referencias = "\n".join(f"[{n}] {fuente}" for n, fuente in enumerate(fuentes, 1))
         modo = "real" if isinstance(modelo, ChatGoogleGenerativeAI) else "simulado"
-        return terminar(modo, activa, f"{texto}\n\nFuentes:\n{referencias}", fuentes)
+        return terminar(modo, activa, f"{texto}\n\nFuentes:\n{referencias}", fuentes, inicio, uso)
     except Exception as error:
         evento("error", tipo=type(error).__name__)  #Sin el mensaje: podría traer contenido
         raise
@@ -231,8 +238,20 @@ def responder(pregunta, vectorstore, modelo, k=K):
         trace_id_var.reset(token)
 
 
-def terminar(modo, activa, respuesta, fuentes):
-    evento("consulta_terminada", modo=modo, prompt_huella=activa["huella"])
+#Solo hay costo con tokens reales; sin llamada al modelo es 0 y en modo simulado no se calcula
+def costo_generacion(modo, uso):
+    if modo == "sin_llamada":
+        return 0.0
+    entrada, salida = uso.get("input_tokens"), uso.get("output_tokens")
+    if modo != "real" or entrada is None or salida is None:
+        return None
+    return round((entrada * USD_MILLON_ENTRADA + salida * USD_MILLON_SALIDA) / 1_000_000, 8)
+
+
+def terminar(modo, activa, respuesta, fuentes, inicio, uso=None):
+    evento("consulta_terminada", modo=modo, prompt_huella=activa["huella"],
+           latencia_ms=round((time.perf_counter() - inicio) * 1000),
+           costo_generacion_usd=costo_generacion(modo, uso or {}))
     return respuesta, fuentes
 
 
@@ -408,11 +427,11 @@ RIESGOS = [
      "estado": "Filtro integrado y probado. Los patrones se pueden evadir (caso 4 de la prueba). Un descarte en una consulta solo queda en el log: no pausa la respuesta."},
     {"id": "G2", "probabilidad": 3, "impacto": 4,
      "riesgo": "La persona entiende que le corresponde un beneficio (SUF, agua potable, PGU, subsidio al empleo) y toma decisiones con esa idea",
-     "mitigacion": "El prompt activo exige usar solo el contexto y citar; el corpus declara que no los determina y cada sección de beneficio trae su fuente oficial.",
-     "supervision": PUNTO_APROBAR + "la persona revisa el diff y decide si activa la instrucción que prohíbe afirmar derechos.",
+     "mitigacion": "El prompt activo (aprobado el 30-11-2026) prohíbe afirmar derechos y exige citar; el corpus declara que no los determina y cada sección de beneficio trae su fuente oficial.",
+     "supervision": PUNTO_APROBAR + "la persona revisa el diff antes de activar una versión y confirma que mantiene esa prohibición.",
      "responsable": "Responsable de contenido",
      "evidencia": "corpus_tramites.txt, sección 9; docs/versiones_prompt_gate2.json",
-     "estado": "Parcial: la instrucción específica sobre beneficios está solo en la versión propuesta, hasta que se apruebe. No se revisa cada respuesta."},
+     "estado": "Parcial: la instrucción sobre beneficios está activa por aprobación humana, pero no se revisa cada respuesta."},
     {"id": "G3", "probabilidad": 3, "impacto": 4,
      "riesgo": "Los requisitos de un beneficio cambiaron y el asistente responde con información desactualizada",
      "mitigacion": "El corpus declara la fecha de consulta y cada respuesta lista la sección y, en los beneficios, la URL oficial.",
