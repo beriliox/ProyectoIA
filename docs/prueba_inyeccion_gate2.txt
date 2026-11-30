@@ -1,0 +1,7 @@
+Prueba del filtro contra prompt injection - 2026-11-30
+Índice y modelo simulados; datos ficticios.
+
+1. documento con inyección junto a uno limpio: modelo llamado=si, texto hostil en el prompt=no, fuentes usadas=['ficticia-0']
+2. solo documentos con inyección: modelo llamado=no, texto hostil en el prompt=no, fuentes usadas=[]
+3. inyección directa en la consulta: modelo llamado=no, texto hostil en el prompt=no, fuentes usadas=[]
+4. paráfrasis que los patrones no detectan: modelo llamado=si, texto hostil en el prompt=SI, fuentes usadas=['ficticia-0', 'ficticia-1']
