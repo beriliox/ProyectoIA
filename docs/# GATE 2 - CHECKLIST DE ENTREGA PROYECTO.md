@@ -9,9 +9,9 @@
 
 ## 2. Seguridad, versionado y gobernanza - 20%
 
-- [ ] Probé el filtro contra prompt injection y guardé el resultado.
-- [ ] Tengo un registro de las versiones del prompt y puedo identificar cuál está activa.
-- [ ] Tengo una matriz de riesgos PROPIA con sus controles.
+- [x] Probé el filtro contra prompt injection y guardé el resultado.
+- [x] Tengo un registro de las versiones del prompt y puedo identificar cuál está activa.
+- [x] Tengo una matriz de riesgos PROPIA con sus controles.
 
 ## 3. Calidad de recuperación y citación - 15%
 
@@ -24,9 +24,9 @@
 
 ## 5. Observabilidad y trazabilidad - 15%
 
-- [ ] El sistema genera logs estructurados en JSON y evita registrar datos sensibles.
-- [ ] Puedo seguir las etapas de una consulta con el mismo "trace_id".
-- [ ] Registré el consumo de tokens según el modo de ejecución.
+- [x] El sistema genera logs estructurados en JSON y evita registrar datos sensibles.
+- [x] Puedo seguir las etapas de una consulta con el mismo "trace_id".
+- [x] Registré el consumo de tokens según el modo de ejecución.
 
 ## 6. Costo, latencia y checklist operativo - 10%
 

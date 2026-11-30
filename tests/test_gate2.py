@@ -28,25 +28,10 @@ def ejecutar_servicio(pregunta):
 def crear_supervision():
 	"""Devuelve (app, entrada): tu grafo de supervision humana ya compilado con
 	checkpointer (Bloque 32) y el estado inicial con el que se invoca."""
-	# Demo: reemplaza este cuerpo por tu propio grafo.
-	from typing import TypedDict
-	from langgraph.graph import StateGraph, START, END
-	from langgraph.checkpoint.memory import InMemorySaver
-	from langgraph.types import interrupt
- 
-	class Estado(TypedDict):
-		huella_nueva: str
-		aprobado: bool
- 
-	def supervisar(estado: Estado):
-		return {"aprobado": interrupt({"motivo": "aprobar despliegue"})}
- 
-	grafo = StateGraph(Estado)
-	grafo.add_node("supervisar", supervisar)
-	grafo.add_edge(START, "supervisar")
-	grafo.add_edge("supervisar", END)
-	app = grafo.compile(checkpointer=InMemorySaver())
-	return app, {"huella_nueva": "abc123", "aprobado": False}
+	#Grafo del servicio real: activar la version propuesta del prompt (no escribe el registro de aprobaciones)
+	import servicio_rag
+
+	return servicio_rag.crear_supervision()
 # ===== FIN DE LA SECCION A ADAPTAR =====
  
  
