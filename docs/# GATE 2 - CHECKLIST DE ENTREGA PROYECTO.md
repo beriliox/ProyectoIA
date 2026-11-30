@@ -15,7 +15,7 @@
 
 ## 3. Calidad de recuperación y citación - 15%
 
-- [ ] Medí precisión y exhaustividad con preguntas de mi propio corpus.
+- [x] Medí precisión y exhaustividad con preguntas de mi propio corpus.
 - [ ] Las respuestas citan sus fuentes y puedo abrirlas para comprobar que respaldan lo que se afirma.
 
 ## 4. Personalización justificada - 15%

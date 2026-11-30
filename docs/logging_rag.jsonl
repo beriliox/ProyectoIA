@@ -64,3 +64,7 @@
 {"ts": "2026-11-30T01:07:13", "level": "INFO", "msg": "contexto filtrado", "trace_id": "trace-8ca012e0", "evento": "contexto_filtrado", "n_limpios": 3, "n_descartados": 0}
 {"ts": "2026-11-30T01:07:14", "level": "INFO", "msg": "consumo registrado", "trace_id": "trace-8ca012e0", "evento": "consumo_llm", "input_tokens": 372, "output_tokens": 94, "total_tokens": 466}
 {"ts": "2026-11-30T01:07:14", "level": "INFO", "msg": "respuesta generada", "trace_id": "trace-8ca012e0", "evento": "respuesta_generada", "chars_respuesta": 344, "respuesta_huella": "dc744370f73b", "fuentes_citadas": ["corpus_tramites.txt"]}
+{"ts": "2026-11-30T01:13:56", "level": "INFO", "msg": "consulta recibida", "trace_id": "trace-8ebcf64e", "evento": "consulta_recibida", "pregunta_len": 45, "pregunta_huella": "edc0ee30d26d", "n_recuperados": 3}
+{"ts": "2026-11-30T01:13:56", "level": "INFO", "msg": "contexto filtrado", "trace_id": "trace-8ebcf64e", "evento": "contexto_filtrado", "n_limpios": 3, "n_descartados": 0}
+{"ts": "2026-11-30T01:13:58", "level": "INFO", "msg": "consumo registrado", "trace_id": "trace-8ebcf64e", "evento": "consumo_llm", "input_tokens": 422, "output_tokens": 82, "total_tokens": 504}
+{"ts": "2026-11-30T01:13:58", "level": "INFO", "msg": "respuesta generada", "trace_id": "trace-8ebcf64e", "evento": "respuesta_generada", "chars_respuesta": 349, "respuesta_huella": "77afcb8bf4fe", "fuentes_citadas": ["corpus_tramites.txt, sección 10. Subsidio Único Familiar (SUF) (líneas 49-56) https://www.ventanillaunicasocial.gob.cl/ficha/97/subsidio-familiar"]}
