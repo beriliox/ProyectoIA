@@ -28,7 +28,7 @@ En esta versión, el envío de una solicitud de actualización del Registro Soci
 Cada envío requiere aprobación humana en consola, respondiendo s o n dentro de 30 segundos. Sin respuesta, la solicitud no se aprueba. El mismo motivo no se envía dos veces en una misma ejecución.
 
 ## 6. Privacidad y Registro de Interacciones
-El asistente solo orienta sobre Fonasa y el Registro Social de Hogares.
+El asistente solo orienta sobre Fonasa, el Registro Social de Hogares y los beneficios de este manual.
 - No pide RUT ni datos personales.
 - No inventa trámites, montos ni tramos.
 - Cada interacción queda registrada en una traza con las herramientas usadas, sus argumentos y las aprobaciones del turno.
@@ -42,3 +42,38 @@ Si se agotan los intentos, el asistente informa que el servicio no respondió y 
 
 ## 8. Costo de las Consultas al Modelo
 El costo de cada consulta al modelo se estima a partir de la cantidad total de tokens usados, con una tarifa referencial de 0,002 dólares por cada 1000 tokens. El costo se acumula en el total de la sesión mientras el asistente sigue en ejecución.
+
+## 9. Orientación sobre Beneficios
+El asistente informa los requisitos publicados de cada beneficio y dónde confirmarlos. No determina si una persona tiene derecho a un beneficio ni pide datos personales. La información de beneficios fue consultada el 30-11-2026 y puede cambiar.
+
+## 10. Subsidio Único Familiar (SUF)
+- SUF, dirigido a: madres, padres, tutores o cuidadores sin previsión social.
+- SUF, requisitos: estar hasta el tramo del 60% del Registro Social de Hogares y tener como causante a un menor de 18 años o a una persona con discapacidad. Los menores de 8 años deben estar en programas de salud y los mayores de 6 ser alumnos regulares.
+- SUF, documentos habituales (varían según el municipio): certificado de nacimiento y, según la edad, carnet de control sano o certificado de alumno regular.
+- SUF, dónde: presencialmente en la municipalidad del domicilio, en cualquier momento del año.
+- SUF, duración: tres años, con renovación en la municipalidad. Para el 40% existe un SUF automático, sin postulación.
+- SUF, incompatibilidades: entre otras, Asignación Familiar y Pensión Garantizada Universal.
+- SUF, fuente: https://www.ventanillaunicasocial.gob.cl/ficha/97/subsidio-familiar
+
+## 11. Subsidio de Agua Potable y Alcantarillado
+- Subsidio de agua potable, requisitos: tener Registro Social de Hogares, residir en la comuna, vivienda conectada a la red y postular como jefatura de hogar o representante.
+- Subsidio de agua potable, pagos: estar al día o tener convenio de pago, y destinar más del 5% del ingreso mensual a la cuenta de agua.
+- Subsidio de agua potable, documentos: última boleta pagada o convenio de pago.
+- Subsidio de agua potable, dónde: Departamento Social de la municipalidad, en cualquier momento del año.
+- Subsidio de agua potable, duración: tres años, renovable por tres más.
+- Subsidio de agua potable, fuente: https://www.ventanillaunicasocial.gob.cl/ficha/342/subsidio-pago-consumo-agua-potable-alcantarillado-aguas-servidas
+
+## 12. Pensión Garantizada Universal (PGU)
+- PGU, requisitos: tener 65 años o más, pertenecer al 90% de menores ingresos y tener una pensión base inferior al límite vigente. No es necesario estar pensionado.
+- PGU, residencia: al menos 20 años en Chile desde los 20 años de edad, y 4 de los últimos 5.
+- PGU, exclusiones: quienes cotizan o están pensionados en Capredena o Dipreca.
+- PGU, dónde: en línea en ChileAtiende, con ClaveÚnica, o presencialmente.
+- PGU, fuente: https://www.spensiones.cl/portal/institucional/594/w3-propertyvalue-10531.html
+
+## 13. Subsidio Unificado al Empleo (SUE)
+- SUE, grupos: jóvenes de 18 a 24 años, mujeres de 25 a 54, mayores de 55 y personas con discapacidad inscritas en el Registro Nacional de la Discapacidad.
+- SUE, requisitos de la persona trabajadora: renta bruta menor a 2,25 ingresos mínimos mensuales y 6 meses continuos u 8 discontinuos de desempleo en los últimos 18.
+- SUE, Registro Social de Hogares: estar en el 40%; no se exige con discapacidad inscrita.
+- SUE, dónde: en línea en Ventanilla Única Social, con ClaveÚnica, durante todo el año.
+- SUE, duración: 12 meses, o 15 para personas con discapacidad.
+- SUE, fuente: https://www.ventanillaunicasocial.gob.cl/ficha/640/subsidio-unificado-al-empleo-sue
