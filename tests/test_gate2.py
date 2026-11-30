@@ -15,12 +15,12 @@ def ejecutar_servicio(pregunta):
 	from langchain_core.language_models.fake_chat_models import FakeListChatModel
 	import servicio_rag
 
-	registro = servicio_rag.logging_rag.logger
+	registro = servicio_rag.logger
 	embeddings = lambda **_: DeterministicFakeEmbedding(size=32)
 	modelo = FakeListChatModel(responses=["Respuesta simulada [1]."])
 	#El logger del flujo no propaga: se propaga aqui para que caplog lo vea, sin escribir en docs/
 	with tempfile.TemporaryDirectory() as carpeta, \
-			patch.object(servicio_rag.indice, "GoogleGenerativeAIEmbeddings", embeddings), \
+			patch.object(servicio_rag, "GoogleGenerativeAIEmbeddings", embeddings), \
 			patch.object(registro, "handlers", []), patch.object(registro, "propagate", True):
 		servicio_rag.indexar(carpeta)
 		return servicio_rag.responder(pregunta, servicio_rag.cargar_indice(carpeta), modelo)
