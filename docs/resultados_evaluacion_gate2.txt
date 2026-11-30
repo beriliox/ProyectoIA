@@ -1,0 +1,29 @@
+Fecha: 2026-11-30
+Configuracion: 13 fragmentos (uno por seccion), k=3
+
+precision  recall  pregunta -> recuperados | relevantes
+0.33  1.00  ¿Dónde actualizo mi tramo de Fonasa? -> ['sec_1', 'sec_2', 'sec_6'] | ['sec_1']
+0.33  1.00  ¿En qué sitio actualizo los datos de mi hogar en el registro social? -> ['sec_2', 'sec_5', 'sec_4'] | ['sec_2']
+0.33  1.00  Somos cinco en la casa, ¿cómo se saca el ingreso de cada uno? -> ['sec_3', 'sec_5', 'sec_10'] | ['sec_3']
+0.33  1.00  ¿El asistente me dice en qué tramo quedo? -> ['sec_1', 'sec_6', 'sec_3'] | ['sec_3']
+0.33  1.00  ¿Puedo corregir algo que anoté sobre mi familia? -> ['sec_4', 'sec_5', 'sec_2'] | ['sec_4']
+0.67  1.00  ¿Puedo poner mi RUT en una nota? -> ['sec_4', 'sec_6', 'sec_12'] | ['sec_4', 'sec_6']
+0.33  1.00  ¿Por qué motivos puedo pedir que actualicen mi registro social? -> ['sec_5', 'sec_2', 'sec_1'] | ['sec_5']
+0.33  1.00  ¿Quién tiene que autorizar el envío de una solicitud? -> ['sec_5', 'sec_4', 'sec_9'] | ['sec_5']
+0.33  1.00  ¿Qué pasa si el servicio se demora en contestar? -> ['sec_7', 'sec_5', 'sec_2'] | ['sec_7']
+0.33  1.00  ¿Cuánto cuesta cada consulta al modelo? -> ['sec_8', 'sec_7', 'sec_6'] | ['sec_8']
+0.33  1.00  ¿Queda registro de lo que pregunto? -> ['sec_6', 'sec_4', 'sec_5'] | ['sec_6']
+0.33  1.00  ¿El asistente decide si me corresponde un beneficio? -> ['sec_9', 'sec_6', 'sec_3'] | ['sec_9']
+0.33  1.00  ¿Qué requisitos pide el Subsidio Único Familiar? -> ['sec_10', 'sec_13', 'sec_11'] | ['sec_10']
+0.33  1.00  ¿Dónde postulo al SUF y qué documentos llevo? -> ['sec_10', 'sec_13', 'sec_12'] | ['sec_10']
+0.33  1.00  ¿Cuánto dura el SUF y con qué beneficios no es compatible? -> ['sec_10', 'sec_13', 'sec_9'] | ['sec_10']
+0.33  1.00  ¿Qué requisitos pide el subsidio de agua potable? -> ['sec_11', 'sec_10', 'sec_13'] | ['sec_11']
+0.33  1.00  ¿Dónde pido la ayuda para pagar el agua y por cuánto tiempo dura? -> ['sec_11', 'sec_10', 'sec_9'] | ['sec_11']
+0.33  1.00  ¿Qué edad y residencia exige la PGU? -> ['sec_12', 'sec_10', 'sec_13'] | ['sec_12']
+0.33  1.00  Estoy pensionado en Capredena, ¿puedo recibir la PGU? -> ['sec_12', 'sec_10', 'sec_13'] | ['sec_12']
+0.33  1.00  ¿Quiénes pueden pedir el subsidio al empleo? -> ['sec_13', 'sec_10', 'sec_11'] | ['sec_13']
+0.33  1.00  ¿En qué tramo del Registro Social debo estar para el subsidio al empleo? -> ['sec_13', 'sec_10', 'sec_11'] | ['sec_13']
+0.33  1.00  ¿Dónde postulo al subsidio al empleo y cuántos meses dura? -> ['sec_13', 'sec_10', 'sec_11'] | ['sec_13']
+
+preguntas: 22
+promedio -> precision: 0.348 (maximo posible con k=3: 0.348)  recall: 1.000
