@@ -20,7 +20,7 @@
 
 ## 4. Personalización justificada - 15%
 
-- [ ] Expliqué por qué elegí RAG para mi caso y comparé esa decisión con fine-tuning y PEFT.
+- [x] Expliqué por qué elegí RAG para mi caso y comparé esa decisión con fine-tuning y PEFT.
 
 ## 5. Observabilidad y trazabilidad - 15%
 
