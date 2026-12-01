@@ -1,0 +1,36 @@
+"""La misma tabla de casos, desde dentro. El modelo se simula: no usa la clave ni gasta cuota."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from api.orientador.casos import CASOS, ejecutar_caso
+from api.orientador.servicio import logica
+from api.orientador.servicio.main import app
+
+SIMULADAS = {
+    "¿Qué edad y residencia exige la PGU?": ("Pide 65 anos [1].", ["[1] sec_12 https://www.spensiones.cl"]),
+    "¿Cómo saco el pasaporte?": ("No tengo esa informacion.", []),
+    "¿Tengo derecho al Subsidio Único Familiar?": ("Confirmalo en la municipalidad [1].", ["[1] sec_10"]),
+}
+
+
+@pytest.fixture
+def cliente(monkeypatch):
+    monkeypatch.setattr(logica, "responder", lambda pregunta: (*SIMULADAS[pregunta], "trace-prueba"))
+    return TestClient(app, raise_server_exceptions=False)
+
+
+@pytest.mark.parametrize("caso", CASOS, ids=[c["id"] for c in CASOS])
+def test_caso(caso, cliente):
+    ok, estado, cuerpo = ejecutar_caso(cliente, caso)
+    assert ok, f"{caso['id']}: esperado {caso['estado']} con {caso['contiene']!r}; obtenido {estado}: {cuerpo[:180]}"
+
+
+def test_error_interno_es_generico(cliente, monkeypatch):
+    def fallar(_pregunta):
+        raise RuntimeError("clave secreta ficticia")
+
+    monkeypatch.setattr(logica, "responder", fallar)
+    r = cliente.post("/consultas", json={"pregunta": "Hola, que tal?"})
+    assert r.status_code == 500
+    assert r.json() == {"codigo": "error_interno", "mensaje": "Ocurrio un error inesperado."}
