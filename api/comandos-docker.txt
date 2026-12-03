@@ -34,3 +34,8 @@ docker rm servidor-web primer-contenedor
 #-t le agrega una etiqueta y le asignamos el nombre de api-clase con versión (para luego llamarlo)
 #el punto al final dice que en esta misma carpeta busque el Dockerfile
 docker build --progress=plain -t api-clase:0.1 .
+
+
+--
+docker build --progress=plain -t api-clase:0.2 .
+docker run -d --name mi-api -p 8000:8000 api-clase:0.2
