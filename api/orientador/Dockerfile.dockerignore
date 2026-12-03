@@ -1,0 +1,14 @@
+.git
+.venv
+venv
+.env
+credenciales.json
+*
+!api/orientador/__init__.py
+!api/orientador/requirements.txt
+!api/orientador/servicio
+!src/servicio_rag.py
+!corpus_tramites.txt
+!indice_gate2
+**/__pycache__
+**/*.pyc
