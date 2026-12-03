@@ -1,6 +1,6 @@
-# Orientador: servicio FastAPI, pruebas y contenedor
+# Orientador: servicio FastAPI, pruebas, contenedor y Compose (Bloques 36 a 38)
 
-Servicio FastAPI del orientador de trámites y beneficios, con entradas validadas, un único formato de error y una tabla de casos que se ejecuta desde dentro (pytest) y desde fuera (HTTP). Se puede ejecutar en local o empaquetado en un contenedor de Docker.
+Servicio FastAPI del orientador de trámites y beneficios, con entradas validadas, un único formato de error y una tabla de casos que se ejecuta desde dentro (pytest) y desde fuera (HTTP). Se puede ejecutar en local, empaquetado en un contenedor de Docker o junto con una interfaz web mediante Docker Compose.
 
 Su lógica (`servicio/logica.py` de esta carpeta) consulta el RAG del Gate 2 (`src/servicio_rag.py`) y deja solo las fuentes que respaldan la respuesta.
 
@@ -60,6 +60,64 @@ Si el puerto 8000 está ocupado (por ejemplo, por `uvicorn` local), detén ese p
 
 Qué contiene la imagen: `servicio/` de esta carpeta, `src/servicio_rag.py`, `corpus_tramites.txt` e `indice_gate2/`, sobre `python:3.14-slim` y con un usuario sin privilegios. No lleva `.env`, `.git`, el entorno virtual ni las pruebas. Si cambias el corpus, vuelve a indexar y a construir la imagen.
 
+## Ejecutar con Docker Compose (Bloque 38)
+
+Levanta con un comando dos servicios: la **API** del orientador y una **interfaz** web mínima que la consulta. Todos los comandos de esta sección se ejecutan desde `api/orientador/` (a diferencia de la sección anterior, que parte de la raíz). Compose construye la imagen de la API con el mismo `Dockerfile` del Bloque 37 y la interfaz con `interfaz/Dockerfile`; la API queda en el puerto 8001 y la interfaz en el 8081, así no chocan con el contenedor `orientador` de la sección anterior (8000).
+
+Requisitos:
+
+- Docker con Compose (`docker compose version`).
+- Los puertos **8001** y **8081** libres en tu equipo.
+- La carpeta `indice_gate2/` en la raíz del repositorio. Está en `.gitignore`: en un clon nuevo se genera antes con `python src/servicio_rag.py indexar` (necesita la clave).
+- Una clave de la API de Gemini.
+
+La interfaz (`interfaz/main.py`) sirve una página con un campo de texto y reenvía la pregunta a `POST /consultas` de la API por la red interna de Compose, con un plazo de 60 s porque el modelo puede tardar; los errores de la API (por ejemplo el 422) los devuelve sin cambios, y si la API no responde contesta `502 api_no_disponible`.
+
+Configuración:
+
+1. Copia la plantilla: `cp .env.example .env`
+2. Completa `API_KEY` en `.env`. Es un **secreto**: el archivo `.env` no se sube a git y la clave nunca entra en las imágenes, solo en el contenedor al arrancar.
+
+| Variable | Servicio | Tipo | Dónde se define |
+|---|---|---|---|
+| `API_KEY` | api | Secreto | `.env` |
+| `API_URL` | interfaz | Configuración | `compose.yml` (`http://api:8000`) |
+
+Con `API_KEY` vacía los servicios arrancan, pero las consultas fallan con error 500. Si ya tienes la clave en el `.env` de la raíz del repositorio, puedes usarlo sin copiarlo agregando `--env-file ../../.env` a los comandos `docker compose`.
+
+Arrancar (la primera construcción tarda varios minutos):
+
+```bash
+docker compose up -d --build --wait
+```
+
+Cuando termine, la solución queda en estas direcciones:
+
+- API y su documentación: http://127.0.0.1:8001/docs
+- Interfaz web: http://127.0.0.1:8081
+
+Comprobar que funciona:
+
+1. `docker compose ps` debe mostrar `api` e `interfaz` en `healthy` (ejemplo en `docs/docker-compose-orientador.png`).
+2. `curl -s http://127.0.0.1:8001/salud` responde `{"estado":"ok"}`.
+3. `curl -s http://127.0.0.1:8081/salud` responde `{"estado":"ok","api":"http://api:8000"}`.
+4. En http://127.0.0.1:8081 escribe "¿Qué edad y residencia exige la PGU?" y pulsa Preguntar: debe aparecer una orientación con citas como `[1]` y la lista de `fuentes`.
+5. Una pregunta de menos de 3 caracteres, como `a`, devuelve el error `entrada_invalida`: la interfaz transmite el 422 de la API sin cambios.
+
+Detener (elimina contenedores y red, y deja las imágenes):
+
+```bash
+docker compose down
+```
+
+Problemas frecuentes:
+
+- **`Bind for 0.0.0.0:8001 failed: port is already allocated`.** Otro programa usa el puerto. Detenlo o cambia el número de la izquierda en `ports` de `compose.yml` (y las direcciones de este README).
+- **La consulta responde 500 `error_interno`.** Falta `API_KEY` o es inválida. Completa `.env` y recrea los contenedores con `docker compose up -d`: las variables se fijan al crear el contenedor.
+- **La interfaz responde 502 `api_no_disponible`.** La API no está disponible: revisa `docker compose logs api`.
+- **`COPY indice_gate2/ ... not found` al construir.** Falta el índice en la raíz del repositorio; genéralo como se indica en los requisitos.
+- **La interfaz responde 404 a toda pregunta.** `API_URL` apunta a `localhost`; dentro de Compose debe ser `http://api:8000`, el nombre del servicio.
+
 ## Endpoints
 
 | Petición | Comportamiento |
@@ -84,6 +142,10 @@ Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el
 | `requirements.txt` y `requirements-dev.txt` | Dependencias de ejecución (las de la imagen) y de prueba, con versión fija |
 | `verificar_dockerfile.py` | Comprueba 7 reglas del Dockerfile sin construir la imagen |
 | `verificar_imagen.py` | Arranca la imagen, comprueba salud, usuario, contenido y la tabla de casos, y elimina el contenedor |
+| `compose.yml` | Describe los dos servicios, sus puertos, variables y el orden de arranque (la API se construye con la raíz del repositorio como contexto) |
+| `interfaz/` | Segundo servicio de Compose: `main.py`, `Dockerfile`, `requirements.txt` y `.dockerignore` |
+| `.env.example` | Plantilla de variables de Compose, sin valores secretos |
+| `docs/docker-compose-orientador.png` | Captura de `docker compose ps` con los servicios sanos |
 
 ## Límites
 
@@ -91,3 +153,6 @@ Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el
 - `verificar_imagen.py` hace consultas reales, así que gasta cuota del modelo en cada ejecución.
 - En pytest el modelo está simulado: prueba el contrato HTTP, no la calidad de las respuestas. La evidencia con el modelo real es la ejecución por HTTP.
 - Los casos V-01 a V-03 dependen de la redacción del modelo y pueden variar entre ejecuciones.
+- En Compose la clave entra por `API_KEY` al crear el contenedor: si cambias `.env`, recrea los servicios con `docker compose up -d`. Las variables no son una caja fuerte: quien tenga acceso a Docker en tu equipo las lee con `docker inspect`.
+- `docker compose config` sin `--quiet` imprime la clave ya resuelta: no pegues su salida en informes ni capturas.
+- La interfaz es un prototipo mínimo: no tiene pruebas propias y no guarda historial.

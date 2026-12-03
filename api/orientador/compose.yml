@@ -1,0 +1,23 @@
+name: orientador                    # Prefijo de los contenedores y de la red privada
+
+services:
+  api:                              # Backend: el servicio FastAPI del orientador (RAG + Gemini)
+    build:
+      context: ../..                # El Dockerfile copia src/, corpus e indice desde la raiz del repositorio
+      dockerfile: api/orientador/Dockerfile
+    image: orientador/api:0.2
+    environment:                    # Se entrega al arrancar; la clave nunca entra en la imagen
+      API_KEY: ${API_KEY:-}
+    ports:
+      - "8001:8000"                 # Puerto 8001 de tu equipo -> 8000 del contenedor
+
+  interfaz:                         # Segundo servicio: pagina minima que consulta a la API
+    build: ./interfaz
+    image: orientador/interfaz:0.1
+    environment:
+      API_URL: http://api:8000      # Dentro de la red de Compose se usa el nombre del servicio
+    ports:
+      - "8081:8000"                 # Puerto 8081 de tu equipo -> 8000 de la interfaz
+    depends_on:
+      api:
+        condition: service_healthy  # Espera al HEALTHCHECK de la API (/salud)
