@@ -84,7 +84,7 @@ Configuración:
 | `API_URL` | interfaz | Configuración | `compose.yml` (`http://api:8000`) |
 | `POSTGRES_PASSWORD` | db y api | Secreto | `.env` |
 | `POSTGRES_USER`, `POSTGRES_DB` | db y api | Configuración | `.env` (por omisión `orientador`) |
-| `DATABASE_URL` | api | Derivada | `compose.yml` (se arma con las tres variables `POSTGRES_*`; no se escribe a mano) |
+| `POSTGRES_HOST`, `POSTGRES_PORT` | api | Configuración | `compose.yml` (`db` y `5432`); desde tu equipo el valor por omisión es `127.0.0.1:5433` |
 
 Con `API_KEY` vacía los servicios arrancan, pero las consultas fallan con error 500. Compose lee por sí solo el `.env` de esta carpeta (`api/orientador/.env`). Si usas el `.env` de la raíz del repositorio con `--env-file ../../.env`, debe traer también `POSTGRES_PASSWORD`.
 
@@ -222,6 +222,39 @@ Límites conocidos del módulo:
 - Si quitas un PDF de `docs/`, `indexar` no borra sus chunks del índice: borra `indice_pdf/` y reindexa.
 - El contenedor todavía no crea la carpeta `logs/` ni indexa los PDF; el módulo se prueba desde el entorno local.
 
+## Base de datos: historial por alias (PostgreSQL)
+
+Cubre RF-08 y RNF-08 de la ficha: el historial se crea con un alias y **consentimiento**, entrega un código (`XXXX-XXXX-XXXX`) que se muestra una sola vez, se consulta y se borra con él, y no pide RUT, correo ni contraseña. El RUT y el correo se ocultan antes de guardar, y del código solo se guarda su huella. Todavía no hay endpoints en la API: se usa desde Python (`servicio/historial.py`).
+
+| Tabla | Columnas |
+|---|---|
+| `historiales` | `alias`, `codigo_huella`, `consentimiento_en` |
+| `consultas` | `historial_id`, `pregunta`, `respuesta`, `fuentes`, `creada_en` |
+
+Levantar la base (desde `api/orientador/`; Compose lee `.env`, donde `POSTGRES_PASSWORD` es obligatoria):
+
+```bash
+docker compose up -d --wait db
+```
+
+Crear o actualizar las tablas (desde la **raíz** del repositorio, con el entorno activado y `pip install -r api/orientador/requirements.txt`):
+
+```bash
+alembic -c api/orientador/alembic.ini upgrade head     # aplica las migraciones pendientes
+alembic -c api/orientador/alembic.ini current          # muestra la versión aplicada (0001)
+```
+
+Ver las tablas y probar:
+
+```bash
+docker compose -f api/orientador/compose.yml exec db psql -U orientador -d orientador -c '\dt'
+python -m pytest -q api/orientador/tests/test_historial.py      # usa SQLite temporal: no necesita Postgres
+```
+
+Cambiar el esquema: edita los modelos de `servicio/historial.py`, genera la migración con `alembic -c api/orientador/alembic.ini revision --autogenerate -m "descripcion"`, revísala y aplícala con `upgrade head`.
+
+Respaldo y reinicio: los datos viven en el volumen `postgres_data` y sobreviven a `docker compose down`. `docker compose down -v` **los borra** (junto con el índice de PDF). Para respaldar: `docker compose exec db pg_dump -U orientador orientador > respaldo.sql`.
+
 ## Endpoints
 
 | Petición | Comportamiento |
@@ -243,6 +276,9 @@ Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el
 | `servicio/documentos_pdf.py` | Módulo PDF: leer, trocear, embeddings, Chroma, recuperación y comandos `chunks`, `indexar`, `consultar` y `preguntar` |
 | `servicio/rag_pdf.py` | RAG propio sobre el índice de PDF: filtro de inyección, datos personales ocultos, prompt, citas y traza |
 | `servicio/trazas.py` | Trazas por consulta en JSONL y visor por consola (`ultimas`, `ver`, `resumen`) |
+| `servicio/bd.py` y `servicio/historial.py` | Conexión a PostgreSQL y el historial por alias (modelos y operaciones) |
+| `alembic.ini` y `migraciones/` | Migraciones versionadas de la base de datos |
+| `tests/test_historial.py` | Criterios CA-06, CA-07, CA-08 y CA-16, y que la migración coincida con los modelos |
 | `tests/test_pdf.py`, `tests/test_rag_pdf.py` y `tests/test_trazas.py` | Pruebas del módulo PDF con embeddings y modelo falsos |
 | `cliente_externo.py` | La misma tabla por HTTP |
 | `registrar_pruebas.py` | Exige 3 válidos, 5 inválidos y los estados 404, 405 y 422; guarda `docs/registro_pruebas.md` |
