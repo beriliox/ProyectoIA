@@ -62,12 +62,12 @@ Qué contiene la imagen: `servicio/` de esta carpeta, `src/servicio_rag.py`, `co
 
 ## Ejecutar con Docker Compose (Bloque 38)
 
-Levanta con un comando dos servicios: la **API** del orientador y una **interfaz** web mínima que la consulta. Todos los comandos de esta sección se ejecutan desde `api/orientador/` (a diferencia de la sección anterior, que parte de la raíz). Compose construye la imagen de la API con el mismo `Dockerfile` del Bloque 37 y la interfaz con `interfaz/Dockerfile`; la API queda en el puerto 8001 y la interfaz en el 8081, así no chocan con el contenedor `orientador` de la sección anterior (8000).
+Levanta con un comando tres servicios: la **API** del orientador, una **interfaz** web mínima que la consulta y una base de datos **Postgres** (`db`). Todos los comandos de esta sección se ejecutan desde `api/orientador/` (a diferencia de la sección anterior, que parte de la raíz). Compose construye la imagen de la API con el mismo `Dockerfile` del Bloque 37 y la interfaz con `interfaz/Dockerfile`; la API queda en el puerto 8001 y la interfaz en el 8081, así no chocan con el contenedor `orientador` de la sección anterior (8000). Hay dos redes privadas: `frontal` (interfaz y API) y `datos` (API y base de datos), de modo que la interfaz no llega a Postgres.
 
 Requisitos:
 
 - Docker con Compose (`docker compose version`).
-- Los puertos **8001** y **8081** libres en tu equipo.
+- Los puertos **8001**, **8081** y **5433** libres en tu equipo (la base de datos se publica solo en `127.0.0.1:5433`; el 5432 se evita porque un Postgres local suele usarlo).
 - La carpeta `indice_gate2/` en la raíz del repositorio. Está en `.gitignore`: en un clon nuevo se genera antes con `python src/servicio_rag.py indexar` (necesita la clave).
 - Una clave de la API de Gemini.
 
@@ -76,14 +76,17 @@ La interfaz (`interfaz/main.py`) sirve una página con un campo de texto y reenv
 Configuración:
 
 1. Copia la plantilla: `cp .env.example .env`
-2. Completa `API_KEY` en `.env`. Es un **secreto**: el archivo `.env` no se sube a git y la clave nunca entra en las imágenes, solo en el contenedor al arrancar.
+2. Completa `API_KEY` y `POSTGRES_PASSWORD` en `.env` (`POSTGRES_USER` y `POSTGRES_DB` valen `orientador` por omisión). Sin `POSTGRES_PASSWORD`, Compose se niega a arrancar. Es un **secreto**: el archivo `.env` no se sube a git y la clave nunca entra en las imágenes, solo en el contenedor al arrancar.
 
 | Variable | Servicio | Tipo | Dónde se define |
 |---|---|---|---|
 | `API_KEY` | api | Secreto | `.env` |
 | `API_URL` | interfaz | Configuración | `compose.yml` (`http://api:8000`) |
+| `POSTGRES_PASSWORD` | db y api | Secreto | `.env` |
+| `POSTGRES_USER`, `POSTGRES_DB` | db y api | Configuración | `.env` (por omisión `orientador`) |
+| `DATABASE_URL` | api | Derivada | `compose.yml` (se arma con las tres variables `POSTGRES_*`; no se escribe a mano) |
 
-Con `API_KEY` vacía los servicios arrancan, pero las consultas fallan con error 500. Si ya tienes la clave en el `.env` de la raíz del repositorio, puedes usarlo sin copiarlo agregando `--env-file ../../.env` a los comandos `docker compose`.
+Con `API_KEY` vacía los servicios arrancan, pero las consultas fallan con error 500. Compose lee por sí solo el `.env` de esta carpeta (`api/orientador/.env`). Si usas el `.env` de la raíz del repositorio con `--env-file ../../.env`, debe traer también `POSTGRES_PASSWORD`.
 
 Arrancar (la primera construcción tarda varios minutos):
 
@@ -98,13 +101,15 @@ Cuando termine, la solución queda en estas direcciones:
 
 Comprobar que funciona:
 
-1. `docker compose ps` debe mostrar `api` e `interfaz` en `healthy` (ejemplo en `docs/docker-compose-orientador.png`).
+1. `docker compose ps` debe mostrar `db`, `api` e `interfaz` en `healthy` (ejemplo en `docs/docker-compose-orientador.png`).
 2. `curl -s http://127.0.0.1:8001/salud` responde `{"estado":"ok"}`.
 3. `curl -s http://127.0.0.1:8081/salud` responde `{"estado":"ok","api":"http://api:8000"}`.
 4. En http://127.0.0.1:8081 escribe "¿Qué edad y residencia exige la PGU?" y pulsa Preguntar: debe aparecer una orientación con citas como `[1]` y la lista de `fuentes`.
 5. Una pregunta de menos de 3 caracteres, como `a`, devuelve el error `entrada_invalida`: la interfaz transmite el 422 de la API sin cambios.
 
-Detener (elimina contenedores y red, y deja las imágenes):
+Datos que persisten: los volúmenes `postgres_data` (Postgres) e `indice_pdf` (índice vectorial de los PDF) sobreviven a `docker compose down`; solo se borran con `docker compose down -v`.
+
+Detener (elimina contenedores y redes, y deja las imágenes y los volúmenes):
 
 ```bash
 docker compose down
@@ -114,6 +119,8 @@ Problemas frecuentes:
 
 - **`Bind for 0.0.0.0:8001 failed: port is already allocated`.** Otro programa usa el puerto. Detenlo o cambia el número de la izquierda en `ports` de `compose.yml` (y las direcciones de este README).
 - **La consulta responde 500 `error_interno`.** Falta `API_KEY` o es inválida. Completa `.env` y recrea los contenedores con `docker compose up -d`: las variables se fijan al crear el contenedor.
+- **`required variable POSTGRES_PASSWORD is missing a value`.** Falta la contraseña en `.env`. Complétala; si usas `--env-file`, el archivo indicado debe tenerla.
+- **`Bind for 127.0.0.1:5433 failed`.** Otro programa usa el 5433: cambia el número de la izquierda del puerto de `db` en `compose.yml`.
 - **La interfaz responde 502 `api_no_disponible`.** La API no está disponible: revisa `docker compose logs api`.
 - **`COPY indice_gate2/ ... not found` al construir.** Falta el índice en la raíz del repositorio; genéralo como se indica en los requisitos.
 - **La interfaz responde 404 a toda pregunta.** `API_URL` apunta a `localhost`; dentro de Compose debe ser `http://api:8000`, el nombre del servicio.
@@ -142,9 +149,10 @@ Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el
 | `requirements.txt` y `requirements-dev.txt` | Dependencias de ejecución (las de la imagen) y de prueba, con versión fija |
 | `verificar_dockerfile.py` | Comprueba 7 reglas del Dockerfile sin construir la imagen |
 | `verificar_imagen.py` | Arranca la imagen, comprueba salud, usuario, contenido y la tabla de casos, y elimina el contenedor |
-| `compose.yml` | Describe los dos servicios, sus puertos, variables y el orden de arranque (la API se construye con la raíz del repositorio como contexto) |
+| `compose.yml` | Describe los tres servicios (api, interfaz, db), sus puertos, redes, volúmenes, variables y el orden de arranque (la API se construye con la raíz del repositorio como contexto) |
 | `interfaz/` | Segundo servicio de Compose: `main.py`, `Dockerfile`, `requirements.txt` y `.dockerignore` |
-| `.env.example` | Plantilla de variables de Compose, sin valores secretos |
+| `.env.example` | Plantilla de variables de Compose (`API_KEY`, `POSTGRES_*`), sin valores secretos |
+| `docs/bono_30.pdf` | PDF de ejemplo (Bono $30 mil por hijo) para la carga a la base vectorial; Compose lo monta en la API como solo lectura |
 | `docs/docker-compose-orientador.png` | Captura de `docker compose ps` con los servicios sanos |
 
 ## Límites
