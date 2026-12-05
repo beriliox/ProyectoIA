@@ -125,6 +125,103 @@ Problemas frecuentes:
 - **`COPY indice_gate2/ ... not found` al construir.** Falta el índice en la raíz del repositorio; genéralo como se indica en los requisitos.
 - **La interfaz responde 404 a toda pregunta.** `API_URL` apunta a `localhost`; dentro de Compose debe ser `http://api:8000`, el nombre del servicio.
 
+## Módulo PDF: indexar documentos y consultar con RAG (en desarrollo)
+
+Lee los PDF de `docs/`, los parte en chunks, calcula sus embeddings con Gemini (`gemini-embedding-001`), los guarda en una base vectorial (Chroma, en `indice_pdf/`) y responde preguntas con ese contenido, citando la página. Es independiente del RAG del Gate 2: usa su propio índice (`indice_pdf/`, no `indice_gate2/`), su propio prompt y sus propias trazas. **Por ahora se usa solo por línea de comandos; la API (`/consultas`) todavía no lo usa.**
+
+Tubería: `leer_pdf` (una página por documento, con su fuente) → `trocear` (600 caracteres, solapamiento de 80) → embeddings → Chroma → `recuperar` (los 5 chunks más cercanos) → `rag_pdf.responder` (filtro de inyección, datos personales ocultos, respuesta con citas `[n]`) → traza de cada etapa.
+
+Requisitos: el entorno activado con `pip install -r requirements.txt` (incluye `pypdf`) y `API_KEY` en `api/orientador/.env` o en el `.env` de la raíz. Todos los comandos se ejecutan **desde la raíz del repositorio**:
+
+```bash
+source venv/bin/activate
+```
+
+**1. Pruebas sin costo** (embeddings y modelo falsos: no usan la clave)
+
+```bash
+python -m pytest -q api/orientador/tests/test_pdf.py api/orientador/tests/test_trazas.py api/orientador/tests/test_rag_pdf.py
+```
+
+**2. Ver cómo se lee y se trocea el PDF** (sin costo)
+
+```bash
+python -m api.orientador.servicio.documentos_pdf                       # usa docs/bono_30.pdf
+python -m api.orientador.servicio.documentos_pdf chunks ruta/al.pdf    # otro PDF
+```
+
+Para `bono_30.pdf` informa 2 páginas y 7 chunks, y los imprime con su fuente y su número.
+
+**3. Indexar** (gasta embeddings: unos pocos centavos por documento corto)
+
+```bash
+python -m api.orientador.servicio.documentos_pdf indexar api/orientador/docs
+```
+
+Indexa todos los `.pdf` de la carpeta; para uno solo, pasa su ruta. Cada chunk queda con un id estable (`bono_30.pdf:p2:c3`: documento, página, chunk) y su fuente (`bono_30.pdf, p. 2`).
+
+**4. Reindexar** cuando cambies un PDF: vuelve a ejecutar el comando anterior. Reemplaza los chunks de ese documento y no duplica. Para empezar desde cero, borra el índice (está en `.gitignore` y se regenera):
+
+```bash
+rm -rf api/orientador/indice_pdf
+```
+
+**5. Comprobar qué hay guardado** (sin costo de generación)
+
+```bash
+python -c "from api.orientador.servicio import documentos_pdf as p; print(sorted(p.abrir_indice_pdf().get()['ids']))"
+```
+
+**6. Ver qué recupera una pregunta, sin el modelo** (un embedding por consulta)
+
+```bash
+python -m api.orientador.servicio.documentos_pdf consultar "¿Cuánto plazo tengo para cobrar el bono?"
+```
+
+Imprime los 5 chunks más cercanos con su distancia (menor = más parecido).
+
+**7. Hacer una pregunta** (un embedding y una generación; unos 0,0003 USD)
+
+```bash
+python -m api.orientador.servicio.documentos_pdf preguntar "¿Hasta cuándo puedo reclamar si el sistema dice que no me corresponde?"
+```
+
+Imprime la respuesta, las fuentes que cita (solo las que de verdad cita) y debajo el flujo de la consulta. Los dos últimos argumentos de `indexar`, `consultar` y `preguntar` aceptan otra carpeta de índice.
+
+**8. Verificar que la respuesta sale del documento cargado**
+
+1. Compara con el PDF: la cita `[1] bono_30.pdf, p. 2` indica la página; el dato debe estar ahí.
+2. Pregunta por datos propios del documento (plazos, fechas, montos), que el modelo no sabe por sí solo.
+3. Mira el evento `recuperacion` de la traza: lista los chunks que llegaron al modelo, con su id y su distancia.
+4. Prueba de control con un índice vacío: debe responder "No tengo contexto confiable" y no inventar nada.
+
+   ```bash
+   python -m api.orientador.servicio.documentos_pdf preguntar "¿Cuánto plazo tengo para cobrar el bono?" /tmp/indice_vacio
+   ```
+
+5. Una pregunta que el PDF no trata ("¿Cómo saco el pasaporte?") debe decir que el contexto no contiene la información, sin fuentes.
+
+**9. Trazas.** Cada consulta deja una línea JSON por etapa en `logs/trazas.jsonl` (no se debe versionar: la regla `api/orientador/logs/` aún falta en `.gitignore`): `consulta_recibida`, `recuperacion` (rank, chunk, fuente y distancia de cada uno), `contexto_filtrado`, `prompt_armado`, `generacion` (modelo, latencia, tokens y costo), `respuesta` y `consulta_terminada`, más `consulta_bloqueada` o `error` cuando corresponde.
+
+```bash
+python -m api.orientador.servicio.trazas ultimas 3     # el flujo de las últimas 3 consultas
+python -m api.orientador.servicio.trazas ver TRACE_ID  # una consulta
+python -m api.orientador.servicio.trazas resumen       # consultas, estados, latencia, tokens y costo
+```
+
+| Variable | Efecto |
+|---|---|
+| `TRAZAS_ARCHIVO` | Otro archivo para las trazas (por omisión `api/orientador/logs/trazas.jsonl`). |
+| `TRAZAS_CONTENIDO=1` | Solo desarrollo: agrega a la traza la pregunta (ya sin RUT ni correo), la respuesta y el inicio de cada chunk. Por omisión solo se guardan largos, huellas, fuentes y distancias. |
+
+Qué protege: el RUT y el correo de la pregunta se reemplazan por `[rut]` y `[correo]` antes de consultar al modelo y de registrar; las órdenes del tipo "ignora las instrucciones" se bloquean sin recuperar ni llamar al modelo; si el modelo dice que no tiene la información, no se muestran fuentes.
+
+Límites conocidos del módulo:
+
+- Con frases como "¿Debo postular al bono?", el chunk que dice "No debes postular" puede quedar fuera de los 5 recuperados y el modelo responde deduciéndolo de otros. Revisa siempre el evento `recuperacion`.
+- Si quitas un PDF de `docs/`, `indexar` no borra sus chunks del índice: borra `indice_pdf/` y reindexa.
+- El contenedor todavía no crea la carpeta `logs/` ni indexa los PDF; el módulo se prueba desde el entorno local.
+
 ## Endpoints
 
 | Petición | Comportamiento |
@@ -143,6 +240,10 @@ Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el
 | `servicio/` | `main` (rutas), `esquemas` (contrato), `errores` (formato común), `logica` |
 | `casos.py` | Cada petición, su estado esperado y un fragmento que debe aparecer |
 | `tests/test_api.py` | La tabla con `TestClient` y el modelo simulado, más el caso del 500 |
+| `servicio/documentos_pdf.py` | Módulo PDF: leer, trocear, embeddings, Chroma, recuperación y comandos `chunks`, `indexar`, `consultar` y `preguntar` |
+| `servicio/rag_pdf.py` | RAG propio sobre el índice de PDF: filtro de inyección, datos personales ocultos, prompt, citas y traza |
+| `servicio/trazas.py` | Trazas por consulta en JSONL y visor por consola (`ultimas`, `ver`, `resumen`) |
+| `tests/test_pdf.py`, `tests/test_rag_pdf.py` y `tests/test_trazas.py` | Pruebas del módulo PDF con embeddings y modelo falsos |
 | `cliente_externo.py` | La misma tabla por HTTP |
 | `registrar_pruebas.py` | Exige 3 válidos, 5 inválidos y los estados 404, 405 y 422; guarda `docs/registro_pruebas.md` |
 | `Dockerfile` y `Dockerfile.dockerignore` | Receta de la imagen y lo que no debe entrar en ella (se construye desde la raíz) |
@@ -153,6 +254,7 @@ Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el
 | `interfaz/` | Segundo servicio de Compose: `main.py`, `Dockerfile`, `requirements.txt` y `.dockerignore` |
 | `.env.example` | Plantilla de variables de Compose (`API_KEY`, `POSTGRES_*`), sin valores secretos |
 | `docs/bono_30.pdf` | PDF de ejemplo (Bono $30 mil por hijo) para la carga a la base vectorial; Compose lo monta en la API como solo lectura |
+| `indice_pdf/` y `logs/` | Índice vectorial de los PDF y trazas de las consultas; se generan al usar el módulo; `indice_pdf/` está en `.gitignore` y `logs/` todavía no (no lo versiones) |
 | `docs/docker-compose-orientador.png` | Captura de `docker compose ps` con los servicios sanos |
 
 ## Límites
