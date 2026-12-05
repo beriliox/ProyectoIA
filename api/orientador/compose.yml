@@ -1,4 +1,4 @@
-name: orientador                    # Prefijo de los contenedores y de la red privada
+name: orientador                    # Prefijo de los contenedores, redes y volumenes
 
 services:
   api:                              # Backend: el servicio FastAPI del orientador (RAG + Gemini)
@@ -6,14 +6,26 @@ services:
       context: ../..                # El Dockerfile copia src/, corpus e indice desde la raiz del repositorio
       dockerfile: api/orientador/Dockerfile
     image: orientador/api:0.2
-    environment:                    # Se entrega al arrancar; la clave nunca entra en la imagen
+    restart: unless-stopped
+    environment:                    # Se entrega al arrancar; ni la clave ni la contrasena entran en la imagen
       API_KEY: ${API_KEY:-}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-orientador}:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}@db:5432/${POSTGRES_DB:-orientador}
+    volumes:
+      - ./docs:/app/api/orientador/docs:ro          # PDF de entrada (bono_30.pdf): la API los lee, no los modifica
+      - indice_pdf:/app/api/orientador/indice_pdf   # Indice vectorial (Chroma) de los PDF: persiste entre reinicios
     ports:
       - "8001:8000"                 # Puerto 8001 de tu equipo -> 8000 del contenedor
+    depends_on:
+      db:
+        condition: service_healthy  # Espera a que Postgres acepte conexiones
+    networks:
+      - frontal                     # Hablar con la interfaz
+      - datos                       # Hablar con la base de datos
 
   interfaz:                         # Segundo servicio: pagina minima que consulta a la API
     build: ./interfaz
     image: orientador/interfaz:0.1
+    restart: unless-stopped
     environment:
       API_URL: http://api:8000      # Dentro de la red de Compose se usa el nombre del servicio
     ports:
@@ -21,3 +33,32 @@ services:
     depends_on:
       api:
         condition: service_healthy  # Espera al HEALTHCHECK de la API (/salud)
+    networks:
+      - frontal                     # No esta en "datos": la interfaz no puede llegar a la base de datos
+
+  db:                               # Tercer servicio: base de datos relacional
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-orientador}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}   # Sin contrasena Postgres no arranca
+      POSTGRES_DB: ${POSTGRES_DB:-orientador}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data      # Ruta de datos de postgres:16; sin esto se pierden al recrear
+    ports:
+      - "127.0.0.1:5433:5432"       # Solo desde tu equipo. 5433 porque el 5432 ya lo usa un Postgres local
+    healthcheck:                    # $$ evita que Compose sustituya la variable: la lee el contenedor
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - datos
+
+networks:
+  frontal:                          # interfaz <-> api
+  datos:                            # api <-> db (sin salida a la interfaz)
+
+volumes:
+  postgres_data:                    # Datos de Postgres
+  indice_pdf:                       # Indice vectorial de los PDF
