@@ -108,6 +108,6 @@ def test_recuperar_con_la_pregunta_igual_al_chunk_lo_trae_primero(tmp_path):
 
 
 def test_ningun_chunk_del_pdf_activa_el_filtro_de_inyeccion():
-    from src import servicio_rag
+    from api.orientador.servicio import rag_pdf
     for c in pdf.trocear(pdf.leer_pdf(RUTA)):
-        assert not servicio_rag.detectar_inyeccion(c.page_content), c.metadata["fuente"]
+        assert not rag_pdf.detectar_inyeccion(c.page_content), c.metadata["fuente"]

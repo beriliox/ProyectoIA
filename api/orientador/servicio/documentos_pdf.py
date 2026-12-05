@@ -23,7 +23,7 @@ def normalizar(texto):
     return re.sub(r"[ \t]+", " ", texto).strip()
 
 
-# Un Document por pagina. "fuente" es obligatoria: servicio_rag.responder la lee para citar [n]
+# Un Document por pagina. "fuente" es obligatoria: rag_pdf.responder la lee para citar [n]
 def leer_pdf(ruta):
     ruta = Path(ruta)
     if not ruta.is_file():
@@ -53,14 +53,13 @@ CARPETA_INDICE = Path(__file__).resolve().parents[1] / "indice_pdf"
 COLECCION_PDF = "documentos_pdf"
 
 
-# Mismo modelo de embeddings que servicio_rag. Se importa aqui y no arriba: asi leer y trocear no exigen la clave
-# ni cargar langgraph, y servicio_rag copia API_KEY a GOOGLE_API_KEY al importarse
+# Se importa aqui y no arriba: asi leer y trocear no exigen la clave, y rag_pdf copia API_KEY a GOOGLE_API_KEY al importarse
 def embeddings_gemini():
     from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
-    from src import servicio_rag
+    from . import rag_pdf
 
-    return GoogleGenerativeAIEmbeddings(model=servicio_rag.MODELO_EMBEDDINGS)
+    return GoogleGenerativeAIEmbeddings(model=rag_pdf.MODELO_EMBEDDINGS)
 
 
 def abrir_indice_pdf(carpeta=CARPETA_INDICE, embeddings=None):
@@ -68,6 +67,10 @@ def abrir_indice_pdf(carpeta=CARPETA_INDICE, embeddings=None):
 
     return Chroma(persist_directory=str(carpeta), collection_name=COLECCION_PDF,
                   embedding_function=embeddings or embeddings_gemini())
+
+
+def id_chunk(metadatos):
+    return f"{metadatos['origen']}:p{metadatos['pagina']}:c{metadatos['chunk']}"
 
 
 # Id estable por pagina y chunk: volver a indexar actualiza el chunk y no lo duplica.
@@ -81,7 +84,7 @@ def indexar_pdf(ruta, carpeta=CARPETA_INDICE, embeddings=None):
     viejos = indice.get(where={"origen": origen})["ids"]
     if viejos:
         indice.delete(ids=viejos)
-    ids = [f"{c.metadata['origen']}:p{c.metadata['pagina']}:c{c.metadata['chunk']}" for c in chunks]
+    ids = [id_chunk(c.metadata) for c in chunks]
     indice.add_documents(chunks, ids=ids)
     return indice
 
@@ -91,8 +94,23 @@ def recuperar(pregunta, indice, k=3):
     return indice.similarity_search_with_score(pregunta, k=k)
 
 
+# ---------- Etapa 5: RAG propio con traza (servicio/rag_pdf.py y servicio/trazas.py)
+def responder_pdf(pregunta, indice=None, modelo=None, k=None):
+    from . import rag_pdf
+
+    return rag_pdf.responder(pregunta, indice or abrir_indice_pdf(), modelo, k or rag_pdf.K)
+
+
 def main(argumentos):
     comando = argumentos[0] if argumentos else "chunks"
+    if comando == "preguntar":  # python -m ...documentos_pdf preguntar "pregunta" [carpeta]  (embedding + generacion)
+        carpeta = Path(argumentos[2]) if len(argumentos) > 2 else CARPETA_INDICE
+        from . import trazas
+
+        resultado = responder_pdf(argumentos[1], abrir_indice_pdf(carpeta))
+        print(resultado.completa())
+        trazas.mostrar(resultado.eventos)  # el flujo de esta consulta: recuperacion, filtro, generacion y respuesta
+        return 0
     if comando == "consultar":  # python -m ...documentos_pdf consultar "pregunta" [carpeta]  (1 embedding por consulta)
         carpeta = Path(argumentos[2]) if len(argumentos) > 2 else CARPETA_INDICE
         for chunk, distancia in recuperar(argumentos[1], abrir_indice_pdf(carpeta)):
@@ -101,8 +119,10 @@ def main(argumentos):
     ruta = Path(argumentos[1]) if len(argumentos) > 1 else DOCS / "bono_30.pdf"
     if comando == "indexar":  # python -m ...documentos_pdf indexar [pdf] [carpeta]  (gasta embeddings)
         carpeta = Path(argumentos[2]) if len(argumentos) > 2 else CARPETA_INDICE
-        indice = indexar_pdf(ruta, carpeta)
-        print(f"{ruta.name}: {indice._collection.count()} chunks indexados en {carpeta}")
+        pdfs = sorted(ruta.glob("*.pdf")) if ruta.is_dir() else [ruta]  # una carpeta indexa todos sus PDF
+        for pdf in pdfs:
+            indice = indexar_pdf(pdf, carpeta)
+            print(f"{pdf.name}: indexado ({indice._collection.count()} chunks en total en {carpeta})")
         return 0
     paginas = leer_pdf(ruta)
     chunks = trocear(paginas)
