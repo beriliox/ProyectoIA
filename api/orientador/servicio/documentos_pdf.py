@@ -86,8 +86,18 @@ def indexar_pdf(ruta, carpeta=CARPETA_INDICE, embeddings=None):
     return indice
 
 
+# ---------- Etapa 4: recuperacion (sin LLM). Chroma devuelve distancia: menor = mas parecido
+def recuperar(pregunta, indice, k=3):
+    return indice.similarity_search_with_score(pregunta, k=k)
+
+
 def main(argumentos):
     comando = argumentos[0] if argumentos else "chunks"
+    if comando == "consultar":  # python -m ...documentos_pdf consultar "pregunta" [carpeta]  (1 embedding por consulta)
+        carpeta = Path(argumentos[2]) if len(argumentos) > 2 else CARPETA_INDICE
+        for chunk, distancia in recuperar(argumentos[1], abrir_indice_pdf(carpeta)):
+            print(f"\n[{distancia:.3f}] {chunk.metadata['fuente']} chunk {chunk.metadata['chunk']}\n{chunk.page_content[:160]}...")
+        return 0
     ruta = Path(argumentos[1]) if len(argumentos) > 1 else DOCS / "bono_30.pdf"
     if comando == "indexar":  # python -m ...documentos_pdf indexar [pdf] [carpeta]  (gasta embeddings)
         carpeta = Path(argumentos[2]) if len(argumentos) > 2 else CARPETA_INDICE

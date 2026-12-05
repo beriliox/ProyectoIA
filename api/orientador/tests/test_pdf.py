@@ -87,3 +87,27 @@ def test_el_indice_persiste_y_se_abre_sin_reindexar(tmp_path):
     pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
     abierto = pdf.abrir_indice_pdf(tmp_path, FALSOS)
     assert abierto._collection.count() == len(pdf.trocear(pdf.leer_pdf(RUTA)))
+
+
+# ---------- Etapa 4: recuperacion
+def test_recuperar_devuelve_k_chunks_con_distancia_y_fuente(tmp_path):
+    indice = pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    resultado = pdf.recuperar("cuanto plazo tengo para cobrar", indice, k=3)
+    assert len(resultado) == 3
+    distancias = [d for _, d in resultado]
+    assert distancias == sorted(distancias)  # el mas parecido primero
+    assert all(c.metadata["fuente"].startswith("bono_30.pdf, p. ") for c, _ in resultado)
+
+
+def test_recuperar_con_la_pregunta_igual_al_chunk_lo_trae_primero(tmp_path):
+    indice = pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    chunk = pdf.trocear(pdf.leer_pdf(RUTA))[3]
+    primero, distancia = pdf.recuperar(chunk.page_content, indice, k=1)[0]
+    assert primero.metadata["chunk"] == chunk.metadata["chunk"] and primero.metadata["pagina"] == 2
+    assert distancia < 1e-6
+
+
+def test_ningun_chunk_del_pdf_activa_el_filtro_de_inyeccion():
+    from src import servicio_rag
+    for c in pdf.trocear(pdf.leer_pdf(RUTA)):
+        assert not servicio_rag.detectar_inyeccion(c.page_content), c.metadata["fuente"]
