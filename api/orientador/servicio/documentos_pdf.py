@@ -47,8 +47,53 @@ def trocear(paginas, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP):
     return chunks
 
 
+# ---------- Etapa 3: embeddings y base vectorial (Chroma)
+# Indice aparte de indice_gate2 (el del Gate 2): un error aqui no lo contamina
+CARPETA_INDICE = Path(__file__).resolve().parents[1] / "indice_pdf"
+COLECCION_PDF = "documentos_pdf"
+
+
+# Mismo modelo de embeddings que servicio_rag. Se importa aqui y no arriba: asi leer y trocear no exigen la clave
+# ni cargar langgraph, y servicio_rag copia API_KEY a GOOGLE_API_KEY al importarse
+def embeddings_gemini():
+    from langchain_google_genai import GoogleGenerativeAIEmbeddings
+
+    from src import servicio_rag
+
+    return GoogleGenerativeAIEmbeddings(model=servicio_rag.MODELO_EMBEDDINGS)
+
+
+def abrir_indice_pdf(carpeta=CARPETA_INDICE, embeddings=None):
+    from langchain_chroma import Chroma
+
+    return Chroma(persist_directory=str(carpeta), collection_name=COLECCION_PDF,
+                  embedding_function=embeddings or embeddings_gemini())
+
+
+# Id estable por pagina y chunk: volver a indexar actualiza el chunk y no lo duplica.
+# Antes se borra lo que ese PDF tenia indexado, para que un chunk que ya no existe no quede de huerfano.
+def indexar_pdf(ruta, carpeta=CARPETA_INDICE, embeddings=None):
+    chunks = trocear(leer_pdf(ruta))
+    if not chunks:
+        raise ValueError(f"El PDF no tiene texto para indexar: {ruta}")
+    indice = abrir_indice_pdf(carpeta, embeddings)
+    origen = chunks[0].metadata["origen"]
+    viejos = indice.get(where={"origen": origen})["ids"]
+    if viejos:
+        indice.delete(ids=viejos)
+    ids = [f"{c.metadata['origen']}:p{c.metadata['pagina']}:c{c.metadata['chunk']}" for c in chunks]
+    indice.add_documents(chunks, ids=ids)
+    return indice
+
+
 def main(argumentos):
-    ruta = Path(argumentos[0]) if argumentos else DOCS / "bono_30.pdf"
+    comando = argumentos[0] if argumentos else "chunks"
+    ruta = Path(argumentos[1]) if len(argumentos) > 1 else DOCS / "bono_30.pdf"
+    if comando == "indexar":  # python -m ...documentos_pdf indexar [pdf] [carpeta]  (gasta embeddings)
+        carpeta = Path(argumentos[2]) if len(argumentos) > 2 else CARPETA_INDICE
+        indice = indexar_pdf(ruta, carpeta)
+        print(f"{ruta.name}: {indice._collection.count()} chunks indexados en {carpeta}")
+        return 0
     paginas = leer_pdf(ruta)
     chunks = trocear(paginas)
     print(f"{ruta.name}: {len(paginas)} paginas, {sum(len(p.page_content) for p in paginas)} caracteres, {len(chunks)} chunks")

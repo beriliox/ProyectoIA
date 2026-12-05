@@ -53,3 +53,37 @@ def test_ningun_dato_clave_queda_partido_entre_chunks_sin_el():
     todo = " ".join(c.page_content for c in pdf.trocear(pdf.leer_pdf(RUTA)))
     for dato in ("$30.000", "9 meses", "15 meses", "no debes postular"):
         assert dato.lower() in todo.lower()
+
+
+# ---------- Etapa 3: indexar en Chroma con embeddings falsos (sin clave ni cuota)
+from langchain_core.embeddings import DeterministicFakeEmbedding  # noqa: E402
+
+FALSOS = DeterministicFakeEmbedding(size=32)
+
+
+def test_indexa_cada_chunk_con_su_id_y_su_fuente(tmp_path):
+    indice = pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    guardado = indice.get()
+    assert len(guardado["ids"]) == len(pdf.trocear(pdf.leer_pdf(RUTA)))
+    assert "bono_30.pdf:p1:c1" in guardado["ids"]
+    assert all(m["fuente"].startswith("bono_30.pdf, p. ") for m in guardado["metadatas"])
+
+
+def test_indexar_dos_veces_no_duplica(tmp_path):
+    pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    indice = pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    assert indice._collection.count() == len(pdf.trocear(pdf.leer_pdf(RUTA)))
+
+
+def test_reindexar_borra_los_chunks_que_ya_no_existen(tmp_path, monkeypatch):
+    pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    todos = pdf.trocear(pdf.leer_pdf(RUTA))
+    monkeypatch.setattr(pdf, "trocear", lambda paginas: todos[:2])  # el PDF "ahora" produce solo 2 chunks
+    indice = pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    assert indice._collection.count() == 2
+
+
+def test_el_indice_persiste_y_se_abre_sin_reindexar(tmp_path):
+    pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    abierto = pdf.abrir_indice_pdf(tmp_path, FALSOS)
+    assert abierto._collection.count() == len(pdf.trocear(pdf.leer_pdf(RUTA)))
