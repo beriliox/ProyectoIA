@@ -9,6 +9,7 @@ services:
     restart: unless-stopped
     environment:                    # Se entrega al arrancar; ni la clave ni la contrasena entran en la imagen
       API_KEY: ${API_KEY:-}
+      RAG_ORIGEN: ${RAG_ORIGEN:-pdf}  # pdf (indice de los PDF) o gate2 (indice del Gate 2)
       POSTGRES_HOST: db             # La API arma la conexion con estas variables (sin pegar la contrasena en una URL)
       POSTGRES_PORT: "5432"
       POSTGRES_USER: ${POSTGRES_USER:-orientador}
@@ -17,6 +18,7 @@ services:
     volumes:
       - ./docs:/app/api/orientador/docs:ro          # PDF de entrada (bono_30.pdf): la API los lee, no los modifica
       - indice_pdf:/app/api/orientador/indice_pdf   # Indice vectorial (Chroma) de los PDF: persiste entre reinicios
+      - trazas:/app/api/orientador/logs             # Trazas de las consultas (JSONL): persisten entre reinicios
     ports:
       - "8001:8000"                 # Puerto 8001 de tu equipo -> 8000 del contenedor
     depends_on:
@@ -66,3 +68,4 @@ networks:
 volumes:
   postgres_data:                    # Datos de Postgres
   indice_pdf:                       # Indice vectorial de los PDF
+  trazas:                           # Trazas de las consultas
