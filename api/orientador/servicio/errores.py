@@ -4,6 +4,7 @@ import logging
 
 from fastapi.exceptions import RequestValidationError  # 422
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException  # 404 y 405
 
 logger = logging.getLogger("orientador")
@@ -36,7 +37,13 @@ async def error_interno(request, exc):
     return error(500, "error_interno", "Ocurrio un error inesperado.")
 
 
+async def base_no_disponible(request, exc):
+    logger.error("base de datos en %s %s: %s", request.method, request.url.path, type(exc).__name__)
+    return error(503, "base_no_disponible", "El historial no esta disponible en este momento.")
+
+
 def registrar(app):
     app.add_exception_handler(StarletteHTTPException, error_http)
     app.add_exception_handler(RequestValidationError, entrada_invalida)
+    app.add_exception_handler(SQLAlchemyError, base_no_disponible)
     app.add_exception_handler(Exception, error_interno)

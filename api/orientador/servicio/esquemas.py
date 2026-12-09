@@ -1,6 +1,6 @@
 """Define y documenta el JSON que recibe y devuelve el servicio."""
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 
 class Consulta(BaseModel):
@@ -19,6 +19,31 @@ class Respuesta(BaseModel):
     respuesta: str = Field(description="Orientacion, con citas numeradas como [1].")
     fuentes: list[str] = Field(description="Fuentes citadas; vacia si no hay informacion.")
     trace_id: str = Field(description="Identificador para seguir la consulta en los registros.")
+    guardada: bool | None = Field(default=None, description="Solo si se envio un codigo de historial: si quedo guardada.")
+
+
+class NuevoHistorial(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    alias: str = Field(min_length=1, max_length=50, description="Nombre inventado. Sin RUT ni correo.", examples=["Luna"])
+    consentimiento: StrictBool = Field(description="true: acepta que se guarden sus preguntas y respuestas.")
+
+
+class HistorialCreado(BaseModel):
+    alias: str = Field(description="Alias guardado.")
+    codigo: str = Field(description="Llave del historial. Se muestra solo esta vez: sin ella no se puede recuperar.")
+
+
+class ConsultaGuardada(BaseModel):
+    pregunta: str = Field(description="Pregunta, con RUT y correo ocultos.")
+    respuesta: str = Field(description="Orientacion entregada.")
+    fuentes: list[str] = Field(description="Fuentes citadas.")
+    creada_en: str = Field(description="Fecha y hora en formato ISO 8601.")
+
+
+class HistorialVisto(BaseModel):
+    alias: str = Field(description="Alias del historial.")
+    consultas: list[ConsultaGuardada] = Field(description="Consultas guardadas, en orden.")
 
 
 class Seccion(BaseModel):

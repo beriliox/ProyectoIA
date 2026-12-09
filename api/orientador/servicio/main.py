@@ -1,12 +1,17 @@
 """La capa HTTP: valida, llama a la logica y traduce los resultados a codigos."""
 
+import logging
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Path
+from fastapi import Depends, FastAPI, Header, HTTPException, Path
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
-from . import logica
-from .errores import registrar
-from .esquemas import Consulta, ErrorRespuesta, Respuesta, Seccion
+from . import bd, historial, logica
+from .errores import error, registrar
+from .esquemas import Consulta, ErrorRespuesta, HistorialCreado, HistorialVisto, NuevoHistorial, Respuesta, Seccion
+
+logger = logging.getLogger("orientador")
 
 app = FastAPI(
     title="Orientador de tramites y beneficios",
@@ -19,6 +24,16 @@ registrar(app)
 INVALIDA = {"model": ErrorRespuesta, "description": "Entrada invalida."}
 NO_ENCONTRADO = {"model": ErrorRespuesta, "description": "La seccion no existe."}
 INTERNO = {"model": ErrorRespuesta, "description": "Error interno."}
+SIN_BASE = {"model": ErrorRespuesta, "description": "La base de datos no esta disponible."}
+SIN_HISTORIAL = {"model": ErrorRespuesta, "description": "No existe un historial con ese codigo."}
+NO_EXISTE = "No existe un historial con ese codigo: 0 consultas."
+
+Sesion = Annotated[Session, Depends(bd.abrir_sesion)]
+# El codigo va en una cabecera y no en la direccion: las direcciones quedan en los registros de acceso
+FORMATO = r"^[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$"
+AYUDA = "Codigo del historial, como AAAA-AAAA-AAAA."
+CodigoObligatorio = Annotated[str, Header(alias="X-Codigo-Historial", pattern=FORMATO, description=AYUDA)]
+CodigoOpcional = Annotated[str | None, Header(alias="X-Codigo-Historial", pattern=FORMATO, description=AYUDA)]
 
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
@@ -29,14 +44,79 @@ def salud():
 @app.post(
     "/consultas",
     response_model=Respuesta,
+    response_model_exclude_none=True,
     tags=["consultas"],
     summary="Consultar sobre tramites y beneficios",
-    responses={422: INVALIDA, 500: INTERNO},
+    responses={404: SIN_HISTORIAL, 422: INVALIDA, 500: INTERNO},
 )
-def consultar(consulta: Consulta):
-    """Devuelve la orientacion, las fuentes que cita y el trace_id."""
+def consultar(consulta: Consulta, sesion: Sesion, codigo: CodigoOpcional = None):
+    """Devuelve la orientacion, las fuentes que cita y el trace_id. Con un codigo de historial, ademas la guarda."""
+    con_base = codigo is not None
+    if codigo:
+        try:
+            if not historial.existe(sesion, codigo):  # antes de llamar al modelo: un codigo errado no gasta cuota
+                raise HTTPException(404, NO_EXISTE)
+        except SQLAlchemyError as falla:  # sin base se responde igual, solo que no se guarda
+            sesion.rollback()
+            logger.error("historial no disponible: %s", type(falla).__name__)
+            con_base = False
     texto, fuentes, trace_id = logica.responder(consulta.pregunta)
-    return Respuesta(respuesta=texto, fuentes=fuentes, trace_id=trace_id)
+    guardada = None
+    if codigo:
+        guardada = False
+        if con_base:
+            try:
+                guardada = historial.guardar_consulta(sesion, codigo, consulta.pregunta, texto, fuentes)
+            except SQLAlchemyError as falla:
+                sesion.rollback()
+                logger.error("no se guardo la consulta: %s", type(falla).__name__)
+    return Respuesta(respuesta=texto, fuentes=fuentes, trace_id=trace_id, guardada=guardada)
+
+
+@app.post(
+    "/historiales",
+    status_code=201,
+    response_model=HistorialCreado,
+    tags=["historial"],
+    summary="Crear un historial con un alias y consentimiento",
+    responses={422: INVALIDA, 500: INTERNO, 503: SIN_BASE},
+)
+def crear_historial(nuevo: NuevoHistorial, sesion: Sesion):
+    """No pide RUT, correo ni contrasena. El codigo devuelto se muestra una sola vez."""
+    try:
+        codigo = historial.crear_historial(sesion, nuevo.alias, nuevo.consentimiento)
+    except historial.SinConsentimiento as falta:
+        return error(422, "consentimiento_requerido", str(falta))
+    return HistorialCreado(alias=historial.ver_historial(sesion, codigo)["alias"], codigo=codigo)
+
+
+@app.get(
+    "/historial",
+    response_model=HistorialVisto,
+    tags=["historial"],
+    summary="Ver el historial de un codigo",
+    responses={404: SIN_HISTORIAL, 422: INVALIDA, 500: INTERNO, 503: SIN_BASE},
+)
+def ver_historial(sesion: Sesion, codigo: CodigoObligatorio):
+    """Devuelve el alias y sus consultas guardadas."""
+    visto = historial.ver_historial(sesion, codigo)
+    if visto is None:
+        raise HTTPException(404, NO_EXISTE)
+    return visto
+
+
+@app.delete(
+    "/historial",
+    response_model=HistorialVisto,
+    tags=["historial"],
+    summary="Borrar las consultas de un historial",
+    responses={404: SIN_HISTORIAL, 422: INVALIDA, 500: INTERNO, 503: SIN_BASE},
+)
+def borrar_historial(sesion: Sesion, codigo: CodigoObligatorio):
+    """Borra las consultas y devuelve el historial, ya en cero. El alias y el codigo se conservan."""
+    if not historial.borrar_historial(sesion, codigo):
+        raise HTTPException(404, NO_EXISTE)
+    return historial.ver_historial(sesion, codigo)
 
 
 @app.get(

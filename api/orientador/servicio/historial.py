@@ -54,6 +54,10 @@ def _buscar(sesion, codigo):
     return sesion.scalar(select(Historial).where(Historial.codigo_huella == _huella_codigo(codigo)))
 
 
+def existe(sesion, codigo):
+    return _buscar(sesion, codigo) is not None
+
+
 # Devuelve el codigo, que solo se muestra esta vez
 def crear_historial(sesion, alias, consentimiento):
     if consentimiento is not True:

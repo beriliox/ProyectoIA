@@ -5,6 +5,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import URL, create_engine
+from sqlalchemy.orm import Session
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
@@ -22,4 +23,19 @@ def url_bd():
 
 
 def crear_motor(url=None):
-    return create_engine(url or url_bd(), pool_pre_ping=True)
+    url = url or url_bd()
+    # Si Postgres no esta, falla en 5 s en vez de dejar la peticion colgada
+    espera = {"connect_timeout": 5} if str(url).startswith("postgresql") else {}
+    return create_engine(url, pool_pre_ping=True, connect_args=espera)
+
+
+_motor = None
+
+
+# Dependencia de FastAPI. El motor se crea la primera vez y la sesion no se conecta hasta la primera consulta
+def abrir_sesion():
+    global _motor
+    if _motor is None:
+        _motor = crear_motor()
+    with Session(_motor) as sesion:
+        yield sesion
