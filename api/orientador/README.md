@@ -224,7 +224,7 @@ Límites conocidos del módulo:
 
 ## Base de datos: historial por alias (PostgreSQL)
 
-Cubre RF-08 y RNF-08 de la ficha: el historial se crea con un alias y **consentimiento**, entrega un código (`XXXX-XXXX-XXXX`) que se muestra una sola vez, se consulta y se borra con él, y no pide RUT, correo ni contraseña. El RUT y el correo se ocultan antes de guardar, y del código solo se guarda su huella. Todavía no hay endpoints en la API: se usa desde Python (`servicio/historial.py`).
+Cubre RF-08 y RNF-08 de la ficha: el historial se crea con un alias y **consentimiento**, entrega un código (`XXXX-XXXX-XXXX`) que se muestra una sola vez, se consulta y se borra con él, y no pide RUT, correo ni contraseña. El RUT y el correo se ocultan antes de guardar, y del código solo se guarda su huella. Se usa por la API (endpoints de la sección siguiente) o desde Python (`servicio/historial.py`). El código viaja en la cabecera `X-Codigo-Historial` y no en la dirección, porque las direcciones quedan en los registros de acceso.
 
 | Tabla | Columnas |
 |---|---|
@@ -253,6 +253,32 @@ python -m pytest -q api/orientador/tests/test_historial.py      # usa SQLite tem
 
 Cambiar el esquema: edita los modelos de `servicio/historial.py`, genera la migración con `alembic -c api/orientador/alembic.ini revision --autogenerate -m "descripcion"`, revísala y aplícala con `upgrade head`.
 
+Probar el historial por la API (con el Compose levantado; la API queda en el puerto 8001):
+
+```bash
+# 1. Crear: devuelve el código, que no se vuelve a mostrar
+curl -s -X POST http://127.0.0.1:8001/historiales -H "Content-Type: application/json" \
+  -d '{"alias": "Luna", "consentimiento": true}'
+
+# 2. Consultar guardando en el historial (reemplaza el código)
+curl -s -X POST http://127.0.0.1:8001/consultas -H "Content-Type: application/json" \
+  -H "X-Codigo-Historial: AAAA-BBBB-CCCC" -d '{"pregunta": "¿Qué edad y residencia exige la PGU?"}'
+
+# 3. Ver y borrar
+curl -s http://127.0.0.1:8001/historial -H "X-Codigo-Historial: AAAA-BBBB-CCCC"
+curl -s -X DELETE http://127.0.0.1:8001/historial -H "X-Codigo-Historial: AAAA-BBBB-CCCC"
+```
+
+La pregunta se guarda con el RUT y el correo ya reemplazados por `[rut]` y `[correo]`. En Windows PowerShell usa `curl.exe` y comillas dobles escapadas, o la documentación interactiva en http://127.0.0.1:8001/docs.
+
+Las migraciones también se pueden aplicar desde el contenedor de la API, que las incluye:
+
+```bash
+docker compose run --rm api alembic -c api/orientador/alembic.ini upgrade head
+```
+
+Después de cambiar el código de la API hay que reconstruir la imagen: `docker compose up -d --build --wait`.
+
 Respaldo y reinicio: los datos viven en el volumen `postgres_data` y sobreviven a `docker compose down`. `docker compose down -v` **los borra** (junto con el índice de PDF). Para respaldar: `docker compose exec db pg_dump -U orientador orientador > respaldo.sql`.
 
 ## Endpoints
@@ -260,11 +286,14 @@ Respaldo y reinicio: los datos viven en el volumen `postgres_data` y sobreviven 
 | Petición | Comportamiento |
 |---|---|
 | `GET /salud` | `200` con `{"estado":"ok"}` |
-| `POST /consultas` | Pregunta de 3 a 500 caracteres tras recortar espacios. Devuelve `respuesta`, `fuentes` y `trace_id` |
+| `POST /consultas` | Pregunta de 3 a 500 caracteres tras recortar espacios. Devuelve `respuesta`, `fuentes` y `trace_id`. Con la cabecera `X-Codigo-Historial` válida, además la guarda y agrega `guardada: true`; con un código que no existe responde `404` sin llamar al modelo |
+| `POST /historiales` | Crea un historial con `{"alias": "Luna", "consentimiento": true}` y responde `201` con el `codigo`, que se muestra **una sola vez**. Sin `consentimiento: true` responde `422 consentimiento_requerido` |
+| `GET /historial` | Alias y consultas guardadas del código de la cabecera `X-Codigo-Historial`. Código inexistente: `404` con "0 consultas" |
+| `DELETE /historial` | Borra las consultas de ese código y devuelve el historial en cero; el alias y el código se conservan |
 | `GET /secciones/{codigo}` | La sección publicada que respalda una respuesta. `ABC` da `422` (formato) y `sec_99` da `404` (no existe) |
 | `GET /consultas` | `405`: la ruta recibe `POST` |
 
-Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el valor enviado. El `500` es genérico.
+Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el valor enviado. El `500` es genérico. Si la base de datos no responde, las rutas del historial dan `503 base_no_disponible`, y `POST /consultas` contesta igual con `guardada: false`.
 
 ## Archivos
 
@@ -279,6 +308,7 @@ Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el
 | `servicio/bd.py` y `servicio/historial.py` | Conexión a PostgreSQL y el historial por alias (modelos y operaciones) |
 | `alembic.ini` y `migraciones/` | Migraciones versionadas de la base de datos |
 | `tests/test_historial.py` | Criterios CA-06, CA-07, CA-08 y CA-16, y que la migración coincida con los modelos |
+| `tests/test_api_historial.py` | Los endpoints del historial con SQLite temporal y modelo simulado: crear, consultar, ver, borrar, códigos inexistentes, consentimiento y base caída |
 | `tests/test_pdf.py`, `tests/test_rag_pdf.py` y `tests/test_trazas.py` | Pruebas del módulo PDF con embeddings y modelo falsos |
 | `cliente_externo.py` | La misma tabla por HTTP |
 | `registrar_pruebas.py` | Exige 3 válidos, 5 inválidos y los estados 404, 405 y 422; guarda `docs/registro_pruebas.md` |
