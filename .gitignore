@@ -24,3 +24,4 @@ vectorstore/
 indice_gate2/
 indice_pdf/
 credenciales.json
+api/orientador/logs/
