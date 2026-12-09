@@ -39,7 +39,7 @@ Diagrama: docs/diagrama_arquitectura_orientador.png
 - Exposición: el Servicio FastAPI recibe la pregunta en POST /consultas y devuelve la respuesta con sus fuentes y el trace_id.
 - Empaquetado: el Contenedor Docker reúne el servicio y monta como volumen los datos que deben conservarse; la clave entra al arrancar y no queda en la imagen.
 - Interfaz: la Página web Next.js envía la pregunta al Servicio FastAPI y muestra la respuesta con sus fuentes.
-- Historial: SQLite guarda el alias, el código y las consultas con correo y RUT ocultos.
+- Historial: PostgreSQL guarda el alias, la huella del código y las consultas con correo y RUT ocultos.
 
 ## 4. Criterios de aceptación
 - CA-01 (RF-01): Al enviar la pregunta "¿Qué edad y residencia exige la PGU?" a POST /consultas, la respuesta es un JSON con los campos "respuesta", "fuentes" y "trace_id".
