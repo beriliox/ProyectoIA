@@ -16,6 +16,8 @@ COPY src/servicio_rag.py src/servicio_rag.py
 COPY corpus_tramites.txt corpus_tramites.txt
 COPY api/orientador/__init__.py api/orientador/__init__.py
 COPY api/orientador/servicio/ api/orientador/servicio/
+COPY api/orientador/alembic.ini api/orientador/alembic.ini
+COPY api/orientador/migraciones/ api/orientador/migraciones/
 COPY --chown=app:app indice_gate2/ indice_gate2/
 RUN mkdir docs && chown app:app docs
 # Carpeta del indice vectorial de los PDF: el volumen "indice_pdf" de compose.yml hereda este dueno,

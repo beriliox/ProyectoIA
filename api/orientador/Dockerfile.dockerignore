@@ -7,6 +7,8 @@ credenciales.json
 !api/orientador/__init__.py
 !api/orientador/requirements.txt
 !api/orientador/servicio
+!api/orientador/alembic.ini
+!api/orientador/migraciones
 !src/servicio_rag.py
 !corpus_tramites.txt
 !indice_gate2
