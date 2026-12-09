@@ -209,7 +209,7 @@ Imprime la respuesta, las fuentes que cita (solo las que de verdad cita) y debaj
 
 5. Una pregunta que el PDF no trata ("¿Cómo saco el pasaporte?") debe decir que el contexto no contiene la información, sin fuentes.
 
-**9. Trazas.** Cada consulta deja una línea JSON por etapa en `logs/trazas.jsonl` (no se debe versionar: la regla `api/orientador/logs/` aún falta en `.gitignore`): `consulta_recibida`, `recuperacion` (rank, chunk, fuente y distancia de cada uno), `contexto_filtrado`, `prompt_armado`, `generacion` (modelo, latencia, tokens y costo), `respuesta` y `consulta_terminada`, más `consulta_bloqueada` o `error` cuando corresponde.
+**9. Trazas.** Cada consulta deja una línea JSON por etapa en `logs/trazas.jsonl` (carpeta ignorada por git): `consulta_recibida`, `recuperacion` (rank, chunk, fuente y distancia de cada uno), `contexto_filtrado`, `prompt_armado`, `generacion` (modelo, latencia, tokens y costo), `respuesta` y `consulta_terminada`, más `consulta_bloqueada` o `error` cuando corresponde.
 
 ```bash
 python -m api.orientador.servicio.trazas ultimas 3     # el flujo de las últimas 3 consultas
@@ -329,7 +329,7 @@ Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el
 | `tests/test_logica_pdf.py` y `tests/test_interfaz.py` | La API responde con el RAG sobre PDF y deja su traza; la interfaz reenvía con el código en la cabecera y no inserta texto ajeno |
 | `.env.example` | Plantilla de variables de Compose (`API_KEY`, `POSTGRES_*`), sin valores secretos |
 | `docs/bono_30.pdf` | PDF de ejemplo (Bono $30 mil por hijo) para la carga a la base vectorial; Compose lo monta en la API como solo lectura |
-| `indice_pdf/` y `logs/` | Índice vectorial de los PDF y trazas de las consultas; se generan al usar el módulo; `indice_pdf/` está en `.gitignore` y `logs/` todavía no (no lo versiones) |
+| `indice_pdf/` y `logs/` | Índice vectorial de los PDF y trazas de las consultas; se generan al usar el módulo; están en `.gitignore` |
 | `docs/docker-compose-orientador.png` | Captura de `docker compose ps` con los servicios sanos |
 
 ## Límites
