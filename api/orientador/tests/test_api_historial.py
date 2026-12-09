@@ -64,6 +64,7 @@ def test_ca06_crear_consultar_y_ver_el_historial(cliente):
     visto = cliente.get("/historial", headers=llave).json()
     assert visto["alias"] == "Luna" and len(visto["consultas"]) == 1
     assert visto["consultas"][0]["fuentes"] == ["[1] sec_12"]
+    assert visto["consultas"][0]["trace_id"] == "trace-prueba"  # une la consulta guardada con su traza
     assert "[correo]" in visto["consultas"][0]["pregunta"] and "11.111.111-1" not in visto["consultas"][0]["pregunta"]
 
 

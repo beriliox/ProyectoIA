@@ -35,6 +35,7 @@ class Consulta(Base):
     pregunta: Mapped[str] = mapped_column(Text)
     respuesta: Mapped[str] = mapped_column(Text)
     fuentes: Mapped[list] = mapped_column(JSON)
+    trace_id: Mapped[str | None] = mapped_column(String(30))  # une la consulta con su traza (logs/trazas.jsonl)
     creada_en: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
@@ -72,12 +73,12 @@ def crear_historial(sesion, alias, consentimiento):
 
 
 # False si el codigo no existe: no se guarda nada
-def guardar_consulta(sesion, codigo, pregunta, respuesta, fuentes):
+def guardar_consulta(sesion, codigo, pregunta, respuesta, fuentes, trace_id=None):
     historial = _buscar(sesion, codigo)
     if historial is None:
         return False
     sesion.add(Consulta(historial_id=historial.id, pregunta=ocultar_datos(pregunta)[0], respuesta=ocultar_datos(respuesta)[0],
-                        fuentes=[ocultar_datos(f)[0] for f in fuentes], creada_en=_ahora()))
+                        fuentes=[ocultar_datos(f)[0] for f in fuentes], trace_id=trace_id, creada_en=_ahora()))
     sesion.commit()
     return True
 
@@ -90,7 +91,7 @@ def ver_historial(sesion, codigo):
     consultas = sesion.scalars(select(Consulta).where(Consulta.historial_id == historial.id).order_by(Consulta.id))
     return {"alias": historial.alias,
             "consultas": [{"pregunta": c.pregunta, "respuesta": c.respuesta, "fuentes": c.fuentes,
-                           "creada_en": c.creada_en.isoformat()} for c in consultas]}
+                           "trace_id": c.trace_id, "creada_en": c.creada_en.isoformat()} for c in consultas]}
 
 
 # Borra las consultas; el alias y su codigo siguen existiendo (CA-07: el historial queda en 0)

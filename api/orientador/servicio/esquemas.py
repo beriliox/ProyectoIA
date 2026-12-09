@@ -38,6 +38,7 @@ class ConsultaGuardada(BaseModel):
     pregunta: str = Field(description="Pregunta, con RUT y correo ocultos.")
     respuesta: str = Field(description="Orientacion entregada.")
     fuentes: list[str] = Field(description="Fuentes citadas.")
+    trace_id: str | None = Field(default=None, description="Traza de la consulta, para seguirla en los registros.")
     creada_en: str = Field(description="Fecha y hora en formato ISO 8601.")
 
 

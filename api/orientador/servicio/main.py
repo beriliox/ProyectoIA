@@ -66,7 +66,7 @@ def consultar(consulta: Consulta, sesion: Sesion, codigo: CodigoOpcional = None)
         guardada = False
         if con_base:
             try:
-                guardada = historial.guardar_consulta(sesion, codigo, consulta.pregunta, texto, fuentes)
+                guardada = historial.guardar_consulta(sesion, codigo, consulta.pregunta, texto, fuentes, trace_id)
             except SQLAlchemyError as falla:
                 sesion.rollback()
                 logger.error("no se guardo la consulta: %s", type(falla).__name__)
