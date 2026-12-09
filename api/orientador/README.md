@@ -71,7 +71,7 @@ Requisitos:
 - La carpeta `indice_gate2/` en la raíz del repositorio. Está en `.gitignore`: en un clon nuevo se genera antes con `python src/servicio_rag.py indexar` (necesita la clave).
 - Una clave de la API de Gemini.
 
-La interfaz (`interfaz/main.py`) sirve una página con un campo de texto y reenvía la pregunta a `POST /consultas` de la API por la red interna de Compose, con un plazo de 60 s porque el modelo puede tardar; los errores de la API (por ejemplo el 422) los devuelve sin cambios, y si la API no responde contesta `502 api_no_disponible`.
+La interfaz (`interfaz/main.py`) sirve una página con la consulta y el panel **Mi historial** (crear un alias con consentimiento, usar un código existente, ver y borrar las consultas). Reenvía todo a la API por la red interna de Compose, con un plazo de 60 s porque el modelo puede tardar; los errores de la API (por ejemplo el 422) los devuelve sin cambios, y si la API no responde contesta `502 api_no_disponible`. El código del historial viaja en la cabecera `X-Codigo-Historial` (nunca en la dirección), se guarda solo en el `sessionStorage` de la pestaña y se muestra una única vez al crearlo.
 
 Configuración:
 
@@ -82,13 +82,21 @@ Configuración:
 |---|---|---|---|
 | `API_KEY` | api | Secreto | `.env` |
 | `API_URL` | interfaz | Configuración | `compose.yml` (`http://api:8000`) |
+| `RAG_ORIGEN` | api | Configuración | `compose.yml` (por omisión `pdf`: responde con el índice de los PDF; `gate2` usa el índice del Gate 2) |
 | `POSTGRES_PASSWORD` | db y api | Secreto | `.env` |
 | `POSTGRES_USER`, `POSTGRES_DB` | db y api | Configuración | `.env` (por omisión `orientador`) |
 | `POSTGRES_HOST`, `POSTGRES_PORT` | api | Configuración | `compose.yml` (`db` y `5432`); desde tu equipo el valor por omisión es `127.0.0.1:5433` |
 
 Con `API_KEY` vacía los servicios arrancan, pero las consultas fallan con error 500. Compose lee por sí solo el `.env` de esta carpeta (`api/orientador/.env`). Si usas el `.env` de la raíz del repositorio con `--env-file ../../.env`, debe traer también `POSTGRES_PASSWORD`.
 
-Arrancar (la primera construcción tarda varios minutos):
+Arrancar (la primera construcción tarda varios minutos). **La primera vez** hay además dos pasos: crear las tablas e indexar los PDF dentro del contenedor (el índice vive en el volumen `indice_pdf`; indexar gasta embeddings de Gemini):
+
+```bash
+docker compose run --rm api alembic -c api/orientador/alembic.ini upgrade head
+docker compose run --rm api python -m api.orientador.servicio.documentos_pdf indexar api/orientador/docs
+```
+
+Sin indexar, la API responde "No tengo contexto confiable" a todo. Después, para arrancar:
 
 ```bash
 docker compose up -d --build --wait
@@ -104,10 +112,10 @@ Comprobar que funciona:
 1. `docker compose ps` debe mostrar `db`, `api` e `interfaz` en `healthy` (ejemplo en `docs/docker-compose-orientador.png`).
 2. `curl -s http://127.0.0.1:8001/salud` responde `{"estado":"ok"}`.
 3. `curl -s http://127.0.0.1:8081/salud` responde `{"estado":"ok","api":"http://api:8000"}`.
-4. En http://127.0.0.1:8081 escribe "¿Qué edad y residencia exige la PGU?" y pulsa Preguntar: debe aparecer una orientación con citas como `[1]` y la lista de `fuentes`.
+4. En http://127.0.0.1:8081 escribe "¿Cuánto plazo tengo para cobrar el bono?" y pulsa Preguntar: debe aparecer "9 meses" con la fuente `[1] bono_30.pdf, p. 2` (el índice por omisión son los PDF de `docs/`). Con `RAG_ORIGEN=gate2`, la pregunta de ejemplo es "¿Qué edad y residencia exige la PGU?".
 5. Una pregunta de menos de 3 caracteres, como `a`, devuelve el error `entrada_invalida`: la interfaz transmite el 422 de la API sin cambios.
 
-Datos que persisten: los volúmenes `postgres_data` (Postgres) e `indice_pdf` (índice vectorial de los PDF) sobreviven a `docker compose down`; solo se borran con `docker compose down -v`.
+Datos que persisten: los volúmenes `postgres_data` (Postgres), `indice_pdf` (índice vectorial de los PDF) y `trazas` (trazas de las consultas) sobreviven a `docker compose down`; solo se borran con `docker compose down -v`.
 
 Detener (elimina contenedores y redes, y deja las imágenes y los volúmenes):
 
@@ -127,7 +135,7 @@ Problemas frecuentes:
 
 ## Módulo PDF: indexar documentos y consultar con RAG (en desarrollo)
 
-Lee los PDF de `docs/`, los parte en chunks, calcula sus embeddings con Gemini (`gemini-embedding-001`), los guarda en una base vectorial (Chroma, en `indice_pdf/`) y responde preguntas con ese contenido, citando la página. Es independiente del RAG del Gate 2: usa su propio índice (`indice_pdf/`, no `indice_gate2/`), su propio prompt y sus propias trazas. **Por ahora se usa solo por línea de comandos; la API (`/consultas`) todavía no lo usa.**
+Lee los PDF de `docs/`, los parte en chunks, calcula sus embeddings con Gemini (`gemini-embedding-001`), los guarda en una base vectorial (Chroma, en `indice_pdf/`) y responde preguntas con ese contenido, citando la página. Es independiente del RAG del Gate 2: usa su propio índice (`indice_pdf/`, no `indice_gate2/`), su propio prompt y sus propias trazas. **La API (`POST /consultas`) responde con este módulo por omisión** (`RAG_ORIGEN=pdf`); también se puede usar por línea de comandos, como se explica abajo. Cada consulta devuelve su `trace_id`, que se guarda junto a la consulta en el historial y permite buscarla en las trazas.
 
 Tubería: `leer_pdf` (una página por documento, con su fuente) → `trocear` (600 caracteres, solapamiento de 80) → embeddings → Chroma → `recuperar` (los 5 chunks más cercanos) → `rag_pdf.responder` (filtro de inyección, datos personales ocultos, respuesta con citas `[n]`) → traza de cada etapa.
 
@@ -220,7 +228,7 @@ Límites conocidos del módulo:
 
 - Con frases como "¿Debo postular al bono?", el chunk que dice "No debes postular" puede quedar fuera de los 5 recuperados y el modelo responde deduciéndolo de otros. Revisa siempre el evento `recuperacion`.
 - Si quitas un PDF de `docs/`, `indexar` no borra sus chunks del índice: borra `indice_pdf/` y reindexa.
-- El contenedor todavía no crea la carpeta `logs/` ni indexa los PDF; el módulo se prueba desde el entorno local.
+- En el contenedor el índice y las trazas viven en volúmenes aparte de los de tu equipo (`indice_pdf/` y `logs/` locales no se comparten): hay que indexar dentro del contenedor, como se explica en la sección de Compose.
 
 ## Base de datos: historial por alias (PostgreSQL)
 
@@ -286,7 +294,7 @@ Respaldo y reinicio: los datos viven en el volumen `postgres_data` y sobreviven 
 | Petición | Comportamiento |
 |---|---|
 | `GET /salud` | `200` con `{"estado":"ok"}` |
-| `POST /consultas` | Pregunta de 3 a 500 caracteres tras recortar espacios. Devuelve `respuesta`, `fuentes` y `trace_id`. Con la cabecera `X-Codigo-Historial` válida, además la guarda y agrega `guardada: true`; con un código que no existe responde `404` sin llamar al modelo |
+| `POST /consultas` | Pregunta de 3 a 500 caracteres tras recortar espacios. Devuelve `respuesta`, `fuentes` y el `trace_id` de la traza de la consulta. Con la cabecera `X-Codigo-Historial` válida, además la guarda y agrega `guardada: true`; con un código que no existe responde `404` sin llamar al modelo |
 | `POST /historiales` | Crea un historial con `{"alias": "Luna", "consentimiento": true}` y responde `201` con el `codigo`, que se muestra **una sola vez**. Sin `consentimiento: true` responde `422 consentimiento_requerido` |
 | `GET /historial` | Alias y consultas guardadas del código de la cabecera `X-Codigo-Historial`. Código inexistente: `404` con "0 consultas" |
 | `DELETE /historial` | Borra las consultas de ese código y devuelve el historial en cero; el alias y el código se conservan |
@@ -306,7 +314,7 @@ Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el
 | `servicio/rag_pdf.py` | RAG propio sobre el índice de PDF: filtro de inyección, datos personales ocultos, prompt, citas y traza |
 | `servicio/trazas.py` | Trazas por consulta en JSONL y visor por consola (`ultimas`, `ver`, `resumen`) |
 | `servicio/bd.py` y `servicio/historial.py` | Conexión a PostgreSQL y el historial por alias (modelos y operaciones) |
-| `alembic.ini` y `migraciones/` | Migraciones versionadas de la base de datos |
+| `alembic.ini` y `migraciones/` | Migraciones versionadas de la base de datos (`0001` crea las tablas; `0002` agrega `trace_id` a las consultas) |
 | `tests/test_historial.py` | Criterios CA-06, CA-07, CA-08 y CA-16, y que la migración coincida con los modelos |
 | `tests/test_api_historial.py` | Los endpoints del historial con SQLite temporal y modelo simulado: crear, consultar, ver, borrar, códigos inexistentes, consentimiento y base caída |
 | `tests/test_pdf.py`, `tests/test_rag_pdf.py` y `tests/test_trazas.py` | Pruebas del módulo PDF con embeddings y modelo falsos |
@@ -317,7 +325,8 @@ Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el
 | `verificar_dockerfile.py` | Comprueba 7 reglas del Dockerfile sin construir la imagen |
 | `verificar_imagen.py` | Arranca la imagen, comprueba salud, usuario, contenido y la tabla de casos, y elimina el contenedor |
 | `compose.yml` | Describe los tres servicios (api, interfaz, db), sus puertos, redes, volúmenes, variables y el orden de arranque (la API se construye con la raíz del repositorio como contexto) |
-| `interfaz/` | Segundo servicio de Compose: `main.py`, `Dockerfile`, `requirements.txt` y `.dockerignore` |
+| `interfaz/` | Segundo servicio de Compose: `main.py` (página con el panel del historial y el reenvío a la API), `Dockerfile`, `requirements.txt` y `.dockerignore` |
+| `tests/test_logica_pdf.py` y `tests/test_interfaz.py` | La API responde con el RAG sobre PDF y deja su traza; la interfaz reenvía con el código en la cabecera y no inserta texto ajeno |
 | `.env.example` | Plantilla de variables de Compose (`API_KEY`, `POSTGRES_*`), sin valores secretos |
 | `docs/bono_30.pdf` | PDF de ejemplo (Bono $30 mil por hijo) para la carga a la base vectorial; Compose lo monta en la API como solo lectura |
 | `indice_pdf/` y `logs/` | Índice vectorial de los PDF y trazas de las consultas; se generan al usar el módulo; `indice_pdf/` está en `.gitignore` y `logs/` todavía no (no lo versiones) |
@@ -331,4 +340,5 @@ Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el
 - Los casos V-01 a V-03 dependen de la redacción del modelo y pueden variar entre ejecuciones.
 - En Compose la clave entra por `API_KEY` al crear el contenedor: si cambias `.env`, recrea los servicios con `docker compose up -d`. Las variables no son una caja fuerte: quien tenga acceso a Docker en tu equipo las lee con `docker inspect`.
 - `docker compose config` sin `--quiet` imprime la clave ya resuelta: no pegues su salida en informes ni capturas.
-- La interfaz es un prototipo mínimo: no tiene pruebas propias y no guarda historial.
+- La interfaz es un prototipo: solo reenvía a la API y guarda el código del historial en la pestaña, así que se pierde al cerrarla (quien lo anotó puede recuperarlo escribiéndolo).
+- Quien pierde el código pierde el acceso a su historial: solo se guarda su huella y no hay forma de recuperarlo.
