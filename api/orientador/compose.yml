@@ -17,6 +17,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-orientador}
     volumes:
       - ./docs:/app/api/orientador/docs:ro          # PDF de entrada (bono_30.pdf): la API los lee, no los modifica
+      - ./corpus:/app/api/orientador/corpus:ro      # Corpus .txt que se indexa: solo lectura
       - indice_pdf:/app/api/orientador/indice_pdf   # Indice vectorial (Chroma) de los PDF: persiste entre reinicios
       - trazas:/app/api/orientador/logs             # Trazas de las consultas (JSONL): persisten entre reinicios
     ports:
