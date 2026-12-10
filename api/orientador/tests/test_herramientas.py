@@ -1,0 +1,36 @@
+"""Herramientas de calculo del agente. Sin clave ni cuota."""
+
+import pytest
+from pydantic import ValidationError
+
+from api.orientador.servicio import documentos_pdf as pdf
+from api.orientador.servicio import herramientas
+
+
+@pytest.mark.parametrize("ingreso, cargas, tramo", [
+    (0, 0, "B"), (553_553, 0, "B"), (553_554, 0, "C"), (808_187, 0, "C"), (808_188, 0, "D"),
+    (600_000, 2, "C"), (600_000, 3, "B"), (900_000, 3, "C"), (400_000, 5, "B"),
+])
+def test_tramo_segun_ingreso_y_cargas(ingreso, cargas, tramo):
+    assert herramientas.tramo_fonasa(ingreso, cargas) == tramo
+
+
+def test_las_reglas_siguen_siendo_las_del_corpus():
+    tramos = next(d.page_content for d in pdf.leer_chunks(pdf.CORPUS / "fonasa.txt")
+                  if d.metadata["fuente"].startswith("fonasa.txt, sección 1."))
+    assert herramientas.pesos(herramientas.TOPE_B) in tramos and herramientas.pesos(herramientas.TOPE_C) in tramos
+    assert f"con {herramientas.CARGAS_PARA_BAJAR} o más cargas" in tramos
+
+
+def test_la_herramienta_explica_el_tramo_y_rechaza_datos_invalidos():
+    texto = herramientas.calcular_tramo_fonasa.invoke({"ingreso_mensual": 600000})
+    assert texto.startswith("Tramo C para un ingreso imponible mensual de $600.000 con 0 cargas")
+    with pytest.raises(ValidationError):
+        herramientas.calcular_tramo_fonasa.invoke({"ingreso_mensual": -1})
+
+
+def test_ingreso_por_integrante_divide_y_valida():
+    texto = herramientas.calcular_ingreso_por_integrante.invoke({"ingreso_hogar": 1_200_000, "integrantes": 4})
+    assert texto.startswith("Ingreso por integrante: $300.000 al mes ($1.200.000 entre 4 integrantes)")
+    with pytest.raises(ValidationError):
+        herramientas.calcular_ingreso_por_integrante.invoke({"ingreso_hogar": 1000, "integrantes": 0})
