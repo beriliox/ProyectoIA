@@ -26,9 +26,10 @@ MODELO_EMBEDDINGS = "models/gemini-embedding-001"
 K = 5  # en un PDF corto todos los chunks hablan del mismo tema: con 3 el que responde puede quedar fuera
 # Distancia maxima (L2 al cuadrado de Chroma: menor = mas parecido) para que un chunk llegue al modelo.
 # Si ninguno la cumple, responde SIN_RESPUESTA sin llamar al modelo.
-# ponytail: 0.80 sale de pocas trazas (preguntas del dominio entre 0.50 y 0.69); recalibrar con preguntas
-# fuera de tema mirando el evento "recuperacion", y cambiarlo con UMBRAL_DISTANCIA sin tocar el codigo.
-UMBRAL = float(os.getenv("UMBRAL_DISTANCIA", "0.80"))
+# Calibrado con 12 preguntas sobre el indice de corpus/ (37 chunks): las del dominio dan 0.40-0.47 en el primer
+# chunk y hasta 0.58 en el quinto; los temas no cubiertos (PGU, vivienda) 0.60-0.74; las ajenas (pasaporte,
+# recetas, futbol) 0.74-0.98. ponytail: 12 preguntas; recalibrar al cambiar el corpus o el modelo de embeddings.
+UMBRAL = float(os.getenv("UMBRAL_DISTANCIA", "0.65"))
 # Tarifa referencial en USD por millon de tokens (por confirmar en la pagina de precios de Gemini)
 USD_MILLON_ENTRADA = 0.30
 USD_MILLON_SALIDA = 2.50

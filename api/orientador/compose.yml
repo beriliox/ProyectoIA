@@ -10,7 +10,7 @@ services:
     environment:                    # Se entrega al arrancar; ni la clave ni la contrasena entran en la imagen
       API_KEY: ${API_KEY:-}
       RAG_ORIGEN: ${RAG_ORIGEN:-pdf}  # pdf (indice de los PDF) o gate2 (indice del Gate 2)
-      UMBRAL_DISTANCIA: ${UMBRAL_DISTANCIA:-0.80}  # distancia maxima de un chunk para llegar al modelo
+      UMBRAL_DISTANCIA: ${UMBRAL_DISTANCIA:-0.65}  # distancia maxima de un chunk para llegar al modelo
       POSTGRES_HOST: db             # La API arma la conexion con estas variables (sin pegar la contrasena en una URL)
       POSTGRES_PORT: "5432"
       POSTGRES_USER: ${POSTGRES_USER:-orientador}
