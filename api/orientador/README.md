@@ -219,7 +219,7 @@ Imprime la respuesta, las fuentes que cita (solo las que de verdad cita) y debaj
 
 5. Una pregunta que el PDF no trata ("¿Cómo saco el pasaporte?") debe decir que el contexto no contiene la información, sin fuentes.
 
-**9. Trazas.** Cada consulta deja una línea JSON por etapa en `logs/trazas.jsonl` (carpeta ignorada por git): `consulta_recibida`, `recuperacion` (rank, chunk, fuente y distancia de cada uno), `contexto_filtrado`, `prompt_armado`, `generacion` (modelo, latencia, tokens y costo), `respuesta` y `consulta_terminada`, más `consulta_bloqueada` o `error` cuando corresponde.
+**9. Trazas.** Cada consulta deja una línea JSON por etapa en `logs/trazas.jsonl` (carpeta ignorada por git): `consulta_recibida`, `pregunta_reformulada` (solo con historial), `recuperacion` (rank, chunk, fuente y distancia de cada uno), `contexto_filtrado`, `prompt_armado`, `generacion` (modelo, latencia, tokens y costo), `respuesta` y `consulta_terminada`, más `consulta_bloqueada` o `error` cuando corresponde.
 
 ```bash
 python -m api.orientador.servicio.trazas ultimas 3     # el flujo de las últimas 3 consultas
@@ -305,7 +305,7 @@ Respaldo y reinicio: los datos viven en el volumen `postgres_data` y sobreviven 
 | Petición | Comportamiento |
 |---|---|
 | `GET /salud` | `200` con `{"estado":"ok"}` |
-| `POST /consultas` | Pregunta de 3 a 500 caracteres tras recortar espacios. Devuelve `respuesta`, `fuentes` y el `trace_id` de la traza de la consulta. Con la cabecera `X-Codigo-Historial` válida, además la guarda y agrega `guardada: true`; con un código que no existe responde `404` sin llamar al modelo |
+| `POST /consultas` | Pregunta de 3 a 500 caracteres tras recortar espacios. Devuelve `respuesta`, `fuentes` y el `trace_id` de la traza de la consulta. Con la cabecera `X-Codigo-Historial` válida, además la guarda y agrega `guardada: true`, y usa las últimas 4 consultas de ese historial como memoria (ver abajo); con un código que no existe responde `404` sin llamar al modelo |
 | `POST /historiales` | Crea un historial con `{"alias": "Luna", "consentimiento": true}` y responde `201` con el `codigo`, que se muestra **una sola vez**. Sin `consentimiento: true` responde `422 consentimiento_requerido` |
 | `GET /historial` | Alias y consultas guardadas del código de la cabecera `X-Codigo-Historial`. Código inexistente: `404` con "0 consultas" |
 | `DELETE /historial` | Borra las consultas de ese código y devuelve el historial en cero; el alias y el código se conservan |
@@ -313,6 +313,16 @@ Respaldo y reinicio: los datos viven en el volumen `postgres_data` y sobreviven 
 | `GET /consultas` | `405`: la ruta recibe `POST` |
 
 Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el valor enviado. El `500` es genérico. Si la base de datos no responde, las rutas del historial dan `503 base_no_disponible`, y `POST /consultas` contesta igual con `guardada: false`.
+
+### Memoria de la conversación
+
+Con un código de historial, `POST /consultas` toma sus **últimas 4 consultas** (`historial.TURNOS`) y permite preguntas de seguimiento como "¿y si gano 900 mil?" después de preguntar por el tramo de Fonasa:
+
+1. Se descartan los turnos cuya pregunta trae texto sospechoso: el historial también es una vía de inyección. Si un turno no tuvo respuesta útil (por ejemplo "Gano 600 mil", que no es una pregunta), se conserva lo que dijo la persona y se descarta la respuesta. Las citas `[n]` se quitan porque eran de otro contexto.
+2. El modelo reescribe la pregunta para que se entienda sola. Esa pregunta pasa de nuevo por el filtro de inyección y por el ocultamiento de RUT y correo.
+3. La pregunta reescrita es la que se busca en el índice y la que responde el modelo.
+
+Cuesta una llamada más al modelo, solo cuando hay historial; el evento `pregunta_reformulada` registra sus tokens y su costo. Sin código, o con `RAG_ORIGEN=gate2`, no hay memoria.
 
 ## Archivos
 
