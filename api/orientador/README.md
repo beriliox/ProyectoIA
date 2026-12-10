@@ -219,7 +219,7 @@ Imprime la respuesta, las fuentes que cita (solo las que de verdad cita) y debaj
 
 5. Una pregunta que el PDF no trata ("¿Cómo saco el pasaporte?") debe decir que el contexto no contiene la información, sin fuentes.
 
-**9. Trazas.** Cada consulta deja una línea JSON por etapa en `logs/trazas.jsonl` (carpeta ignorada por git): `consulta_recibida`, `pregunta_reformulada` (solo con historial), `recuperacion` (rank, chunk, fuente y distancia de cada uno), `contexto_filtrado`, `prompt_armado`, `generacion` (modelo, latencia, tokens y costo), `respuesta` y `consulta_terminada`, más `consulta_bloqueada` o `error` cuando corresponde.
+**9. Trazas.** Cada consulta deja una línea JSON por etapa en `logs/trazas.jsonl` (carpeta ignorada por git): `consulta_recibida`, `pregunta_reformulada` (solo con historial), `recuperacion` (rank, chunk, fuente y distancia de cada uno), `contexto_filtrado`, `prompt_armado`, `clasificacion` (categoría y ruta), `generacion` (modelo, latencia, tokens y costo) o un `agente_paso` por llamada del agente, `respuesta` y `consulta_terminada`, más `consulta_bloqueada` o `error` cuando corresponde.
 
 ```bash
 python -m api.orientador.servicio.trazas ultimas 3     # el flujo de las últimas 3 consultas
@@ -241,6 +241,35 @@ Límites conocidos del módulo:
 - Con frases como "¿Debo postular al bono?", el chunk que dice "No debes postular" puede quedar fuera de los 5 recuperados y el modelo responde deduciéndolo de otros. Revisa siempre el evento `recuperacion`.
 - Al indexar una carpeta se borran los documentos de **esa carpeta** que ya no están (quitados o renombrados). Al indexar un solo archivo no se borra ningún otro. Los chunks indexados antes de este cambio no saben de qué carpeta vienen: reindexa cada carpeta una vez para que queden marcados.
 - En el contenedor el índice y las trazas viven en volúmenes aparte de los de tu equipo (`indice_pdf/` y `logs/` locales no se comparten): hay que indexar dentro del contenedor, como se explica en la sección de Compose.
+
+### Cadena con rutas y agente
+
+`rag_pdf.responder` es una cadena: valida la pregunta (inyección, RUT y correo), la reformula si hay historial, la **clasifica** con el modelo (salida estructurada) y la envía por una de cuatro rutas con `RunnableBranch` de LangChain:
+
+```
+validar ─bloqueada─► respuesta fija
+   │
+reformular (solo con historial)
+   │
+clasificar ─fuera_de_tema─► respuesta fija, sin buscar ni generar
+   │       ─conversacion──► el modelo responde con la conversación previa (saludos, "¿cuál es mi nombre?"), sin buscar
+   │       ─calculo───────► AGENTE con herramientas
+   └───────tramite/reclamo► RAG: umbral, contexto y citas [n] (el reclamo agrega una instrucción: reconocer y decir dónde reclamar)
+```
+
+El **agente** (ruta `calculo`) decide en un bucle de hasta `PASOS_AGENTE` (4) llamadas al modelo qué herramientas usar:
+
+| Herramienta | Qué hace |
+|---|---|
+| `buscar_en_corpus` | Busca en el índice con el mismo umbral y filtro de inyección del RAG. Numera los fragmentos para citarlos. |
+| `calcular_tramo_fonasa` | Tramo B, C o D según el ingreso imponible y las cargas, con las reglas de `fonasa.txt` (B hasta $553.553, C hasta $808.187; con 3 o más cargas baja un tramo). |
+| `calcular_ingreso_por_integrante` | Ingreso del hogar dividido por sus integrantes. |
+
+Antes del bucle, el agente recibe una primera búsqueda hecha con la pregunta, para que siempre tenga la regla y pueda citarla; `buscar_en_corpus` queda para búsquedas adicionales. Los cálculos los hace Python, no el modelo (`servicio/herramientas.py`). "Tramo" es ambiguo (Fonasa o Registro Social de Hogares): si la pregunta trae ingreso o cargas y no dice cuál, se calcula el de Fonasa y se aclara que el del RSH se determina de otra forma; la reformulación tampoco lo cambia al tema de la conversación anterior. Si el agente agota los pasos sin responder, contesta "No tengo contexto confiable". Los topes de Fonasa están copiados del corpus: si cambian en `fonasa.txt`, `tests/test_herramientas.py` falla hasta que se actualicen.
+
+Costo: la clasificación suma una llamada al modelo por consulta; el agente usa de 2 a 4. La traza registra `clasificacion` (categoría, tokens y costo) y un `agente_paso` por llamada del agente; los argumentos de las herramientas (pueden traer el ingreso) solo con `TRAZAS_CONTENIDO=1`.
+
+Ejemplos con Gemini real: "Gano 600 mil pesos y tengo 3 cargas, ¿en qué tramo de Fonasa quedo?" → agente: `calcular_tramo_fonasa` y `buscar_en_corpus` → "Tramo B [1]". "Me rechazaron el Bono por Hijo, quiero reclamar" → reclamo, con la fuente del Bono por Hijo. "¿Quién ganó el mundial?" → fuera de tema, sin buscar.
 
 ### Evaluación de la recuperación
 
