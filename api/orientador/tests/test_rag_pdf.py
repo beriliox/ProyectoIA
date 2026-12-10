@@ -41,10 +41,10 @@ def nombres(resultado):
 
 def test_el_flujo_completo_deja_una_traza_por_etapa(indice, tmp_path):
     r = rag_pdf.responder("¿Debo postular?", indice, ModeloFalso(), traza=traza(tmp_path))
-    assert nombres(r) == ["consulta_recibida", "recuperacion", "contexto_filtrado", "prompt_armado",
+    assert nombres(r) == ["consulta_recibida", "clasificacion", "recuperacion", "contexto_filtrado", "prompt_armado",
                           "generacion", "respuesta", "consulta_terminada"]
     assert r.estado == "ok" and r.trace_id.startswith("trace-")
-    assert len(trazas.leer(tmp_path / "trazas.jsonl")) == 7  # tambien quedo en el archivo
+    assert len(trazas.leer(tmp_path / "trazas.jsonl")) == 8  # tambien quedo en el archivo
 
 
 def test_la_recuperacion_registra_k_chunks_con_distancia_ordenada(indice, tmp_path):

@@ -1,10 +1,9 @@
 """Herramientas de calculo del agente. Sin clave ni cuota."""
 
 import pytest
-from pydantic import ValidationError
 
 from api.orientador.servicio import documentos_pdf as pdf
-from api.orientador.servicio import herramientas
+from api.orientador.servicio import herramientas, rag_pdf
 
 
 @pytest.mark.parametrize("ingreso, cargas, tramo", [
@@ -25,12 +24,13 @@ def test_las_reglas_siguen_siendo_las_del_corpus():
 def test_la_herramienta_explica_el_tramo_y_rechaza_datos_invalidos():
     texto = herramientas.calcular_tramo_fonasa.invoke({"ingreso_mensual": 600000})
     assert texto.startswith("Tramo C para un ingreso imponible mensual de $600.000 con 0 cargas")
-    with pytest.raises(ValidationError):
-        herramientas.calcular_tramo_fonasa.invoke({"ingreso_mensual": -1})
+    assert rag_pdf._ejecutar(herramientas.HERRAMIENTAS, {"name": "calcular_tramo_fonasa", "args": {"ingreso_mensual": -1}}
+                             ).startswith("No se pudo calcular")
+    assert rag_pdf._ejecutar(herramientas.HERRAMIENTAS, {"name": "otra", "args": {}}) == "Herramienta no disponible."
 
 
 def test_ingreso_por_integrante_divide_y_valida():
     texto = herramientas.calcular_ingreso_por_integrante.invoke({"ingreso_hogar": 1_200_000, "integrantes": 4})
     assert texto.startswith("Ingreso por integrante: $300.000 al mes ($1.200.000 entre 4 integrantes)")
-    with pytest.raises(ValidationError):
-        herramientas.calcular_ingreso_por_integrante.invoke({"ingreso_hogar": 1000, "integrantes": 0})
+    sin_integrantes = {"name": "calcular_ingreso_por_integrante", "args": {"ingreso_hogar": 1000, "integrantes": 0}}
+    assert rag_pdf._ejecutar(herramientas.HERRAMIENTAS, sin_integrantes).startswith("No se pudo calcular")
