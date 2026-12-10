@@ -24,6 +24,11 @@ if os.getenv("API_KEY"):  # las librerias de Google buscan GOOGLE_API_KEY
 MODELO = "gemini-3.5-flash-lite"
 MODELO_EMBEDDINGS = "models/gemini-embedding-001"
 K = 5  # en un PDF corto todos los chunks hablan del mismo tema: con 3 el que responde puede quedar fuera
+# Distancia maxima (L2 al cuadrado de Chroma: menor = mas parecido) para que un chunk llegue al modelo.
+# Si ninguno la cumple, responde SIN_RESPUESTA sin llamar al modelo.
+# ponytail: 0.80 sale de pocas trazas (preguntas del dominio entre 0.50 y 0.69); recalibrar con preguntas
+# fuera de tema mirando el evento "recuperacion", y cambiarlo con UMBRAL_DISTANCIA sin tocar el codigo.
+UMBRAL = float(os.getenv("UMBRAL_DISTANCIA", "0.80"))
 # Tarifa referencial en USD por millon de tokens (por confirmar en la pagina de precios de Gemini)
 USD_MILLON_ENTRADA = 0.30
 USD_MILLON_SALIDA = 2.50
@@ -91,8 +96,9 @@ class Resultado:
         return f"{self.respuesta}\n\nFuentes:\n{referencias}" if referencias else self.respuesta
 
 
-def responder(pregunta, indice, modelo=None, k=K, traza=None):
+def responder(pregunta, indice, modelo=None, k=K, traza=None, umbral=None):
     t = traza or Traza()
+    umbral = UMBRAL if umbral is None else umbral  # se lee al llamar: las pruebas lo cambian en el modulo
     try:
         limpia, ocultados = ocultar_datos(pregunta)
         t.evento("consulta_recibida", pregunta_len=len(pregunta), pregunta_huella=huella(pregunta),
@@ -111,9 +117,12 @@ def responder(pregunta, indice, modelo=None, k=K, traza=None):
                               "caracteres": len(d.page_content), **t.contenido(inicio=d.page_content[:120])}
                              for n, (d, s) in enumerate(pares, 1)])
 
-        limpios = [d for d, _ in pares if not detectar_inyeccion(d.page_content)]
-        t.evento("contexto_filtrado", n_recuperados=len(pares), n_limpios=len(limpios),
-                 descartados=[id_chunk(d.metadata) for d, _ in pares if d not in limpios])
+        cercanos = [d for d, s in pares if s <= umbral]
+        limpios = [d for d in cercanos if not detectar_inyeccion(d.page_content)]
+        t.evento("contexto_filtrado", n_recuperados=len(pares), umbral=umbral, n_bajo_umbral=len(cercanos),
+                 n_limpios=len(limpios),
+                 lejanos=[id_chunk(d.metadata) for d, _ in pares if d not in cercanos],
+                 descartados=[id_chunk(d.metadata) for d in cercanos if d not in limpios])
         if not limpios:
             return _terminar(t, "sin_contexto", SIN_RESPUESTA, [])
 

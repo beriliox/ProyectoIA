@@ -123,3 +123,20 @@ def test_un_error_del_modelo_queda_en_la_traza_sin_su_mensaje_y_se_propaga(indic
     assert t.eventos[-1]["estado"] == "error"
     assert "detalle con datos" not in (tmp_path / "trazas.jsonl").read_text(encoding="utf-8")
     assert json.loads((tmp_path / "trazas.jsonl").read_text(encoding="utf-8").splitlines()[-2])["tipo"] == "RuntimeError"
+
+
+def test_sin_chunks_bajo_el_umbral_responde_sin_contexto_y_no_llama_al_modelo(indice, tmp_path):
+    modelo = ModeloFalso()
+    r = rag_pdf.responder("¿Cómo saco el pasaporte?", indice, modelo, traza=traza(tmp_path), umbral=0.0)
+    assert r.estado == "sin_contexto" and r.respuesta == rag_pdf.SIN_RESPUESTA and r.fuentes == []
+    assert modelo.mensajes is None  # no se gasto la generacion
+    filtro = next(e for e in r.eventos if e["evento"] == "contexto_filtrado")
+    assert filtro["n_bajo_umbral"] == 0 and len(filtro["lejanos"]) == 5
+
+
+def test_solo_llegan_al_modelo_los_chunks_bajo_el_umbral(indice, tmp_path):
+    distancias = [s for _, s in indice.similarity_search_with_score("¿Debo postular?", k=5)]
+    modelo = ModeloFalso()
+    rag_pdf.responder("¿Debo postular?", indice, modelo, traza=traza(tmp_path), umbral=distancias[1])
+    contexto = modelo.mensajes[1].content
+    assert "[2]" in contexto and "[3]" not in contexto  # los dos mas cercanos, renumerados desde 1
