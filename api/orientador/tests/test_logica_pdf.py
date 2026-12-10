@@ -39,5 +39,5 @@ def test_una_inyeccion_no_llega_al_modelo_y_no_devuelve_fuentes(pdf_falso):
 def test_con_rag_origen_gate2_se_usa_el_rag_del_gate_2(monkeypatch):
     monkeypatch.setenv("RAG_ORIGEN", "gate2")
     monkeypatch.setattr(logica, "_responder_gate2", lambda pregunta: ("del gate 2", [], "trace-g2"))
-    monkeypatch.setattr(logica, "_responder_pdf", lambda pregunta: pytest.fail("no debe usar el PDF"))
+    monkeypatch.setattr(logica, "_responder_pdf", lambda pregunta, turnos=None: pytest.fail("no debe usar el PDF"))
     assert logica.responder("hola") == ("del gate 2", [], "trace-g2")

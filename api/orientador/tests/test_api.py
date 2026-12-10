@@ -16,7 +16,7 @@ SIMULADAS = {
 
 @pytest.fixture
 def cliente(monkeypatch):
-    monkeypatch.setattr(logica, "responder", lambda pregunta: (*SIMULADAS[pregunta], "trace-prueba"))
+    monkeypatch.setattr(logica, "responder", lambda pregunta, turnos=None: (*SIMULADAS[pregunta], "trace-prueba"))
     return TestClient(app, raise_server_exceptions=False)
 
 
@@ -27,7 +27,7 @@ def test_caso(caso, cliente):
 
 
 def test_error_interno_es_generico(cliente, monkeypatch):
-    def fallar(_pregunta):
+    def fallar(_pregunta, _turnos=None):
         raise RuntimeError("clave secreta ficticia")
 
     monkeypatch.setattr(logica, "responder", fallar)

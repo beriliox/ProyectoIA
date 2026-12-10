@@ -20,7 +20,7 @@ def cliente_con(url, monkeypatch, llamadas):
         with Session(motor) as s:
             yield s
 
-    def responder(pregunta):
+    def responder(pregunta, turnos=None):
         llamadas.append(pregunta)
         return "Pide 65 anos [1].", ["[1] sec_12"], "trace-prueba"
 
@@ -116,3 +116,15 @@ def test_sin_base_el_historial_responde_503(sin_base):
 def test_sin_base_la_consulta_se_responde_igual_y_avisa_que_no_se_guardo(sin_base, llamadas):
     r = sin_base.post("/consultas", json={"pregunta": "Hola, que tal?"}, headers={CABECERA: "AAAA-AAAA-AAAA"})
     assert r.status_code == 200 and r.json()["guardada"] is False and len(llamadas) == 1
+
+
+def test_la_consulta_recibe_como_memoria_las_ultimas_consultas_de_su_historial(cliente, monkeypatch):
+    llave = crear(cliente)
+    for n in range(6):
+        cliente.post("/consultas", json={"pregunta": f"pregunta {n}"}, headers=llave)
+    recibidos = []
+    monkeypatch.setattr(logica, "responder", lambda pregunta, turnos=None: recibidos.append(turnos) or ("ok", [], "t"))
+    cliente.post("/consultas", json={"pregunta": "¿y si gano 900 mil?"}, headers=llave)
+    cliente.post("/consultas", json={"pregunta": "sin codigo, sin memoria"})
+    assert [p for p, _ in recibidos[0]] == ["pregunta 2", "pregunta 3", "pregunta 4", "pregunta 5"]  # las 4 ultimas, en orden
+    assert recibidos[0][0][1] == "Pide 65 anos [1]." and recibidos[1] == []

@@ -72,19 +72,20 @@ def _recursos_pdf():
 
 
 # Mismo formato de fuentes que el RAG del Gate 2: "[1] bono_30.pdf, p. 2"
-def _responder_pdf(pregunta):
+def _responder_pdf(pregunta, turnos=None):
     from . import rag_pdf
 
     indice, modelo = _recursos_pdf()
-    resultado = rag_pdf.responder(pregunta, indice, modelo)
+    resultado = rag_pdf.responder(pregunta, indice, modelo, turnos=turnos)
     return resultado.respuesta, [f"[{n}] {fuente}" for n, fuente in resultado.fuentes], resultado.trace_id
 
 
-# Devuelve (texto, fuentes citadas, trace_id)
-def responder(pregunta):
+# Devuelve (texto, fuentes citadas, trace_id). turnos: [(pregunta, respuesta)] previos del historial, como memoria.
+# ponytail: el RAG del Gate 2 no usa memoria (no se modifica); solo el de los PDF reformula con los turnos.
+def responder(pregunta, turnos=None):
     if os.getenv("RAG_ORIGEN", "pdf") == "gate2":
         return _responder_gate2(pregunta)
-    return _responder_pdf(pregunta)
+    return _responder_pdf(pregunta, turnos)
 
 
 def _responder_gate2(pregunta):

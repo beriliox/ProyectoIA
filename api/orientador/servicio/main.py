@@ -50,17 +50,20 @@ def salud():
     responses={404: SIN_HISTORIAL, 422: INVALIDA, 500: INTERNO},
 )
 def consultar(consulta: Consulta, sesion: Sesion, codigo: CodigoOpcional = None):
-    """Devuelve la orientacion, las fuentes que cita y el trace_id. Con un codigo de historial, ademas la guarda."""
+    """Devuelve la orientacion, las fuentes que cita y el trace_id. Con un codigo de historial, ademas la guarda
+    y usa sus ultimas consultas como memoria: se puede preguntar "¿y si gano 900 mil?"."""
     con_base = codigo is not None
+    turnos = []
     if codigo:
         try:
             if not historial.existe(sesion, codigo):  # antes de llamar al modelo: un codigo errado no gasta cuota
                 raise HTTPException(404, NO_EXISTE)
+            turnos = historial.ultimos_turnos(sesion, codigo)  # memoria: las consultas previas de este historial
         except SQLAlchemyError as falla:  # sin base se responde igual, solo que no se guarda
             sesion.rollback()
             logger.error("historial no disponible: %s", type(falla).__name__)
             con_base = False
-    texto, fuentes, trace_id = logica.responder(consulta.pregunta)
+    texto, fuentes, trace_id = logica.responder(consulta.pregunta, turnos)
     guardada = None
     if codigo:
         guardada = False
