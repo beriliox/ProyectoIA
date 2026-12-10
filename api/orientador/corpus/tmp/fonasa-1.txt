@@ -1,0 +1,504 @@
+# TEMA: Fonasa
+# ACTUALIZADO: 2026-12-09
+
+## 1. Tramos de Fonasa
+FUENTE: https://www.fonasa.gob.cl/tramos/
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Información sobre la clasificación por tramos de ingreso (A, B, C y D) para afiliados de Fonasa y su porcentaje de cobertura en atención de salud.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fondo Nacional de Salud (Fonasa)
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: En línea en fonasa.gob.cl
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna
+
+## 2. Afíliate a Fonasa
+FUENTE: https://www.fonasa.gob.cl/afiliacion/
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Trámite de incorporación y afiliación de trabajadores dependientes, independientes, pensionados y personas sin ingresos al Fondo Nacional de Salud.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: En línea en fonasa.gob.cl
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna
+
+## 3. Todos los trámites
+FUENTE: https://www.fonasa.gob.cl/tramites/
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Portal y catálogo centralizado de trámites y servicios digitales ofrecidos por el Fondo Nacional de Salud para sus afiliados.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: En línea en fonasa.gob.cl
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna
+
+## 4. Derechos y protección financiera
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Compendio de derechos en salud y garantías de protección financiera para los beneficiarios del sistema público.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: En línea en fonasa.gob.cl
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna
+
+## 5. Copago Cero
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/copago-cero
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Gratuidad total en las atenciones del sistema público de salud para las personas pertenecientes a los tramos A, B, C y D de Fonasa en la Red Pública de Salud.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa (tramos A, B, C y D)
+- Otros requisitos: Atenderse en la Red Pública de Salud
+MONTO: 0 pesos en la Red Pública de Salud
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: Automático al atenderse en la Red Pública de Salud
+EXCLUSIONES: Atenciones en Modalidad Libre Elección en prestadores privados
+NOTA DE REVISIÓN: Ninguna
+
+## 6. Ley de Urgencia
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/ley-de-urgencia
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Garantía legal que obliga a cualquier centro de salud a atender de inmediato a personas en condición de urgencia vital o emergencia con riesgo de muerte o secuela grave, sin requerir pago previo.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Toda persona ante una urgencia vital
+- Otros requisitos: Diagnóstico médico de urgencia vital o emergencia certificada por médico cirujano
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Acudir inmediatamente al centro de salud más cercano (público o privado)
+DOCUMENTOS: Cédula de identidad
+CANAL: Presencial en servicios de urgencia
+EXCLUSIONES: Atenciones médicas de carácter no urgente
+NOTA DE REVISIÓN: Ninguna
+
+## 7. AUGE-GES
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/ges/
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Régimen de Garantías Explícitas en Salud que asegura acceso, calidad, oportunidad y protección financiera para un conjunto priorizado de enfermedades.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa
+- Otros requisitos: Diagnóstico de una patología incluida en el Decreto GES vigente
+MONTO: No indicado en la fuente
+PLAZOS: Plazos máximos de respuesta según cada patología GES
+CÓMO SE ACCEDE:
+1. Confirmación de diagnóstico por profesional de salud en la Red Pública
+DOCUMENTOS: Formulario de Notificación GES
+CANAL: Presencial en la Red Pública de Salud
+EXCLUSIONES: Patologías no listadas en el Decreto GES
+NOTA DE REVISIÓN: Ninguna
+
+## 8. Ley Ricarte Soto
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/ley-ricarte-soto
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Sistema de protección financiera para diagnósticos y tratamientos de alto costo con impacto nutricional, farmacológico o elementos médicos específicos.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Afiliados a Fonasa e Isapres y Fuerzas Armadas
+- Otros requisitos: Condición de salud de alto costo aprobada e inscrita en el protocolo de la ley
+MONTO: Cobertura del 100 por ciento del tratamiento aprobado
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Postulación efectuada por el médico tratante en prestador acreditado
+DOCUMENTOS: Informe médico de especialista acreditado
+CANAL: En línea mediante plataforma médica acreditada
+EXCLUSIONES: Tratamientos o diagnósticos no incluidos en el decreto de la Ley Ricarte Soto
+NOTA DE REVISIÓN: Ninguna
+
+## 9. Licencias médicas
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/licencias-medicas-y-subsidio-de-incapacidad-laboral-sil/
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Información sobre el trámite de licencias médicas e incapacidad temporal para el pago del Subsidio de Incapacidad Laboral (SIL) a trabajadores cotizantes de Fonasa.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa
+- Otros requisitos: Ser trabajador dependiente o independiente cotizante con licencia médica emitida
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Presentación de licencia médica emitida por profesional autorizado
+DOCUMENTOS: Licencia médica electrónica o en papel y comprobantes de cotizaciones
+CANAL: En línea a través del empleador o tramitación en Compin/IPS
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna
+
+## 10. Préstamos médicos
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/prestamos-medicos
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Financiamiento otorgado por Fonasa para cubrir parte del valor de atenciones médicas u hospitalarias en casos específicos.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa (tramos B, C y D)
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Solicitud en sucursales de Fonasa o sistema habilitado
+DOCUMENTOS: Cuenta médica u orden de atención y liquidaciones de sueldo o pensión
+CANAL: Presencial y en línea según disponibilidad
+EXCLUSIONES: Afiliados del tramo A
+NOTA DE REVISIÓN: Ninguna
+
+## 11. Condonación de deudas
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/condonacion/
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Procedimiento de condonación de deudas de atención de salud por concepto de copagos u hospitalizaciones para afiliados en situación de vulnerabilidad o insolvencia económica.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa
+- Otros requisitos: Acreditar imposibilidad de pago por situación socioeconómica
+MONTO: Condonación parcial o total del saldo adeudado
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Presentación de solicitud de condonación motivada
+DOCUMENTOS: Formulario de solicitud y acreditación socioeconómica e ingresos
+CANAL: Presencial en sucursales de Fonasa
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna
+
+## 12. Modalidades de atención
+FUENTE: https://www.fonasa.gob.cl/modalidades-de-atencion/
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Descripción de las dos alternativas de atención médica en Fonasa: Modalidad Institucional (Red Pública) y Modalidad Libre Elección (Red de prestadores privados en convenio).
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa
+- Otros requisitos: Para Libre Elección pertenecer a los tramos B, C o D
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Elección del prestador público o privado acreditado
+DOCUMENTOS: No indicado en la fuente
+CANAL: Presencial o en línea para compra de bonos
+EXCLUSIONES: Tramo A no puede acceder a Modalidad Libre Elección
+NOTA DE REVISIÓN: Ninguna
+
+## 13. Bonos PAD
+FUENTE: https://www.fonasa.gob.cl/bonos-pad/
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Paquete de Pago Asociado a un Diagnóstico (PAD) que incluye el costo total prefijado de intervenciones quirúrgicas o procedimientos médicos en convenio privado.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa (tramos B, C y D)
+- Otros requisitos: Contar con orden médica con diagnóstico incluido en catálogo PAD
+MONTO: Valor fijo estandarizado según la intervención quirúrgica PAD
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Obtener orden médica con programa PAD en prestador privado en convenio
+2. Comprar el Bono PAD antes de la intervención
+DOCUMENTOS: Cédula de identidad y programa médico emitido por la clínica o profesional
+CANAL: En línea en fonasa.gob.cl o presencial en sucursales
+EXCLUSIONES: Afiliados del tramo A
+NOTA DE REVISIÓN: Ninguna
+
+## 14. Valor de tu bono en la Modalidad Libre Elección
+FUENTE: https://www.fonasa.gob.cl/cotiza-tu-bono/
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Herramienta de cotización del precio de consultas médicas y exámenes en prestadores privados con convenio Fonasa según el nivel del prestador.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa (tramos B, C y D)
+- Otros requisitos: No indicado en la fuente
+MONTO: Variable según el nivel del prestador (Nivel 1, 2 o 3)
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Consultar el código de la prestación o nombre del médico en el cotizador en línea
+DOCUMENTOS: No indicado en la fuente
+CANAL: En línea en fonasa.gob.cl
+EXCLUSIONES: Tramo A
+NOTA DE REVISIÓN: Ninguna
+
+## 15. Reembolsos de prótesis y órtesis
+FUENTE: https://www.fonasa.gob.cl/reembolsos-de-protesis-y-ortesis/
+ORGANISMO: Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Devolución monetaria parcial o total por la adquisición de prótesis, órtesis u otros elementos médicos prescritos por profesional de salud.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa
+- Otros requisitos: Prescripción médica emitida por especialista acreditado
+MONTO: Según tope arancelario vigente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Presentación de solicitud de reembolso con boleta y receta médica
+DOCUMENTOS: Boleta o factura de compra y receta u orden médica con especificaciones
+CANAL: Presencial en sucursales de Fonasa o portal digital
+EXCLUSIONES: Elementos no contemplados en el catálogo arancelario
+NOTA DE REVISIÓN: Ninguna
+
+## 16. ChileAtiende - Afiliación a Fonasa
+FUENTE: https://www.chileatiende.gob.cl/fichas/9715-afiliacion-a-fonasa
+ORGANISMO: ChileAtiende / Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Ficha informativa y trámite asistido por ChileAtiende para incorporarse como cotizante o carga en el Fondo Nacional de Salud.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: Trabajadores dependientes, independientes o personas carentes de recursos
+MONTO: Sin costo de tramitación
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Ingresar al portal ChileAtiende o acudir a sus oficinas
+DOCUMENTOS: Cédula de identidad y contrato de trabajo o finiquito si corresponde
+CANAL: En línea en chileatiende.gob.cl y presencial en sucursales ChileAtiende
+EXCLUSIONES: Personas afiliadas a Isapre o sistemas de salud de FF.AA.
+NOTA DE REVISIÓN: Ficha complementaria a la fuente oficial de Fonasa.
+
+## 17. ChileAtiende - Copago Cero
+FUENTE: https://www.chileatiende.gob.cl/fichas/9793-copago-cero-de-fonasa
+ORGANISMO: ChileAtiende / Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Información en ChileAtiende sobre el derecho a atención gratuita en la Red Pública de Salud para todos los tramos de Fonasa.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Afiliados a Fonasa de tramos A, B, C y D
+- Otros requisitos: Atenderse en establecimientos de salud públicos
+MONTO: 0 pesos
+PLAZOS: Vigente de forma permanente en la Red Pública
+CÓMO SE ACCEDE:
+1. Presentar cédula de identidad en la atención de salud pública
+DOCUMENTOS: Cédula de identidad
+CANAL: Presencial en la Red Pública de Salud
+EXCLUSIONES: Atenciones en clínicas privadas mediante Libre Elección
+NOTA DE REVISIÓN: Ficha complementaria a la fuente oficial de Fonasa.
+
+## 18. ChileAtiende - Plan AUGE-GES
+FUENTE: https://www.chileatiende.gob.cl/fichas/2464-plan-auge-ges
+ORGANISMO: ChileAtiende / Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Orientación en ChileAtiende sobre las Garantías Explícitas en Salud para tratamiento de patologías GES en Fonasa.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa
+- Otros requisitos: Presentar diagnóstico de enfermedad GES
+MONTO: Cobertura según tramo de Fonasa
+PLAZOS: Plazos legales garantizados según patología
+CÓMO SE ACCEDE:
+1. Notificación GES emitida por médico tratante
+DOCUMENTOS: Formulario de Notificación GES
+CANAL: Presencial en la Red Pública de Salud y oficinas ChileAtiende
+EXCLUSIONES: Patologías fuera del listado GES
+NOTA DE REVISIÓN: Ficha complementaria a la fuente oficial de Fonasa.
+
+## 19. ChileAtiende - Ley de Urgencia
+FUENTE: https://www.chileatiende.gob.cl/fichas/2470-atencion-medica-en-unidades-de-urgencia-ley-de-urgencia
+ORGANISMO: ChileAtiende / Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Ficha informativa en ChileAtiende sobre la Ley de Urgencia para atención médica inmediata en situaciones de emergencia vital.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Toda persona en territorio nacional
+- Otros requisitos: Emergencia médica o riesgo vital certificado por profesional
+MONTO: Cobertura según ley y fonasa
+PLAZOS: Inmediato
+CÓMO SE ACCEDE:
+1. Ingreso a cualquier servicio de urgencia público o privado
+DOCUMENTOS: Cédula de identidad (si dispone de ella)
+CANAL: Presencial en servicios de urgencia
+EXCLUSIONES: Consultas médicas ambulatorias o no urgentes
+NOTA DE REVISIÓN: Ficha complementaria a la fuente oficial de Fonasa.
+
+## 20. ChileAtiende - Licencia médica
+FUENTE: https://www.chileatiende.gob.cl/fichas/53052-licencia-medica-afiliados-a-fonasa
+ORGANISMO: ChileAtiende / Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Guía informativa de ChileAtiende para la tramitación de licencias médicas y pago de subsidio por incapacidad laboral.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Afiliados a Fonasa
+- Otros requisitos: Reposo médico otorgado por profesional autorizado
+MONTO: No indicado en la fuente
+PLAZOS: Presentación dentro del plazo legal según tipo de trabajador
+CÓMO SE ACCEDE:
+1. Emisión de licencia electrónica o física
+DOCUMENTOS: Formulario de licencia médica y documentos previsionales
+CANAL: En línea y presencial en Compin/IPS
+EXCLUSIONES: Licencias no tramitadas en plazo
+NOTA DE REVISIÓN: Ficha complementaria a la fuente oficial de Fonasa.
+
+## 21. ChileAtiende - Pago Asociado a un Diagnóstico (PAD)
+FUENTE: https://www.chileatiende.gob.cl/fichas/38457-pago-asociado-a-un-diagnostico-pad-de-fonasa
+ORGANISMO: ChileAtiende / Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Ficha explicativa en ChileAtiende sobre la compra del Bono PAD para cirugías y atenciones con precio conocido.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa (tramos B, C y D)
+- Otros requisitos: Orden médica con diagnóstico PAD autorizado
+MONTO: Precio paquete fijado por Fonasa
+PLAZOS: Previo a la realización de la cirugía o tratamiento
+CÓMO SE ACCEDE:
+1. Obtener orden médica PAD
+2. Adquirir Bono PAD antes de la fecha de atención
+DOCUMENTOS: Cédula de identidad y programa médico PAD
+CANAL: En línea en chileatiende.gob.cl / fonasa.gob.cl y presencial
+EXCLUSIONES: Tramo A
+NOTA DE REVISIÓN: Ficha complementaria a la fuente oficial de Fonasa.
+
+## 22. ChileAtiende - Préstamo de salud
+FUENTE: https://www.chileatiende.gob.cl/fichas/4930-prestamo-de-salud-de-fonasa
+ORGANISMO: ChileAtiende / Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Guía en ChileAtiende para solicitar préstamos médicos otorgados por Fonasa para financiar parte del copago de atenciones.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Afiliados a Fonasa (tramos B, C y D)
+- Otros requisitos: Tener deuda médica u hospitalaria pendiente en Fonasa
+MONTO: Monto aprobado según evaluación de deuda y capacidad de pago
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Presentar solicitud de préstamo en oficina o canal remoto
+DOCUMENTOS: Cédula de identidad, orden o cuenta médica y comprobantes de renta
+CANAL: En línea en chileatiende.gob.cl y presencial
+EXCLUSIONES: Tramo A
+NOTA DE REVISIÓN: Ficha complementaria a la fuente oficial de Fonasa.
+
+## 23. ChileAtiende - Condonación de deudas de salud
+FUENTE: https://www.chileatiende.gob.cl/fichas/7762-condonaciones-de-deuda-de-atencion-de-salud-y-auge-ges-de-fonasa
+ORGANISMO: ChileAtiende / Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Ficha informativa de ChileAtiende sobre la solicitud de condonación de deudas por atenciones de salud y AUGE-GES en Fonasa.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa
+- Otros requisitos: Acreditar situación de vulnerabilidad económica grave
+MONTO: Condonación parcial o total de deuda hospitalaria o GES
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Presentar solicitud formal de condonación de deuda
+DOCUMENTOS: Cédula de identidad y antecedentes socioeconómicos de respaldo
+CANAL: Presencial en sucursales Fonasa / ChileAtiende
+EXCLUSIONES: Personas que no cumplan con el perfil de vulnerabilidad requerido
+NOTA DE REVISIÓN: Ficha complementaria a la fuente oficial de Fonasa.
+
+## 24. ChileAtiende - Reembolso de prótesis y órtesis
+FUENTE: https://www.chileatiende.gob.cl/fichas/85589-solicitar-reembolso-de-protesis-y-ortesis-a-fonasa
+ORGANISMO: ChileAtiende / Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Guía de trámite en ChileAtiende para solicitar reembolso de prótesis y órtesis a Fonasa.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Afiliados a Fonasa
+- Otros requisitos: Adquisición de prótesis o elemento médico indicado por facultativo
+MONTO: Reembolso parcial o total según arancel Fonasa
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Presentar solicitud adjuntando boleta y prescripción
+DOCUMENTOS: Cédula de identidad, boleta o factura de compra y receta u orden médica
+CANAL: En línea y presencial en sucursales
+EXCLUSIONES: Prestaciones no incluidas en el catálogo reconocido por Fonasa
+NOTA DE REVISIÓN: Ficha complementaria a la fuente oficial de Fonasa.
+
+## 25. ChileAtiende - Bono de Fonasa
+FUENTE: https://www.chileatiende.gob.cl/fichas/119860-bono-de-fonasa
+ORGANISMO: ChileAtiende / Fonasa
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Orientación y compra del Bono de Atención de Salud (BAS) a través de ChileAtiende para consultas y exámenes con prestadores privados.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fonasa (tramos B, C y D)
+- Otros requisitos: Atención en prestadores privados en convenio con Fonasa
+MONTO: Valor determinado según código de prestación y nivel del prestador
+PLAZOS: Previo a la atención médica
+CÓMO SE ACCEDE:
+1. Comprar bono en línea o presencial indicando el prestador y prestación
+DOCUMENTOS: Cédula de identidad y RUT del prestador médico o código de prestación
+CANAL: En línea en chileatiende.gob.cl / fonasa.gob.cl, Sencillito, Klap o presencial en sucursales
+EXCLUSIONES: Afiliados del tramo A
+NOTA DE REVISIÓN: Ficha complementaria a la fuente oficial de Fonasa.

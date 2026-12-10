@@ -1,0 +1,302 @@
+# TEMA: Vivienda y subsidios habitacionales
+# ACTUALIZADO: 2026-12-09
+
+## 1. DS1 tramo 1: comprar vivienda de hasta 1.100 UF
+FUENTE: https://www.chileatiende.gob.cl/fichas/19094-ds-1-tramo-1-subsidio-habitacional-para-comprar-una-vivienda-de-hasta-1-100-uf
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Postulación cerrada el 27-11-2026
+QUÉ ES: Subsidio habitacional para comprar una vivienda de hasta 1.100 UF.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: Hasta 1.100 UF
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 2. DS1 tramo 2: comprar vivienda de hasta 1.600 UF
+FUENTE: https://www.chileatiende.gob.cl/fichas/5172-ds-1-tramo-2-subsidio-habitacional-para-comprar-una-vivienda-de-hasta-1-600-uf
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Postulación cerrada el 27-11-2026
+QUÉ ES: Subsidio habitacional para comprar una vivienda de hasta 1.600 UF.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: Hasta 1.600 UF
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 3. DS1 tramo 3: comprar vivienda de hasta 2.200 UF
+FUENTE: https://www.chileatiende.gob.cl/fichas/5436-ds-1-tramo-3-subsidio-habitacional-para-comprar-una-vivienda-de-hasta-2-200-uf
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Postulación cerrada el 27-11-2026
+QUÉ ES: Subsidio habitacional para comprar una vivienda de hasta 2.200 UF.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: Hasta 2.200 UF
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 4. DS1: nuevo tramo 4.000
+FUENTE: https://www.chileatiende.gob.cl/fichas/147994-ds-1-nuevo-tramo-4-000
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Postulación cerrada el 27-11-2026
+QUÉ ES: Subsidio habitacional DS1 para nuevo tramo de 4.000 UF.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: 4.000 UF
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 5. DS49: comprar vivienda de hasta 950 UF
+FUENTE: https://www.chileatiende.gob.cl/fichas/37960-subsidio-para-comprar-una-vivienda-de-hasta-950-uf-llamado-individual-ds-n-49
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Subsidio para comprar una vivienda de hasta 950 UF (llamado individual DS N° 49).
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: Hasta 950 UF
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 6. DS49: construir una vivienda
+FUENTE: https://www.chileatiende.gob.cl/fichas/82745-subsidio-para-construir-una-vivienda-llamado-individual-ds-n-49
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Subsidio para construir una vivienda (llamado individual DS N° 49).
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 7. Subsidio de Arriendo
+FUENTE: https://www.chileatiende.gob.cl/fichas/29888-subsidio-de-arriendo-de-vivienda
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Postulación cerrada el 07-08-2026
+QUÉ ES: Subsidio de arriendo de vivienda.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 8. Subsidio de Arriendo para personas mayores o con discapacidad
+FUENTE: https://www.chileatiende.gob.cl/fichas/53223-subsidio-de-arriendo-de-vivienda-llamado-especial-para-personas-mayores-o-con-discapacidad
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Postulación cerrada el 08-10-2026
+QUÉ ES: Subsidio de arriendo de vivienda en llamado especial para personas mayores o con discapacidad.
+A QUIÉN LE CORRESPONDE:
+- Edad: Persona mayor
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: Personas mayores o con discapacidad
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 9. Subsidio de Leasing Habitacional
+FUENTE: https://www.chileatiende.gob.cl/fichas/5176-subsidio-de-leasing-habitacional
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Subsidio de leasing habitacional.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 10. Mejoramiento de vivienda: mejoramiento y ampliación
+FUENTE: https://www.chileatiende.gob.cl/fichas/5180-programa-de-mejoramiento-de-viviendas-y-varrios-proyectos-para-la-vivienda-mejoramiento-y-ampliacion
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Programa de mejoramiento de viviendas y barrios con proyectos para la vivienda de mejoramiento y ampliación.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 11. Mejoramiento de barrios: equipamiento comunitario
+FUENTE: https://www.chileatiende.gob.cl/fichas/5183-programa-de-mejoramiento-de-viviendas-y-barrios-proyectos-para-equipamiento-comunitario
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Programa de mejoramiento de viviendas y barrios con proyectos para equipamiento comunitario.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 12. Mejoramiento: eficiencia energética e hídrica
+FUENTE: https://www.chileatiende.gob.cl/fichas/98312-programa-de-mejoramiento-de-viviendas-y-barrios-proyectos-eficiencia-energetica-e-hidrica-para-la-vivienda
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Programa de mejoramiento de viviendas y barrios con proyectos de eficiencia energética e hídrica para la vivienda.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 13. Tarjeta Banco de Materiales
+FUENTE: https://www.chileatiende.gob.cl/fichas/146973-tarjeta-banco-de-materiales-para-casas-y-departamentos
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Tarjeta Banco de Materiales para casas y departamentos.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 14. Protección al pago del dividendo
+FUENTE: https://www.chileatiende.gob.cl/fichas/40406-proteccion-al-pago-del-dividendo
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Protección al pago del dividendo.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 15. Vivienda Primero
+FUENTE: https://www.chileatiende.gob.cl/fichas/101656-vivienda-primero
+ORGANISMO: No indicado en la fuente
+VIGENCIA: 2026-12-09
+ESTADO: Vigente
+QUÉ ES: Programa Vivienda Primero.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: No indicado en la fuente
+- Otros requisitos: No indicado en la fuente
+MONTO: No indicado en la fuente
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: No indicado en la fuente
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
