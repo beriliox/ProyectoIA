@@ -133,3 +133,49 @@ def test_si_el_embedding_falla_el_indice_anterior_se_conserva(tmp_path):
     with pytest.raises(RuntimeError):
         pdf.indexar_documento(RUTA, tmp_path, SinCuota(size=32))
     assert sorted(pdf.abrir_indice_pdf(tmp_path, FALSOS).get()["ids"]) == antes
+
+
+# ---------- Documentos huerfanos: quitados o renombrados de la carpeta
+def corpus_de_prueba(carpeta, *nombres):
+    carpeta.mkdir(exist_ok=True)
+    for nombre in nombres:
+        (carpeta / nombre).write_text(f"# TEMA: {nombre}\n\n## 1. Seccion de {nombre}\nTexto de {nombre}.\n", encoding="utf-8")
+    return carpeta
+
+
+def origenes(indice):
+    return sorted({m["origen"] for m in indice.get()["metadatas"]})
+
+
+def test_indexar_una_carpeta_borra_los_documentos_que_ya_no_estan(tmp_path):
+    corpus = corpus_de_prueba(tmp_path / "corpus", "a.txt", "b.txt")
+    pdf.indexar_carpeta(corpus, tmp_path / "indice", FALSOS)
+    (corpus / "b.txt").rename(corpus / "c.txt")  # renombrado: b queda huerfano
+    indice, huerfanos = pdf.indexar_carpeta(corpus, tmp_path / "indice", FALSOS)
+    assert huerfanos == ["b.txt"] and origenes(indice) == ["a.txt", "c.txt"]
+
+
+def test_indexar_una_carpeta_no_borra_los_documentos_de_otra(tmp_path):
+    pdf.indexar_documento(RUTA, tmp_path / "indice", FALSOS)  # docs/bono_30.pdf
+    corpus = corpus_de_prueba(tmp_path / "corpus", "a.txt")
+    indice, huerfanos = pdf.indexar_carpeta(corpus, tmp_path / "indice", FALSOS)
+    assert huerfanos == [] and origenes(indice) == ["a.txt", "bono_30.pdf"]
+
+
+def test_una_carpeta_vacia_no_vacia_el_indice(tmp_path):
+    corpus = corpus_de_prueba(tmp_path / "corpus", "a.txt")
+    pdf.indexar_carpeta(corpus, tmp_path / "indice", FALSOS)
+    (corpus / "a.txt").unlink()
+    with pytest.raises(ValueError):
+        pdf.indexar_carpeta(corpus, tmp_path / "indice", FALSOS)
+    assert origenes(pdf.abrir_indice_pdf(tmp_path / "indice", FALSOS)) == ["a.txt"]
+
+
+def test_si_un_embedding_falla_no_se_borran_los_huerfanos(tmp_path, monkeypatch):
+    corpus = corpus_de_prueba(tmp_path / "corpus", "a.txt", "b.txt")
+    pdf.indexar_carpeta(corpus, tmp_path / "indice", FALSOS)
+    (corpus / "b.txt").unlink()
+    monkeypatch.setattr(pdf, "indexar_documento", lambda *a: (_ for _ in ()).throw(RuntimeError("429")))
+    with pytest.raises(RuntimeError):
+        pdf.indexar_carpeta(corpus, tmp_path / "indice", FALSOS)
+    assert origenes(pdf.abrir_indice_pdf(tmp_path / "indice", FALSOS)) == ["a.txt", "b.txt"]

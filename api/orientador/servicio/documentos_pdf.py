@@ -111,6 +111,8 @@ def indexar_documento(ruta, carpeta=CARPETA_INDICE, embeddings=None):
     chunks = leer_chunks(ruta)
     if not chunks:
         raise ValueError(f"El documento no tiene texto para indexar: {ruta}")
+    for c in chunks:  # la carpeta de origen permite borrar despues los documentos que ya no estan en ella
+        c.metadata["carpeta"] = Path(ruta).resolve().parent.name
     indice = abrir_indice_pdf(carpeta, embeddings)
     origen = chunks[0].metadata["origen"]
     viejos = indice.get(where={"origen": origen})["ids"]
@@ -120,6 +122,32 @@ def indexar_documento(ruta, carpeta=CARPETA_INDICE, embeddings=None):
     if sobran:
         indice.delete(ids=sobran)
     return indice
+
+
+def archivos_indexables(carpeta_docs):
+    return sorted([*Path(carpeta_docs).glob("*.txt"), *Path(carpeta_docs).glob("*.pdf")])
+
+
+# Indexa todos los .txt y .pdf de una carpeta y borra del indice los documentos de esa misma carpeta que ya no
+# estan (quitados o renombrados). Solo toca los chunks marcados con esa carpeta: indexar docs/ no borra corpus/.
+# Se borra al final: si un embedding falla a mitad de camino, no se pierde nada. Devuelve (indice, huerfanos).
+# ponytail: los chunks indexados antes de este cambio no tienen "carpeta" y no se borran: reindexa cada carpeta una vez.
+def indexar_carpeta(carpeta_docs, carpeta=CARPETA_INDICE, embeddings=None, al_indexar=None):
+    archivos = archivos_indexables(carpeta_docs)
+    if not archivos:  # una carpeta vacia (o un error al copiarla) no debe vaciar el indice
+        raise ValueError(f"No hay .txt ni .pdf para indexar en {carpeta_docs}")
+    indice = None
+    for archivo in archivos:
+        indice = indexar_documento(archivo, carpeta, embeddings)
+        if al_indexar:
+            al_indexar(archivo, indice)
+    presentes = {a.name for a in archivos}
+    guardados = indice.get(where={"carpeta": Path(carpeta_docs).resolve().name}, include=["metadatas"])
+    huerfanos = sorted({m["origen"] for m in guardados["metadatas"]} - presentes)
+    sobran = [i for i, m in zip(guardados["ids"], guardados["metadatas"]) if m["origen"] in huerfanos]
+    if sobran:
+        indice.delete(ids=sobran)
+    return indice, huerfanos
 
 
 # ---------- Etapa 4: recuperacion (sin LLM). Chroma devuelve distancia: menor = mas parecido
@@ -152,10 +180,16 @@ def main(argumentos):
     if comando == "indexar":  # python -m ...documentos_pdf indexar [archivo o carpeta] [carpeta_indice]  (gasta embeddings)
         ruta = Path(argumentos[1]) if len(argumentos) > 1 else CORPUS
         carpeta = Path(argumentos[2]) if len(argumentos) > 2 else CARPETA_INDICE
-        archivos = sorted([*ruta.glob("*.txt"), *ruta.glob("*.pdf")]) if ruta.is_dir() else [ruta]
-        for archivo in archivos:
-            indice = indexar_documento(archivo, carpeta)
+        def informar(archivo, indice):
             print(f"{archivo.name}: indexado ({indice._collection.count()} chunks en total en {carpeta})")
+
+        if not ruta.is_dir():
+            informar(ruta, indexar_documento(ruta, carpeta))
+            return 0
+        indice, huerfanos = indexar_carpeta(ruta, carpeta, al_indexar=informar)
+        for origen in huerfanos:
+            print(f"{origen}: ya no esta en {ruta.name}/, se borraron sus chunks")
+        print(f"Total: {indice._collection.count()} chunks en {carpeta}")
         return 0
     ruta = Path(argumentos[1]) if len(argumentos) > 1 else CORPUS / "rsh.txt"
     chunks = leer_chunks(ruta)

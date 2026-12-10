@@ -178,7 +178,7 @@ python -m api.orientador.servicio.documentos_pdf indexar api/orientador/docs
 
 Indexa todos los `.txt` y `.pdf` de la carpeta; para uno solo, pasa su ruta. Cada chunk queda con un id estable (`bono_30.pdf:p2:c3`: documento, página, chunk) y su fuente (`bono_30.pdf, p. 2`).
 
-**4. Reindexar** cuando cambies un PDF: vuelve a ejecutar el comando anterior. Reemplaza los chunks de ese documento y no duplica. Para empezar desde cero, borra el índice (está en `.gitignore` y se regenera):
+**4. Reindexar** cuando cambies un PDF: vuelve a ejecutar el comando anterior. Reemplaza los chunks de ese documento y no duplica. Si indexas una carpeta, además borra del índice los documentos de esa carpeta que quitaste o renombraste (solo de esa carpeta: indexar `docs/` no borra `corpus/`), después de indexar todo lo demás. Una carpeta sin `.txt` ni `.pdf` da error y no borra nada. Para empezar desde cero, borra el índice (está en `.gitignore` y se regenera):
 
 ```bash
 rm -rf api/orientador/indice_pdf
@@ -239,7 +239,7 @@ Qué protege: el RUT y el correo de la pregunta se reemplazan por `[rut]` y `[co
 Límites conocidos del módulo:
 
 - Con frases como "¿Debo postular al bono?", el chunk que dice "No debes postular" puede quedar fuera de los 5 recuperados y el modelo responde deduciéndolo de otros. Revisa siempre el evento `recuperacion`.
-- Si quitas o renombras un archivo del corpus, `indexar` no borra sus chunks del índice: borra `indice_pdf/` y reindexa.
+- Al indexar una carpeta se borran los documentos de **esa carpeta** que ya no están (quitados o renombrados). Al indexar un solo archivo no se borra ningún otro. Los chunks indexados antes de este cambio no saben de qué carpeta vienen: reindexa cada carpeta una vez para que queden marcados.
 - En el contenedor el índice y las trazas viven en volúmenes aparte de los de tu equipo (`indice_pdf/` y `logs/` locales no se comparten): hay que indexar dentro del contenedor, como se explica en la sección de Compose.
 
 ## Base de datos: historial por alias (PostgreSQL)
