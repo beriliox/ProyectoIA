@@ -230,6 +230,7 @@ python -m api.orientador.servicio.trazas resumen       # consultas, estados, lat
 | Variable | Efecto |
 |---|---|
 | `TRAZAS_ARCHIVO` | Otro archivo para las trazas (por omisión `api/orientador/logs/trazas.jsonl`). |
+| `UMBRAL_DISTANCIA` | Distancia máxima (por omisión `0.80`) para que un chunk llegue al modelo. Si ninguno la cumple, responde "No tengo contexto confiable" sin llamar al modelo. Calíbralo con la `distancia` del evento `recuperacion`. |
 | `TRAZAS_CONTENIDO=1` | Solo desarrollo: agrega a la traza la pregunta (ya sin RUT ni correo), la respuesta y el inicio de cada chunk. Por omisión solo se guardan largos, huellas, fuentes y distancias. |
 
 Qué protege: el RUT y el correo de la pregunta se reemplazan por `[rut]` y `[correo]` antes de consultar al modelo y de registrar; las órdenes del tipo "ignora las instrucciones" se bloquean sin recuperar ni llamar al modelo; si el modelo dice que no tiene la información, no se muestran fuentes.
