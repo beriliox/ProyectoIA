@@ -89,11 +89,11 @@ Configuración:
 
 Con `API_KEY` vacía los servicios arrancan, pero las consultas fallan con error 500. Compose lee por sí solo el `.env` de esta carpeta (`api/orientador/.env`). Si usas el `.env` de la raíz del repositorio con `--env-file ../../.env`, debe traer también `POSTGRES_PASSWORD`.
 
-Arrancar (la primera construcción tarda varios minutos). **La primera vez** hay además dos pasos: crear las tablas e indexar los PDF dentro del contenedor (el índice vive en el volumen `indice_pdf`; indexar gasta embeddings de Gemini):
+Arrancar (la primera construcción tarda varios minutos). **La primera vez** hay además dos pasos: crear las tablas e indexar el corpus dentro del contenedor (el índice vive en el volumen `indice_pdf`; indexar gasta embeddings de Gemini):
 
 ```bash
 docker compose run --rm api alembic -c api/orientador/alembic.ini upgrade head
-docker compose run --rm api python -m api.orientador.servicio.documentos_pdf indexar api/orientador/docs
+docker compose run --rm api python -m api.orientador.servicio.documentos_pdf indexar api/orientador/corpus
 ```
 
 Sin indexar, la API responde "No tengo contexto confiable" a todo. Después, para arrancar:
@@ -112,7 +112,7 @@ Comprobar que funciona:
 1. `docker compose ps` debe mostrar `db`, `api` e `interfaz` en `healthy` (ejemplo en `docs/docker-compose-orientador.png`).
 2. `curl -s http://127.0.0.1:8001/salud` responde `{"estado":"ok"}`.
 3. `curl -s http://127.0.0.1:8081/salud` responde `{"estado":"ok","api":"http://api:8000"}`.
-4. En http://127.0.0.1:8081 escribe "¿Cuánto plazo tengo para cobrar el bono?" y pulsa Preguntar: debe aparecer "9 meses" con la fuente `[1] bono_30.pdf, p. 2` (el índice por omisión son los PDF de `docs/`). Con `RAG_ORIGEN=gate2`, la pregunta de ejemplo es "¿Qué edad y residencia exige la PGU?".
+4. En http://127.0.0.1:8081 escribe "Gano 600 mil pesos, ¿en qué tramo de Fonasa estoy?" y pulsa Preguntar: debe responder Tramo C con la fuente `[1] fonasa.txt, sección N. Tramos de Fonasa` (el índice por omisión es el corpus de `corpus/`). Con `RAG_ORIGEN=gate2`, la pregunta de ejemplo es "¿Qué edad y residencia exige la PGU?".
 5. Una pregunta de menos de 3 caracteres, como `a`, devuelve el error `entrada_invalida`: la interfaz transmite el 422 de la API sin cambios.
 
 Datos que persisten: los volúmenes `postgres_data` (Postgres), `indice_pdf` (índice vectorial de los PDF) y `trazas` (trazas de las consultas) sobreviven a `docker compose down`; solo se borran con `docker compose down -v`.
@@ -133,9 +133,19 @@ Problemas frecuentes:
 - **`COPY indice_gate2/ ... not found` al construir.** Falta el índice en la raíz del repositorio; genéralo como se indica en los requisitos.
 - **La interfaz responde 404 a toda pregunta.** `API_URL` apunta a `localhost`; dentro de Compose debe ser `http://api:8000`, el nombre del servicio.
 
-## Módulo PDF: indexar documentos y consultar con RAG (en desarrollo)
+## Corpus
 
-Lee los PDF de `docs/`, los parte en chunks, calcula sus embeddings con Gemini (`gemini-embedding-001`), los guarda en una base vectorial (Chroma, en `indice_pdf/`) y responde preguntas con ese contenido, citando la página. Es independiente del RAG del Gate 2: usa su propio índice (`indice_pdf/`, no `indice_gate2/`), su propio prompt y sus propias trazas. **La API (`POST /consultas`) responde con este módulo por omisión** (`RAG_ORIGEN=pdf`); también se puede usar por línea de comandos, como se explica abajo. Cada consulta devuelve su `trace_id`, que se guarda junto a la consulta en el historial y permite buscarla en las trazas.
+Tres temas en `corpus/`: Registro Social de Hogares (`rsh.txt`), Fonasa (`fonasa.txt`) y bonos para familias e infancia (`bonos_familia_infancia.txt`). Se generaron con NotebookLM a partir de fuentes oficiales. Cada sección `## ` es un beneficio o trámite, se indexa como un solo fragmento y se cita con el archivo, el número y el título de la sección. Solo se indexan los archivos que están directamente en la carpeta, no los de subcarpetas.
+
+Para recargarlo después de cambiar un archivo:
+
+```bash
+python -m api.orientador.servicio.documentos_pdf indexar api/orientador/corpus
+```
+
+## Módulo de documentos: indexar y consultar con RAG (en desarrollo)
+
+Lee el corpus `.txt` (un fragmento por sección) y también PDF (partidos en chunks), calcula sus embeddings con Gemini (`gemini-embedding-001`), los guarda en una base vectorial (Chroma, en `indice_pdf/`) y responde preguntas con ese contenido, citando la sección o la página. Es independiente del RAG del Gate 2: usa su propio índice (`indice_pdf/`, no `indice_gate2/`), su propio prompt y sus propias trazas. **La API (`POST /consultas`) responde con este módulo por omisión** (`RAG_ORIGEN=pdf`); también se puede usar por línea de comandos, como se explica abajo. Cada consulta devuelve su `trace_id`, que se guarda junto a la consulta en el historial y permite buscarla en las trazas.
 
 Tubería: `leer_pdf` (una página por documento, con su fuente) → `trocear` (600 caracteres, solapamiento de 80) → embeddings → Chroma → `recuperar` (los 5 chunks más cercanos) → `rag_pdf.responder` (filtro de inyección, datos personales ocultos, respuesta con citas `[n]`) → traza de cada etapa.
 
@@ -154,11 +164,11 @@ python -m pytest -q api/orientador/tests/test_pdf.py api/orientador/tests/test_t
 **2. Ver cómo se lee y se trocea el PDF** (sin costo)
 
 ```bash
-python -m api.orientador.servicio.documentos_pdf                       # usa docs/bono_30.pdf
+python -m api.orientador.servicio.documentos_pdf                       # usa corpus/rsh.txt
 python -m api.orientador.servicio.documentos_pdf chunks ruta/al.pdf    # otro PDF
 ```
 
-Para `bono_30.pdf` informa 2 páginas y 7 chunks, y los imprime con su fuente y su número.
+Para `rsh.txt` informa 12 chunks y los imprime con su fuente y su número.
 
 **3. Indexar** (gasta embeddings: unos pocos centavos por documento corto)
 
@@ -166,7 +176,7 @@ Para `bono_30.pdf` informa 2 páginas y 7 chunks, y los imprime con su fuente y 
 python -m api.orientador.servicio.documentos_pdf indexar api/orientador/docs
 ```
 
-Indexa todos los `.pdf` de la carpeta; para uno solo, pasa su ruta. Cada chunk queda con un id estable (`bono_30.pdf:p2:c3`: documento, página, chunk) y su fuente (`bono_30.pdf, p. 2`).
+Indexa todos los `.txt` y `.pdf` de la carpeta; para uno solo, pasa su ruta. Cada chunk queda con un id estable (`bono_30.pdf:p2:c3`: documento, página, chunk) y su fuente (`bono_30.pdf, p. 2`).
 
 **4. Reindexar** cuando cambies un PDF: vuelve a ejecutar el comando anterior. Reemplaza los chunks de ese documento y no duplica. Para empezar desde cero, borra el índice (está en `.gitignore` y se regenera):
 
@@ -227,7 +237,7 @@ Qué protege: el RUT y el correo de la pregunta se reemplazan por `[rut]` y `[co
 Límites conocidos del módulo:
 
 - Con frases como "¿Debo postular al bono?", el chunk que dice "No debes postular" puede quedar fuera de los 5 recuperados y el modelo responde deduciéndolo de otros. Revisa siempre el evento `recuperacion`.
-- Si quitas un PDF de `docs/`, `indexar` no borra sus chunks del índice: borra `indice_pdf/` y reindexa.
+- Si quitas o renombras un archivo del corpus, `indexar` no borra sus chunks del índice: borra `indice_pdf/` y reindexa.
 - En el contenedor el índice y las trazas viven en volúmenes aparte de los de tu equipo (`indice_pdf/` y `logs/` locales no se comparten): hay que indexar dentro del contenedor, como se explica en la sección de Compose.
 
 ## Base de datos: historial por alias (PostgreSQL)
