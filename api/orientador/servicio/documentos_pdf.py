@@ -82,7 +82,16 @@ def embeddings_gemini():
 
     from . import rag_pdf
 
-    return GoogleGenerativeAIEmbeddings(model=rag_pdf.MODELO_EMBEDDINGS)
+    from google import genai
+    from google.genai.types import HttpOptions, HttpRetryOptions
+
+    embeddings = GoogleGenerativeAIEmbeddings(model=rag_pdf.MODELO_EMBEDDINGS)
+    # ponytail: la clase no expone timeout ni reintentos (request_options y client_args no llegan a la peticion),
+    # asi que se reemplaza su cliente del SDK; la clave sale de GOOGLE_API_KEY. Quitarlo cuando la clase los acepte.
+    # Indexar un PDF grande manda muchos textos por llamada: si corta, sube TIMEOUT_MODELO solo para indexar.
+    embeddings.client = genai.Client(http_options=HttpOptions(
+        timeout=int(rag_pdf.TIMEOUT_MODELO * 1000), retry_options=HttpRetryOptions(attempts=rag_pdf.INTENTOS_MODELO)))
+    return embeddings
 
 
 def abrir_indice_pdf(carpeta=CARPETA_INDICE, embeddings=None):

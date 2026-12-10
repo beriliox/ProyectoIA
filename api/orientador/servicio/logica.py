@@ -62,12 +62,10 @@ _pdf = {}
 # El indice y el modelo se crean la primera vez que se pregunta: arrancar y abrir /docs no exigen la clave
 def _recursos_pdf():
     if not _pdf:
-        from langchain_google_genai import ChatGoogleGenerativeAI
-
         from . import documentos_pdf, rag_pdf
 
         _pdf["indice"] = documentos_pdf.abrir_indice_pdf()
-        _pdf["modelo"] = ChatGoogleGenerativeAI(model=rag_pdf.MODELO, temperature=0)
+        _pdf["modelo"] = rag_pdf.modelo_gemini()  # con timeout y reintentos
     return _pdf["indice"], _pdf["modelo"]
 
 

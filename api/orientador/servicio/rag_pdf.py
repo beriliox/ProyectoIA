@@ -34,6 +34,12 @@ UMBRAL = float(os.getenv("UMBRAL_DISTANCIA", "0.65"))
 USD_MILLON_ENTRADA = 0.30
 USD_MILLON_SALIDA = 2.50
 SIN_RESPUESTA = "No tengo contexto confiable para responder esa consulta."
+# Fallos de Gemini: cada llamada (embedding, reformulacion, generacion) corta a los TIMEOUT_MODELO segundos y se
+# intenta hasta INTENTOS_MODELO veces (1 = sin reintentos) ante 429, 5xx o timeout, con espera exponencial (~1-2 s).
+# ponytail: peor caso por llamada ~ 2 x 12 s + 2 s = 26 s, bajo los 60 s que espera la interfaz. El SDK no respeta el
+# retry_delay del 429: si se agota la cuota por minuto, reintentar en la misma peticion no sirve y se responde 503.
+TIMEOUT_MODELO = float(os.getenv("TIMEOUT_MODELO", "12"))
+INTENTOS_MODELO = int(os.getenv("INTENTOS_MODELO", "2"))
 
 SISTEMA = (
     "Eres un orientador informativo sobre el Registro Social de Hogares, Fonasa y los beneficios sociales de Chile. "
@@ -106,9 +112,32 @@ class Resultado:
         return f"{self.respuesta}\n\nFuentes:\n{referencias}" if referencias else self.respuesta
 
 
-def _modelo_gemini():
+class ModeloNoDisponible(Exception):
+    """Gemini no respondio tras los reintentos. motivo: saturado (429 o 5xx) o sin_respuesta (timeout)."""
+
+    def __init__(self, motivo):
+        super().__init__(motivo)
+        self.motivo = motivo
+
+
+# Recorre la cadena de causas: langchain envuelve el error del SDK, que envuelve el de httpx
+def motivo_fallo(error):
+    import httpx
+    from google.genai import errors
+
+    while error is not None:
+        if isinstance(error, errors.APIError) and error.code in (429, 500, 502, 503, 504):
+            return "saturado"
+        if isinstance(error, (TimeoutError, httpx.TimeoutException)):
+            return "sin_respuesta"
+        error = error.__cause__ or error.__context__
+    return None
+
+
+def modelo_gemini():
     from langchain_google_genai import ChatGoogleGenerativeAI
-    return ChatGoogleGenerativeAI(model=MODELO, temperature=0)
+    # max_retries es el total de intentos del SDK (1 = sin reintentos); timeout, en segundos por intento
+    return ChatGoogleGenerativeAI(model=MODELO, temperature=0, timeout=TIMEOUT_MODELO, max_retries=INTENTOS_MODELO)
 
 
 def _uso(salida):
@@ -147,7 +176,7 @@ def responder(pregunta, indice, modelo=None, k=K, traza=None, umbral=None, turno
         buscada = limpia
         previos = conversacion(turnos)
         if previos:
-            modelo = modelo or _modelo_gemini()
+            modelo = modelo or modelo_gemini()
             inicio = time.perf_counter()
             salida = modelo.invoke([SystemMessage(content=REFORMULAR), HumanMessage(
                 content="Conversacion:\n" + "\n\n".join(previos) + f"\n\nUltima pregunta: {limpia}")])
@@ -181,7 +210,7 @@ def responder(pregunta, indice, modelo=None, k=K, traza=None, umbral=None, turno
         mensajes = [SystemMessage(content=SISTEMA), HumanMessage(content=USUARIO.format(contexto=contexto, pregunta=buscada))]
         t.evento("prompt_armado", prompt_huella=huella(SISTEMA), n_fragmentos=len(limpios), contexto_chars=len(contexto))
 
-        modelo = modelo or _modelo_gemini()
+        modelo = modelo or modelo_gemini()
         inicio = time.perf_counter()
         salida = modelo.invoke(mensajes)
         t.evento("generacion", modelo=getattr(modelo, "model", type(modelo).__name__),
@@ -197,8 +226,12 @@ def responder(pregunta, indice, modelo=None, k=K, traza=None, umbral=None, turno
                  sin_informacion=sin_info, fuentes_entregadas=[f for _, f in fuentes], **t.contenido(respuesta=texto))
         return _terminar(t, "ok", texto, fuentes)
     except Exception as error:
-        t.evento("error", tipo=type(error).__name__)  # sin el mensaje: podria traer contenido de la consulta
+        motivo = motivo_fallo(error)
+        # sin el mensaje: podria traer contenido de la consulta
+        t.evento("error", tipo=type(error).__name__, **({"motivo": motivo} if motivo else {}))
         _terminar(t, "error", "", [])
+        if motivo:
+            raise ModeloNoDisponible(motivo) from error
         raise
 
 

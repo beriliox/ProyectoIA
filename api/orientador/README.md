@@ -231,6 +231,7 @@ python -m api.orientador.servicio.trazas resumen       # consultas, estados, lat
 |---|---|
 | `TRAZAS_ARCHIVO` | Otro archivo para las trazas (por omisión `api/orientador/logs/trazas.jsonl`). |
 | `UMBRAL_DISTANCIA` | Distancia máxima (por omisión `0.65`, calibrado con el corpus de `corpus/`) para que un chunk llegue al modelo. Si ninguno la cumple, responde "No tengo contexto confiable" sin llamar al modelo. Calíbralo con la `distancia` del evento `recuperacion`. |
+| `TIMEOUT_MODELO` y `INTENTOS_MODELO` | Segundos por intento (por omisión `12`) e intentos (por omisión `2`; `1` = sin reintentos) de cada llamada a Gemini: embedding, reformulación y generación. Reintenta ante 429, 5xx o timeout. Si no lo logra, `POST /consultas` responde `503 modelo_saturado` (con `Retry-After: 30`) o `504 modelo_sin_respuesta`, y la traza registra el `motivo`. |
 | `TRAZAS_CONTENIDO=1` | Solo desarrollo: agrega a la traza la pregunta (ya sin RUT ni correo), la respuesta y el inicio de cada chunk. Por omisión solo se guardan largos, huellas, fuentes y distancias. |
 
 Qué protege: el RUT y el correo de la pregunta se reemplazan por `[rut]` y `[correo]` antes de consultar al modelo y de registrar; las órdenes del tipo "ignora las instrucciones" se bloquean sin recuperar ni llamar al modelo; si el modelo dice que no tiene la información, no se muestran fuentes.
@@ -312,7 +313,7 @@ Respaldo y reinicio: los datos viven en el volumen `postgres_data` y sobreviven 
 | `GET /secciones/{codigo}` | La sección publicada que respalda una respuesta. `ABC` da `422` (formato) y `sec_99` da `404` (no existe) |
 | `GET /consultas` | `405`: la ruta recibe `POST` |
 
-Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el valor enviado. El `500` es genérico. Si la base de datos no responde, las rutas del historial dan `503 base_no_disponible`, y `POST /consultas` contesta igual con `guardada: false`.
+Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el valor enviado. El `500` es genérico. Si Gemini sigue saturado tras los reintentos, la consulta responde `503 modelo_saturado` (con `Retry-After`); si no responde a tiempo, `504 modelo_sin_respuesta`. Si la base de datos no responde, las rutas del historial dan `503 base_no_disponible`, y `POST /consultas` contesta igual con `guardada: false`.
 
 ### Memoria de la conversación
 

@@ -34,3 +34,17 @@ def test_error_interno_es_generico(cliente, monkeypatch):
     r = cliente.post("/consultas", json={"pregunta": "Hola, que tal?"})
     assert r.status_code == 500
     assert r.json() == {"codigo": "error_interno", "mensaje": "Ocurrio un error inesperado."}
+
+
+@pytest.mark.parametrize("motivo, estado, codigo", [("saturado", 503, "modelo_saturado"),
+                                                    ("sin_respuesta", 504, "modelo_sin_respuesta")])
+def test_gemini_no_disponible_responde_503_o_504_y_no_500(cliente, monkeypatch, motivo, estado, codigo):
+    from api.orientador.servicio.rag_pdf import ModeloNoDisponible
+
+    def fallar(_pregunta, _turnos=None):
+        raise ModeloNoDisponible(motivo)
+
+    monkeypatch.setattr(logica, "responder", fallar)
+    r = cliente.post("/consultas", json={"pregunta": "Hola, que tal?"})
+    assert r.status_code == estado and r.json()["codigo"] == codigo
+    assert (r.headers.get("retry-after") == "30") == (estado == 503)  # solo al saturado se le sugiere esperar

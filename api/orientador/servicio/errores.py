@@ -12,8 +12,8 @@ logger = logging.getLogger("orientador")
 CODIGOS = {404: "no_encontrado", 405: "metodo_no_permitido"}
 
 
-def error(estado, codigo, mensaje, **extra):
-    return JSONResponse(status_code=estado, content={"codigo": codigo, "mensaje": mensaje, **extra})
+def error(estado, codigo, mensaje, headers=None, **extra):
+    return JSONResponse(status_code=estado, content={"codigo": codigo, "mensaje": mensaje, **extra}, headers=headers)
 
 
 async def error_http(request, exc):
@@ -42,7 +42,19 @@ async def base_no_disponible(request, exc):
     return error(503, "base_no_disponible", "El historial no esta disponible en este momento.")
 
 
+# Gemini saturado (429 o 5xx) o sin responder (timeout), ya reintentado: no es un error del servicio
+async def modelo_no_disponible(request, exc):
+    logger.error("modelo no disponible en %s %s: %s", request.method, request.url.path, exc.motivo)
+    if exc.motivo == "sin_respuesta":
+        return error(504, "modelo_sin_respuesta", "El modelo no respondio a tiempo. Intenta de nuevo.")
+    return error(503, "modelo_saturado", "El modelo esta saturado. Intenta de nuevo en unos segundos.",
+                 headers={"Retry-After": "30"})
+
+
 def registrar(app):
+    from .rag_pdf import ModeloNoDisponible
+
+    app.add_exception_handler(ModeloNoDisponible, modelo_no_disponible)
     app.add_exception_handler(StarletteHTTPException, error_http)
     app.add_exception_handler(RequestValidationError, entrada_invalida)
     app.add_exception_handler(SQLAlchemyError, base_no_disponible)

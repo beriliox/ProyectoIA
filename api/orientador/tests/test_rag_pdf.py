@@ -3,7 +3,9 @@
 import json
 from types import SimpleNamespace
 
+import httpx
 import pytest
+from google.genai import errors as genai_errors
 from langchain_core.embeddings import DeterministicFakeEmbedding
 
 from api.orientador.servicio import documentos_pdf as pdf
@@ -200,3 +202,26 @@ def test_la_reformulacion_no_deja_pasar_rut_ni_correo(indice, tmp_path):
     modelo = ModeloGuion("¿Debo postular? RUT 11.111.111-1", "No debes postular [1].")
     rag_pdf.responder("¿Y debo postular?", indice, modelo, traza=traza(tmp_path), turnos=TURNOS)
     assert "11.111.111-1" not in modelo.llamadas[1][1].content and "[rut]" in modelo.llamadas[1][1].content
+
+
+@pytest.mark.parametrize("falla, motivo", [
+    (genai_errors.ClientError(429, {"error": {"message": "cuota agotada"}}), "saturado"),
+    (genai_errors.ServerError(503, {"error": {"message": "sobrecargado"}}), "saturado"),
+    (httpx.ReadTimeout("sin respuesta"), "sin_respuesta"),
+])
+def test_gemini_saturado_o_sin_responder_se_informa_como_modelo_no_disponible(indice, tmp_path, falla, motivo):
+    envuelta = RuntimeError("error de langchain")  # langchain envuelve el error del SDK: se busca en la cadena
+    envuelta.__cause__ = falla
+    t = traza(tmp_path)
+    with pytest.raises(rag_pdf.ModeloNoDisponible) as e:
+        rag_pdf.responder("¿Debo postular?", indice, ModeloFalso(falla=envuelta), traza=t)
+    assert e.value.motivo == motivo
+    assert next(x for x in t.eventos if x["evento"] == "error")["motivo"] == motivo
+
+
+def test_el_modelo_y_los_embeddings_tienen_timeout_y_reintentos(monkeypatch):
+    monkeypatch.setenv("GOOGLE_API_KEY", "clave-de-prueba")
+    modelo = rag_pdf.modelo_gemini()
+    assert modelo.timeout == rag_pdf.TIMEOUT_MODELO and modelo.max_retries == rag_pdf.INTENTOS_MODELO >= 2
+    opciones = pdf.embeddings_gemini().client._api_client._http_options
+    assert opciones.timeout == rag_pdf.TIMEOUT_MODELO * 1000 and opciones.retry_options.attempts == rag_pdf.INTENTOS_MODELO
