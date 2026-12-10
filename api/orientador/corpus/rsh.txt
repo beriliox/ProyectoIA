@@ -1,0 +1,275 @@
+# TEMA: Registro Social de Hogares
+# ACTUALIZADO: 2026-12-09
+
+## 1. Solicitud de Ingreso al Registro Social de Hogares
+FUENTE: Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf (https://www.registrosocial.gob.cl/docs/Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf)
+ORGANISMO: Ministerio de Desarrollo Social y Familia, Municipalidades y ChileAtiende
+VIGENCIA: 2026
+ESTADO: Vigente
+QUÉ ES: Procedimiento administrativo que permite el ingreso de un hogar no registrado o la creación de un nuevo registro por cambios en la composición familiar en el Registro Social de Hogares.
+A QUIÉN LE CORRESPONDE:
+- Edad: Personas mayores de 18 años que actúen como solicitantes o integrantes de un hogar, o menores de edad representados por un adulto responsable.
+- Tramo del Registro Social de Hogares: No indicado en la fuente.
+- Previsión de salud o de pensiones: No indicado en la fuente.
+- Otros requisitos: Contar con cédula de identidad vigente o ClaveÚnica para trámites en línea, y acreditar la residencia del hogar en la dirección declarada.
+MONTO: No indicado en la fuente.
+PLAZOS: La solicitud en estado borrador debe completarse y adjuntar documentos dentro de 30 días corridos o se entenderá como desistida. La verificación de identidad para personas en situación de calle se realiza en un plazo de 5 días hábiles.
+CÓMO SE ACCEDE:
+1. Acceder al sitio web Ventanilla Única Social con ClaveÚnica o dirigirse presencialmente a la municipalidad o sucursal de ChileAtiende.
+2. Ingresar los datos de contacto y completar los módulos de integrantes, educación, salud, vivienda u ocupación e ingresos.
+3. Descargar y firmar el Formulario de Solicitud de Ingreso por todas las personas adultas del hogar.
+4. Adjuntar la documentación requerida y la copia de cédula de identidad vigente de los integrantes adultos para su revisión por parte del ejecutor municipal.
+DOCUMENTOS: Formulario de Solicitud de Ingreso firmado, copia de cédula de identidad vigente de integrantes adultos, certificado de nacimiento de menores de edad y documento de acreditación de residencia a nombre de un integrante adulto con antigüedad no mayor a dos meses.
+CANAL: En línea en https://www.ventanillaunicasocial.gob.cl y presencial en municipalidades y oficinas de ChileAtiende.
+EXCLUSIONES: No indicado en la fuente.
+NOTA DE REVISIÓN: Ninguna.
+
+## 2. Solicitud de Actualización de Información Autorreportada
+FUENTE: https://www.registrosocial.gob.cl/tramites-actualizacion-complemento-rectificacion
+ORGANISMO: Ministerio de Desarrollo Social y Familia y Municipalidades
+VIGENCIA: 2026
+ESTADO: Vigente
+QUÉ ES: Trámite que permite modificar la información aportada anteriormente por los integrantes del hogar en los módulos de vivienda, educación, salud, ocupación e ingresos o cambio de domicilio.
+A QUIÉN LE CORRESPONDE:
+- Edad: Integrantes del hogar mayores de 18 años, la jefatura del hogar o el titular del dato.
+- Tramo del Registro Social de Hogares: Todos los tramos.
+- Previsión de salud o de pensiones: No indicado en la fuente.
+- Otros requisitos: Contar con ClaveÚnica si el trámite es en línea y presentar antecedentes que respalden los cambios solicitados.
+MONTO: No indicado en la fuente.
+PLAZOS: El ejecutor municipal tramita la solicitud en un plazo habitual de 5 días hábiles desde su ingreso a la bandeja. Las solicitudes sin completar en 30 días corridos quedan desistidas.
+CÓMO SE ACCEDE:
+1. Ingresar a Ventanilla Única Social con ClaveÚnica o acudir presencialmente al municipio.
+2. Seleccionar el módulo que se desea actualizar y modificar la información correspondiente.
+3. Firmar la solicitud de actualización por parte del titular del dato y/o la jefatura de hogar.
+4. Cargar o presentar los documentos que fundamentan la modificación para la validación municipal.
+DOCUMENTOS: Formulario de Solicitud de Actualización firmado, copia de cédula de identidad vigente de los firmantes y documentos de respaldo específicos según el módulo a modificar (contrato de arriendo, boletas de servicios, certificados de estudio o de salud).
+CANAL: En línea en https://www.ventanillaunicasocial.gob.cl y presencial en municipalidades.
+EXCLUSIONES: No indicado en la fuente.
+NOTA DE REVISIÓN: Ninguna.
+
+## 3. Solicitud de Desvinculación de Integrantes del Hogar
+FUENTE: Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf (https://www.registrosocial.gob.cl/docs/Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf)
+ORGANISMO: Ministerio de Desarrollo Social y Familia y Municipalidades
+VIGENCIA: 2026
+ESTADO: Vigente
+QUÉ ES: Procedimiento de actualización que permite retirar a uno o más integrantes de un registro de hogar existente debido a cambio de residencia o desvinculación voluntaria.
+A QUIÉN LE CORRESPONDE:
+- Edad: Personas mayores de 18 años que soliciten su propia desvinculación o la jefatura de hogar respecto de otros integrantes.
+- Tramo del Registro Social de Hogares: Todos los tramos.
+- Previsión de salud o de pensiones: No indicado en la fuente.
+- Otros requisitos: No dejar un hogar constituido únicamente por niños, niñas o adolescentes sin un adulto responsable.
+MONTO: No indicado en la fuente.
+PLAZOS: Resolución automática o por ejecutor municipal en los plazos reglamentarios establecidos.
+CÓMO SE ACCEDE:
+1. Acceder a la plataforma en línea Ventanilla Única Social con ClaveÚnica o acudir a la municipalidad.
+2. Seleccionar el trámite de desvinculación e identificar al integrante que se retirará del registro.
+3. Generar y firmar el formulario de solicitud correspondiente.
+4. Adjuntar copia de cédula de identidad y documento que acredite la nueva residencia o situación si corresponde.
+DOCUMENTOS: Formulario de Solicitud de Desvinculación firmado por el solicitante o la jefatura de hogar y copia de cédula de identidad vigente.
+CANAL: En línea en https://www.ventanillaunicasocial.gob.cl y presencial en municipalidades.
+EXCLUSIONES: Desvinculaciones de niños, niñas y adolescentes que tengan como resultado dejar hogares integrados solo por menores de edad.
+NOTA DE REVISIÓN: Ninguna.
+
+## 4. Solicitud de Incorporación de Integrantes al Hogar
+FUENTE: Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf (https://www.registrosocial.gob.cl/docs/Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf)
+ORGANISMO: Ministerio de Desarrollo Social y Familia, Municipalidades y ChileAtiende
+VIGENCIA: 2026
+ESTADO: Vigente
+QUÉ ES: Trámite que permite sumar a una o más personas adultas, niños, niñas o adolescentes a un Registro Social de Hogares ya existente.
+A QUIÉN LE CORRESPONDE:
+- Edad: Personas de cualquier edad que se integren al hogar, representadas por la persona que se incorpora y la jefatura de hogar.
+- Tramo del Registro Social de Hogares: Todos los tramos.
+- Previsión de salud o de pensiones: No indicado en la fuente.
+- Otros requisitos: Autorización firmada por la persona que se incorpora y por la jefatura del hogar receptor, junto a las autorizaciones legales en caso de menores de edad.
+MONTO: No indicado en la fuente.
+PLAZOS: No indicado en la fuente.
+CÓMO SE ACCEDE:
+1. Ingresar al portal de Ventanilla Única Social con ClaveÚnica o asistir a la municipalidad o ChileAtiende.
+2. Seleccionar la opción de incorporación de integrantes y completar los módulos correspondientes del nuevo integrante.
+3. Descargar el formulario y obtener la firma de la persona que se incorpora y de la jefatura de hogar.
+4. Adjuntar la documentación requerida en el sistema para la revisión y resolución del ejecutor.
+DOCUMENTOS: Formulario de Solicitud de Incorporación firmado, copia de cédula de identidad vigente de los firmantes, certificado de nacimiento para asignación familiar de menores y documentos de cuidado personal si aplican.
+CANAL: En línea en https://www.ventanillaunicasocial.gob.cl y presencial en municipalidades o ChileAtiende.
+EXCLUSIONES: Incorporación de menores de edad sin la debida documentación o autorización legal correspondiente.
+NOTA DE REVISIÓN: Ninguna.
+
+## 5. Solicitud de Rectificación de Datos Administrativos del Estado
+FUENTE: https://www.registrosocial.gob.cl/preguntas-frecuentes-web
+ORGANISMO: Ministerio de Desarrollo Social y Familia y Organismos Administradores de Bases de Datos
+VIGENCIA: 2026
+ESTADO: Vigente
+QUÉ ES: Trámite que permite solicitar la corrección de información proveniente de bases de datos administrativas del Estado cuando presentan errores o no reflejan la realidad de las personas.
+A QUIÉN LE CORRESPONDE:
+- Edad: Integrantes del hogar mayores de 18 años o titulares de la información administrativa.
+- Tramo del Registro Social de Hogares: Todos los tramos.
+- Previsión de salud o de pensiones: No indicado en la fuente.
+- Otros requisitos: Acreditar documentalmente que la información administrativa contenida en el Registro Social de Hogares es errónea.
+MONTO: No indicado en la fuente.
+PLAZOS: No indicado en la fuente.
+CÓMO SE ACCEDE:
+1. Ingresar al portal Ventanilla Única Social con ClaveÚnica.
+2. Ir a la sección de rectificaciones de información y seleccionar el dato con inconsistencia.
+3. Cargar los certificados o comprobantes oficiales que prueben el error administrativo.
+4. Enviar la solicitud para revisión del nivel central u organismo competente.
+DOCUMENTOS: Comprobantes oficiales, finiquitos, certificados previsionales o tributarios emanados de instituciones públicas que respalden el dato correcto.
+CANAL: En línea en https://www.ventanillaunicasocial.gob.cl y presencial en municipalidades.
+EXCLUSIONES: No indicado en la fuente.
+NOTA DE REVISIÓN: Ninguna.
+
+## 6. Solicitud de Complemento de Información
+FUENTE: Orientaciones_para_el_calculo_de_la_Calificacion_Socieconomica.pdf (https://www.registrosocial.gob.cl/docs/Orientaciones_para_el_calculo_de_la_Calificacion_Socieconomica.pdf)
+ORGANISMO: Ministerio de Desarrollo Social y Familia
+VIGENCIA: 2026
+ESTADO: Vigente
+QUÉ ES: Procedimiento mediante el cual los hogares aportan antecedentes adicionales sobre pensiones de alimentos, cotizaciones de salud, gastos en educación o bienes raíces compartidos para ajustar su Calificación Socioeconómica.
+A QUIÉN LE CORRESPONDE:
+- Edad: Personas adultas integrantes del hogar.
+- Tramo del Registro Social de Hogares: Todos los tramos.
+- Previsión de salud o de pensiones: Aplica a cotizantes de Isapre o Fonasa y receptores de pensión de alimentos.
+- Otros requisitos: Contar con los comprobantes legales o documentos de respaldo de los aportes o gastos declarados.
+MONTO: No indicado en la fuente.
+PLAZOS: No indicado en la fuente.
+CÓMO SE ACCEDE:
+1. Acceder al sitio Ventanilla Única Social con ClaveÚnica.
+2. Seleccionar la opción de complemento de información.
+3. Declarar los montos efectivos de pensión de alimentos o cotizaciones de salud correspondientes.
+4. Adjuntar las resoluciones judiciales, liquidaciones de pago o certificados requeridos.
+DOCUMENTOS: Resoluciones judiciales de pensión de alimentos, comprobantes de transferencia bancaria, certificados de cotización de salud o certificados educativos según corresponda.
+CANAL: En línea en https://www.ventanillaunicasocial.gob.cl.
+EXCLUSIONES: No indicado en la fuente.
+NOTA DE REVISIÓN: Ninguna.
+
+## 7. Determinación de la Calificación Socioeconómica (CSE)
+FUENTE: Orientaciones_para_el_calculo_de_la_Calificacion_Socieconomica.pdf (https://www.registrosocial.gob.cl/docs/Orientaciones_para_el_calculo_de_la_Calificacion_Socieconomica.pdf)
+ORGANISMO: Ministerio de Desarrollo Social y Familia - División de Focalización
+VIGENCIA: 2026
+ESTADO: Vigente
+QUÉ ES: Medida de ordenamiento de los hogares en 7 tramos socioeconómicos calculada a partir de los ingresos equivalentes del hogar y su índice de necesidades.
+A QUIÉN LE CORRESPONDE:
+- Edad: Todos los integrantes del hogar registrados en el Registro Social de Hogares.
+- Tramo del Registro Social de Hogares: Tramos del 40%, 50%, 60%, 70%, 80%, 90% y 100%.
+- Previsión de salud o de pensiones: No indicado en la fuente.
+- Otros requisitos: Estar válidamente registrado en el sistema del Registro Social de Hogares.
+MONTO: Suma de ingresos de trabajo, pensiones y capital de los últimos 12 meses divididos por el índice de necesidades del hogar.
+PLAZOS: Actualización mensual automática según la información recibida de bases de datos administrativas del Estado.
+CÓMO SE ACCEDE:
+1. El cálculo se realiza automáticamente al contar con un Registro Social de Hogares vigente.
+2. Se evalúan los ingresos monetarios reportados y administrativos de los últimos 12 meses.
+3. Se aplica el índice de necesidades considerando número de integrantes, edad, discapacidad o dependencia.
+4. Se asigna el tramo correspondiente en la Cartola Hogar.
+DOCUMENTOS: No requiere solicitud directa de cálculo, se basa en la información ingresada al registro.
+CANAL: Automático, consultable en https://www.ventanillaunicasocial.gob.cl.
+EXCLUSIONES: No indicado en la fuente.
+NOTA DE REVISIÓN: Ninguna.
+
+## 8. Evaluación de Medios o Test de Medios
+FUENTE: Orientaciones_para_el_calculo_de_la_Calificacion_Socieconomica.pdf (https://www.registrosocial.gob.cl/docs/Orientaciones_para_el_calculo_de_la_Calificacion_Socieconomica.pdf)
+ORGANISMO: Ministerio de Desarrollo Social y Familia
+VIGENCIA: 2026
+ESTADO: Vigente
+QUÉ ES: Reordenamiento del tramo de Calificación Socioeconómica que ubica al hogar en un tramo superior al inferir su estándar de vida mediante la tenencia de bienes o servicios de alto o muy alto valor.
+A QUIÉN LE CORRESPONDE:
+- Edad: Hogares registrados en el Registro Social de Hogares.
+- Tramo del Registro Social de Hogares: Aplica a hogares cuya evaluación de medios supere los umbrales establecidos.
+- Previsión de salud o de pensiones: Aplica a planes de salud de alto costo o cotizaciones elevadas.
+- Otros requisitos: Poseer bienes raíces, vehículos terrestres, naves marítimas, pagar matrículas de alto valor o contar con ingresos de padres fuera del hogar.
+MONTO: La suma de avalúos de vehículos igual o mayor al 20% de la tasación fiscal los ubica en tramo 50%, e igual o mayor al 5% de los más costosos en tramo 90%.
+PLAZOS: Evaluación periódica continua sobre bases administrativas del Estado.
+CÓMO SE ACCEDE:
+1. Aplicación automática por cruce de información de bases administrativas del Servicio de Impuestos Internos, Directemar o Superintendencias.
+2. Si se activan dos o más medios de alto valor, el hogar se ubica automáticamente en el tramo 70 de la CSE.
+3. Si se activan dos o más medios de muy alto valor, el hogar se reubica en el tramo 100 de la CSE.
+DOCUMENTOS: Evaluado mediante registros administrativos del Estado.
+CANAL: Automático dentro del sistema RSH.
+EXCLUSIONES: No indicado en la fuente.
+NOTA DE REVISIÓN: Ninguna.
+
+## 9. Tramitación de Ingreso de Niños, Niñas y Adolescentes bajo Cuidado Personal Judicial
+FUENTE: Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf (https://www.registrosocial.gob.cl/docs/Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf)
+ORGANISMO: Ministerio de Desarrollo Social y Familia y Municipalidades
+VIGENCIA: 2026
+ESTADO: Vigente
+QUÉ ES: Protocolo técnico para incorporar o ingresar al Registro Social de Hogares a menores de edad cuyo cuidado personal legal o judicial está a cargo de un adulto responsable distinto a los padres.
+A QUIÉN LE CORRESPONDE:
+- Edad: Menores de 18 años.
+- Tramo del Registro Social de Hogares: Todos los tramos.
+- Previsión de salud o de pensiones: No indicado en la fuente.
+- Otros requisitos: Contar con la sentencia u orden judicial que acredite el cuidado personal judicialmente establecido.
+MONTO: No indicado en la fuente.
+PLAZOS: No indicado en la fuente.
+CÓMO SE ACCEDE:
+1. Asistir de forma presencial al municipio o solicitarlo a través de Ventanilla Única Social.
+2. Completar el formulario de solicitud firmado por el adulto responsable que detenta el cuidado legal.
+3. Presentar copia de cédula de identidad del firmante y certificado de nacimiento del menor.
+4. Adjuntar el documento judicial que otorga el cuidado personal con subinscripción o código de validación.
+DOCUMENTOS: Sentencia ejecutoriada del tribunal competente, acuerdo de mediación aprobado judicialmente, acta de conciliación o escritura pública de cuidado personal.
+CANAL: En línea en https://www.ventanillaunicasocial.gob.cl y presencial en municipalidades.
+EXCLUSIONES: Solicitudes sin acreditación formal de cuidado personal aprobada judicialmente.
+NOTA DE REVISIÓN: Ninguna.
+
+## 10. Protocolo de Registro para Personas en Situación de Calle o Institucionalizadas
+FUENTE: Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf (https://www.registrosocial.gob.cl/docs/Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf)
+ORGANISMO: Ministerio de Desarrollo Social y Familia y Municipalidades
+VIGENCIA: 2026
+ESTADO: Vigente
+QUÉ ES: Normativa especial para la aplicación del formulario e ingreso al Registro Social de Hogares de personas en situación de calle, privadas de libertad o menores en centros de protección.
+A QUIÉN LE CORRESPONDE:
+- Edad: Personas de cualquier edad en situación de vulnerabilidad extrema o institucionalización.
+- Tramo del Registro Social de Hogares: No indicado en la fuente.
+- Previsión de salud o de pensiones: No indicado en la fuente.
+- Otros requisitos: Personas residentes en hospederías, albergues, centros penitenciarios o residencias de protección.
+MONTO: No indicado en la fuente.
+PLAZOS: Plazo de 5 días hábiles para verificación de identidad de personas en situación de calle sin documento. Certificados de reclusión vigentes hasta por 3 meses.
+CÓMO SE ACCEDE:
+1. Para personas en situación de calle, se realiza mediante operativo municipal o en hospederías sin exigir acreditación de residencia.
+2. Para personas privadas de libertad, se presenta certificado de reclusión sin exigir firma ni cédula del interno.
+3. Para menores institucionalizados, la solicitud la realiza el director del centro de protección con la orden judicial respectiva.
+DOCUMENTOS: Certificado de reclusión, resolución judicial de ingreso a residencia de protección o ficha de atención de personas en situación de calle.
+CANAL: Presencial a través de ejecutores municipales o profesionales autorizados de instituciones.
+EXCLUSIONES: No indicado en la fuente.
+NOTA DE REVISIÓN: Ninguna.
+
+## 11. Protocolo Especial para Hogares con Cuidadores Extranjeros Irregulares
+FUENTE: Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf (https://www.registrosocial.gob.cl/docs/Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf)
+ORGANISMO: Ministerio de Desarrollo Social y Familia, Municipalidades y Oficina Local de la Niñez (OLN)
+VIGENCIA: 2026
+ESTADO: Vigente
+QUÉ ES: Procedimiento excepcional que permite ingresar al Registro Social de Hogares a niños, niñas y adolescentes con RUN chileno cuyo cuidador principal es extranjero en situación migratoria irregular.
+A QUIÉN LE CORRESPONDE:
+- Edad: Niños, niñas y adolescentes con RUN chileno.
+- Tramo del Registro Social de Hogares: Se emite Cartola Hogar con calificación socioeconómica para el menor.
+- Previsión de salud o de pensiones: No indicado en la fuente.
+- Otros requisitos: El cuidador adulto debe acreditar el vínculo de convivencia y cuidado personal del menor mediante visita domiciliaria de trabajador social.
+MONTO: No indicado en la fuente.
+PLAZOS: El ejecutor municipal tramita la solicitud en un plazo de 5 días hábiles tras la visita domiciliaria.
+CÓMO SE ACCEDE:
+1. Acudir presencialmente a la municipalidad o derivarse desde la Oficina Local de la Niñez (OLN).
+2. Presentar documento de identidad del país de origen (DNI o pasaporte) del adulto responsable y certificado de nacimiento o enrolamiento del menor.
+3. Recibir la visita domiciliaria obligatoria del profesional del equipo municipal para constatar la convivencia.
+4. Generar el registro en la plataforma municipal donde la jefatura de hogar se asigna al menor de mayor edad si son varios.
+DOCUMENTOS: Documento de identidad del país de origen del cuidador (vigente o vencido), comprobante de enrolamiento o cédula chilena del menor y acta de verificación de convivencia en visita domiciliaria.
+CANAL: Presencial exclusivamente en el ejecutor municipal.
+EXCLUSIONES: No permite la incorporación del adulto irregular como integrante con cédula en la cartola hasta que regularice su situación migratoria.
+NOTA DE REVISIÓN: Ninguna.
+
+## 12. Acreditación de Documentos Válidos para Personas Extranjeras con Cédula Vencida
+FUENTE: Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf (https://www.registrosocial.gob.cl/docs/Rex-04-2026-Aprueba-Protocolo-de-Ingreso-y-Actualizacion-RSH.pdf)
+ORGANISMO: Ministerio de Desarrollo Social y Familia y Servicio de Registro Civil e Identificación
+VIGENCIA: 2026
+ESTADO: Vigente
+QUÉ ES: Regulación de documentos de identidad aceptados para tramitar solicitudes en el Registro Social de Hogares a personas extranjeras con cédulas vencidas o comprobantes de solicitud de residencia.
+A QUIÉN LE CORRESPONDE:
+- Edad: Personas extranjeras mayores de edad o menores integrados en el Registro Social de Hogares.
+- Tramo del Registro Social de Hogares: Todos los tramos.
+- Previsión de salud o de pensiones: No indicado en la fuente.
+- Otros requisitos: Contar con comprobante de solicitud de regularización o renovación de residencia emitido por el Servicio Nacional de Migraciones.
+MONTO: No indicado en la fuente.
+PLAZOS: Los comprobantes de solicitud mantienen su validez según los plazos legalmente establecidos por la autoridad migratoria.
+CÓMO SE ACCEDE:
+1. Presentar la cédula de identidad chilena vencida acompañada del certificado de residencia en trámite.
+2. El ejecutor municipal verifica la validez del comprobante emitido por la autoridad migratoria.
+3. Se ingresa la solicitud en el Portal Ejecutor adjuntando la documentación digitalizada.
+DOCUMENTOS: Cédula de identidad chilena para extranjeros vencida, comprobante de solicitud de permanencia definitiva o residencia temporal en trámite emitido por Servicio Nacional de Migraciones.
+CANAL: Presencial en municipalidades y oficinas de ChileAtiende.
+EXCLUSIONES: No indicado en la fuente.
+NOTA DE REVISIÓN: Ninguna.

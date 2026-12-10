@@ -1,0 +1,278 @@
+# TEMA: Fonasa
+# ACTUALIZADO: 2026-12-09
+
+## 1. Tramos de Fonasa
+FUENTE: https://www.fonasa.gob.cl/tramos/
+ORGANISMO: Fonasa
+VIGENCIA: 1 de mayo de 2026
+ESTADO: Vigente
+QUÉ ES: Clasificación de los beneficiarios de Fonasa en cuatro tramos (A, B, C y D) según su nivel de ingresos imponible mensual, determinando su cobertura financiera y modalidad de atención de salud.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Fondo Nacional de Salud (Fonasa)
+- Otros requisitos: Tramo A: personas carentes de recursos y causantes de subsidio familiar (Ley 18.020). Tramo B: ingreso imponible mensual menor o igual a $553.553. Tramo C: ingreso imponible mensual entre $553.554 y $808.187 (con 3 o más cargas pasa a Tramo B). Tramo D: ingreso imponible mensual mayor a $808.188 (con 3 o más cargas pasa a Tramo C).
+MONTO: Gratuidad (Copago Cero) en atenciones de salud en la Red Pública (Modalidad de Atención Institucional - MAI) para todos los tramos. En Modalidad Libre Elección (MLE), tramos B, C y D pagan el valor del bono según el prestador.
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. No indicado en la fuente
+DOCUMENTOS: No indicado en la fuente
+CANAL: En línea en fonasa.gob.cl
+EXCLUSIONES: El Tramo A no tiene acceso a comprar bonos de atención de salud en establecimientos privados en convenio con Fonasa (Modalidad Libre Elección).
+NOTA DE REVISIÓN: Ninguna.
+
+## 2. Afíliate a Fonasa
+FUENTE: https://www.fonasa.gob.cl/afiliacion/ ; https://www.chileatiende.gob.cl/fichas/9715-afiliacion-a-fonasa
+ORGANISMO: Fonasa
+VIGENCIA: No indicado en la fuente
+ESTADO: Vigente
+QUÉ ES: Trámite de incorporación y afiliación de trabajadores dependientes, independientes, pensionados y personas sin ingresos al Fondo Nacional de Salud.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Trabajadores dependientes, independientes, pensionados o carentes de recursos.
+- Otros requisitos: Personas que viven en el territorio nacional, independientes de su edad, sexo, género, nivel de ingresos o nacionalidad de origen. No estar afiliado a una Isapre ni a sistemas previsionales de las Fuerzas Armadas (Capredena/Dipreca).
+MONTO: Gratuito.
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Iniciar solicitud de afiliación en el sitio web de Fonasa o sucursales.
+DOCUMENTOS: Cédula de identidad vigente; liquidación de sueldo, comprobante de pago de pensión o cotizaciones según corresponda.
+CANAL: En línea en fonasa.gob.cl y sucursales de Fonasa.
+EXCLUSIONES: No indicado en la fuente
+NOTA DE REVISIÓN: Ninguna.
+
+## 3. Copago Cero
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/copago-cero ; https://www.chileatiende.gob.cl/fichas/9793-copago-cero-de-fonasa
+ORGANISMO: Fondo Nacional de Salud (Fonasa)
+VIGENCIA: Septiembre de 2022
+ESTADO: Vigente
+QUÉ ES: Beneficio de gratuidad en todas las atenciones de salud recibidas en la Red Pública de Salud (Modalidad de Atención Institucional) para todas las personas pertenecientes a Fonasa, sin importar su tramo de ingresos.
+A QUIÉN LE CORRESPONDE:
+- Edad: Todas las personas (incluye mayores de 60 años)
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Pertenecer a Fonasa (Tramos A, B, C y D)
+- Otros requisitos: Atenderse en la Red Pública de Salud (Hospitales Públicos, Cesfam, SAPU, CRS, CDT).
+MONTO: Costo $0 (100% de cobertura por parte de Fonasa). Cubre urgencias, atenciones odontológicas, salud mental, cirugías, Ley de Urgencia, programas especiales, medicamentos y prótesis incorporados en tratamientos de la red pública.
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. El beneficio se activa automáticamente al pertenecer a Fonasa. No requiere ningún trámite administrativo por parte de la persona usuaria.
+DOCUMENTOS: Cédula de identidad.
+CANAL: Automático al atenderse en los centros de la Red Pública de Salud.
+EXCLUSIONES: Atenciones en la Modalidad Libre Elección (MLE), procedimientos del Pago Asociado a Diagnóstico (PAD) y hospitalizaciones en pensionados de clínicas o centros privados.
+NOTA DE REVISIÓN: Ninguna.
+
+## 4. Ley de Urgencia
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/ley-de-urgencia
+ORGANISMO: Fonasa / Ministerio de Salud
+VIGENCIA: No indicado en la fuente
+ESTADO: Vigente
+QUÉ ES: Beneficio que garantiza atención médica inmediata en el servicio de urgencia más cercano (público o privado) ante una condición de emergencia vital con riesgo de muerte o de secuela grave, rindiendo hasta la estabilización del paciente.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Beneficiario o carga de Fonasa
+- Otros requisitos: Certificación médica de emergencia vital emitida por el médico de la unidad de urgencia donde ingresó la persona.
+MONTO: La atención no es gratuita. Fonasa cubre los costos hasta la estabilización y luego efectúa el cobro del copago correspondiente al beneficiario mediante un préstamo médico automático pagadero en cuotas de hasta 5% de la renta o pensión.
+PLAZOS: Plazo de respuesta a reclamos de 20 días hábiles. Se otorgan 30 días para cancelar el copago antes de la emisión del préstamo automático.
+CÓMO SE ACCEDE:
+1. Ingresar a la unidad de urgencia pública o privada más cercana.
+2. El médico de urgencia evalúa y emite el certificado de emergencia vital.
+3. Tras la estabilización, el paciente o su representante firma la Declaración de Opción de Modalidad de Atención (DOMA) para trasladarse a la Red Pública o permanecer en la Red Privada.
+DOCUMENTOS: Certificado de emergencia médica emitido por el médico de urgencia; formulario DOMA.
+CANAL: Servicios de urgencia públicos y privados; reclamos en línea en fonasa.cl.
+EXCLUSIONES: Emergencias sin riesgo de muerte o de secuela grave; personas previamente hospitalizadas; altas voluntarias; enfermedades terminales o descompensaciones de patologías preexistentes sin riesgo inminente.
+NOTA DE REVISIÓN: Ninguna.
+
+## 5. AUGE-GES
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/ges/
+ORGANISMO: Fonasa / Superintendencia de Salud
+VIGENCIA: Octubre de 2022
+ESTADO: Vigente
+QUÉ ES: Beneficio garantizado por ley que asegura acceso, oportunidad, calidad y protección financiera para el diagnóstico y tratamiento de 87 problemas de salud o enfermedades específicas.
+A QUIÉN LE CORRESPONDE:
+- Edad: Según los criterios de edad establecidos para cada una de las 87 patologías
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Usuarios de Fonasa y sus cargas (así como Isapres)
+- Otros requisitos: Contar con diagnóstico o sospecha médica de alguna de las 87 enfermedades cubiertas y atenderse en la red de prestadores determinada por Fonasa.
+MONTO: Costo $0 (gratuidad total) en el Sistema Público de Salud a través del Copago Cero. Cubre consultas, exámenes, procedimientos, insumos, cirugías y hospitalizaciones requeridas para la enfermedad.
+PLAZOS: Plazos de atención garantizados específicos según cada problema de salud.
+CÓMO SE ACCEDE:
+1. En consultorio de la Red Pública, el médico notifica el ingreso al AUGE/GES y deriva al centro especializado.
+2. En centros privados, se notifica mediante el Formulario de Constancia de Información al paciente GES para presentar en su consultorio.
+3. En casos graves, se accede directamente a través del servicio de urgencia del hospital más cercano.
+DOCUMENTOS: Formulario de Constancia de Información al paciente GES.
+CANAL: Consultorios, Red Pública de Salud, sucursal virtual Mi Fonasa o fonasa.cl. Reclamos en el 600 360 3000 o supersalud.gob.cl.
+EXCLUSIONES: Atenciones realizadas fuera de la red de prestadores asignada por Fonasa sin derivación médica formal.
+NOTA DE REVISIÓN: Ninguna.
+
+## 6. Ley Ricarte Soto
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/ley-ricarte-soto
+ORGANISMO: Fonasa / Ministerio de Salud / Superintendencia de Salud
+VIGENCIA: No indicado en la fuente
+ESTADO: Vigente
+QUÉ ES: Sistema de Protección Financiera universal para diagnósticos y/o tratamientos de 27 enfermedades de alto costo (oncológicas, inmunológicas o poco frecuentes) que afectan gravemente el presupuesto familiar.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Cobertura universal para afiliados a Fonasa, Isapres, Capredena y Dipreca.
+- Otros requisitos: Padecer una de las 27 enfermedades garantizadas por decreto y cumplir con los criterios de inclusión definidos en los protocolos del Minsal.
+MONTO: Cobertura del 100% (costo cero para el beneficiario) de los medicamentos, dispositivos médicos, alimentos de alto costo y exámenes de confirmación diagnóstica garantizados.
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. El médico especialista tratante postula al paciente en el sistema informático de la Ley Ricarte Soto en la plataforma web de Fonasa.
+2. Un comité de expertos o el examen de confirmación diagnóstica aprueba la solicitud.
+3. Aprobada la postulación, se asigna el establecimiento de la red autorizada para el tratamiento y seguimiento.
+DOCUMENTOS: Formulario de sospecha digital ingresado por el médico tratante; antecedentes clínicos.
+CANAL: Plataforma digital de Fonasa para médicos tratantes; sucursales y fonasa.cl.
+EXCLUSIONES: Tratamientos y diagnósticos no incluidos en el listado oficial de 27 enfermedades; prestaciones no garantizadas directamente (como hospitalizaciones estándar para administración de fármacos).
+NOTA DE REVISIÓN: Ninguna.
+
+## 7. Licencias médicas
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/licencias-medicas-y-subsidio-de-incapacidad-laboral-sil/
+ORGANISMO: Fonasa / COMPIN / CCAF / SUSESO
+VIGENCIA: No indicado en la fuente
+ESTADO: Vigente
+QUÉ ES: Beneficio que permite a los trabajadores ausentarse justificadamente de sus labores por incapacidad laboral temporal, percibiendo el Subsidio por Incapacidad Laboral (SIL) que reemplaza la remuneración y mantiene las cotizaciones previsionales.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Trabajadores dependientes e independientes afiliados a Fonasa.
+- Otros requisitos: Trabajadores dependientes: contrato vigente, 6 meses de afiliación previsional (AFP/IPS) y 3 meses de cotizaciones anteriores. Trabajadores independientes: 12 meses de afiliación a Fonasa, 6 meses de cotizaciones de salud y cotización al día. Trabajadores por días/turnos: 6 meses de afiliación y 1 mes (30 días) de cotización en los últimos 6 meses.
+MONTO: Subsidio diario determinado a partir de las rentas imponibles anteriores descontando cotizaciones legales e impuestos. Para licencias menores o iguales a 10 días existen 3 días de carencia de pago de SIL (en licencias de 3 días el SIL líquido es $0, pagando solo cotizaciones).
+PLAZOS: El derecho al cobro del subsidio prescribe a los 6 meses desde el término de la respectiva licencia médica.
+CÓMO SE ACCEDE:
+1. El profesional tratante (médico, matrona o cirujano dentista) emite la licencia médica en papel o formato electrónico.
+2. La COMPIN o Unidad de Licencias Médicas evalúa y autoriza la licencia médica.
+3. El organismo pagador (CCAF o COMPIN a través de BancoEstado) efectúa el cálculo y pago del SIL.
+DOCUMENTOS: Formulario Único de Licencia Médica; contrato de trabajo; certificados de cotizaciones AFP/IPS; liquidaciones de sueldo; declaraciones de renta/IVA en independientes.
+CANAL: En línea en milicenciamedica.cl; fono Salud Responde 600 360 7777; CCAF o sucursales de COMPIN.
+EXCLUSIONES: Incumplimiento de densidad de cotizaciones mínimas; licencias rechazadas por la COMPIN; licencias por accidentes del trabajo o enfermedades profesionales (tramitadas por Ley 16.744 / ISL / Mutuales).
+NOTA DE REVISIÓN: Ninguna.
+
+## 8. Préstamos médicos
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/prestamos-medicos
+ORGANISMO: Fonasa
+VIGENCIA: Octubre de 2024
+ESTADO: Vigente
+QUÉ ES: Financiamiento otorgado por Fonasa para cubrir parte o la totalidad del copago de un programa de atención de salud en la Red Pública o Privada (Modalidad Libre Elección), pagando directamente al prestador y cobrando cuotas mensuales al cotizante.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Cotizantes afiliados a Fonasa en Tramos B, C y D.
+- Otros requisitos: Estar al día en cotizaciones de salud (6 meses en dependientes, 12 meses en independientes); no tener morosidades en préstamos médicos anteriores; contar con 1 o 2 codeudores solidarios según la calidad del trabajador o pensionado.
+MONTO: Cubre hasta el porcentaje del copago autorizado en el programa de salud. Se devuelve en cuotas mensuales que no pueden exceder del 10% de los ingresos imponibles (5% en casos de Ley de Urgencia).
+PLAZOS: La primera cuota se paga a los 30 días de otorgado el préstamo.
+CÓMO SE ACCEDE:
+1. Obtener la orden médica y el programa de atención de salud valorizado con el prestador.
+2. Completar y firmar el Formulario de Solicitud de Préstamo Médico en original junto con las firmas de los codeudores y empleador.
+3. Presentar la documentación en una sucursal de Fonasa habilitada para la venta de bonos.
+DOCUMENTOS: Formulario de Solicitud de Préstamo Médico original; programa de salud valorizado; fotocopia de cédula de identidad; liquidaciones de sueldo o planillas de cotizaciones; documentos financieros de codeudores.
+CANAL: Presencial en sucursales de Fonasa; consulta de planillas en servicios.serviex.cl y fonasa.cl.
+EXCLUSIONES: Personas pertenecientes al Tramo A (carentes de recursos); afiliados a Isapres, Capredena o Dipreca; cotizantes morosos en préstamos médicos vigentes.
+NOTA DE REVISIÓN: Ninguna.
+
+## 9. Condonación de deudas
+FUENTE: https://www.fonasa.gob.cl/derechos-y-proteccion-financiera/condonacion/
+ORGANISMO: Fonasa
+VIGENCIA: No indicado en la fuente
+ESTADO: Vigente
+QUÉ ES: Procedimiento administrativo para solicitar la condonación total o parcial de deudas generadas por atenciones de salud u hospitalizaciones en la Red Pública previas a la vigencia del Copago Cero.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Afiliados a Fonasa
+- Otros requisitos: Presentar deudas pendientes de cobro por atenciones hospitalarias o de urgencia previas a septiembre de 2022 y demostrar imposibilidad objetiva de pago.
+MONTO: Condonación parcial o total del saldo adeudado según evaluación socioeconómica del caso.
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Ingresar solicitud de condonación adjuntando la notificación de cobro o cupón de pago en sucursales de Fonasa.
+DOCUMENTOS: Formulario de solicitud de condonación; liquidaciones de sueldo o comprobantes de ingresos; antecedentes socioeconómicos.
+CANAL: Presencial en sucursales de Fonasa.
+EXCLUSIONES: Deudas originadas por atenciones en la Modalidad Libre Elección en clínicas privadas.
+NOTA DE REVISIÓN: Ninguna.
+
+## 10. Modalidades de atención
+FUENTE: https://www.fonasa.gob.cl/modalidades-de-atencion/
+ORGANISMO: Fonasa
+VIGENCIA: No indicado en la fuente
+ESTADO: Vigente
+QUÉ ES: Esquema de atención de salud que ofrece Fonasa a sus beneficiarios, dividido en la Modalidad de Atención Institucional (MAI) en la Red Pública y la Modalidad Libre Elección (MLE) en prestadores privados en convenio.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Beneficiarios de Fonasa
+- Otros requisitos: MAI disponible para todos los tramos (A, B, C y D). MLE disponible exclusivamente para afiliados de los tramos B, C y D.
+MONTO: Costo $0 en la MAI (Red Pública) mediante Copago Cero. En la MLE, el valor del bono varía según el arancel pactado y el prestador de salud privado.
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Para MAI: acudir a consultorios, Cesfam u hospitales de la Red Pública.
+2. Para MLE: comprar bono de atención de salud para un prestador privado en convenio.
+DOCUMENTOS: Cédula de identidad.
+CANAL: En línea en fonasa.gob.cl, sucursales, tótems de autoservicio o entidades en convenio.
+EXCLUSIONES: Beneficiarios del Tramo A no pueden utilizar la Modalidad Libre Elección.
+NOTA DE REVISIÓN: Ninguna.
+
+## 11. Bonos PAD
+FUENTE: https://www.fonasa.gob.cl/bonos-pad/
+ORGANISMO: Fonasa
+VIGENCIA: 3 de noviembre de 2026
+ESTADO: Vigente
+QUÉ ES: Beneficio que permite a los usuarios de Fonasa y sus cargas acceder a paquetes de atenciones quirúrgicas y procedimientos médicos a precio fijo y conocido en la Modalidad Libre Elección (establecimientos privados en convenio).
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Afiliados y cargas de Fonasa en Tramos B, C o D.
+- Otros requisitos: Diagnóstico confirmado de uno de los 99 procedimientos PAD vigentes; orden médica emitida por un especialista; hora agendada en un establecimiento en convenio PAD.
+MONTO: Valor paquete fijo según arancel 2026 (incluye cirugías, días cama, pabellón, medicamentos, insumos, biopsias y controles postoperatorios hasta 15 días tras el alta). Copago financiable con Préstamo Médico Fonasa (con coberturas entre 0% y 85% o 100%).
+PLAZOS: Incluye atenciones postoperatorias y tratamiento de complicaciones hasta 15 días posteriores al alta médica.
+CÓMO SE ACCEDE:
+1. El médico tratante emite certificado con el diagnóstico PAD y la orden médica.
+2. Agendar la atención en un prestador privado o pensionado de hospital público en convenio PAD para recibir el programa médico.
+3. Presentar el programa valorizado y la orden médica en una sucursal de Fonasa para comprar el Bono PAD.
+4. Entregar el Bono PAD en la recaudación del prestador el día del procedimiento.
+DOCUMENTOS: Certificado de diagnóstico PAD; orden médica; programa de atención de salud valorizado.
+CANAL: Sucursales de Fonasa para compra de bonos; buscador en ventanillaunicasocial.gob.cl/bonopad y fonasa.cl.
+EXCLUSIONES: No aplica en la Red Pública Institucional; no cubre cirugías anexas ni complicaciones pasados los 15 días del alta; excluye partos múltiples o nacimientos antes de 37 semanas con patologías previas; no cubre insumos específicos como prótesis en hernias o lente intraocular en cataratas.
+NOTA DE REVISIÓN: Ninguna.
+
+## 12. Bonos de atención en la Modalidad Libre Elección
+FUENTE: https://www.fonasa.gob.cl/cotiza-tu-bono/ ; https://www.chileatiende.gob.cl/fichas/119860-bono-de-fonasa
+ORGANISMO: Fonasa
+VIGENCIA: No indicado en la fuente
+ESTADO: Vigente
+QUÉ ES: Servicio de cotización e información que permite conocer previamente el valor total del bono de atención de salud y el monto de copago a pagar en la Modalidad Libre Elección.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Afiliados a Fonasa en Tramos B, C y D.
+- Otros requisitos: Requerir atención médica en un prestador privado o profesional en convenio con Fonasa.
+MONTO: El valor depende del nivel del prestador (Nivel 1, 2 o 3) y del código de la prestación médica en el arancel.
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Ingresar al cotizador de bonos en la página web de Fonasa.
+2. Seleccionar el tipo de prestación, especialidad o nombre del prestador.
+3. Comprar el bono en el sitio web de Fonasa, caja en convenio (Sencillito, Klap), o sucursal.
+DOCUMENTOS: Cédula de identidad y RUT del médico o centro prestador.
+CANAL: En línea en fonasa.gob.cl; presencial en ChileAtiende, sucursales Fonasa y entidades en convenio.
+EXCLUSIONES: Afiliados del Tramo A no tienen acceso a la cotización ni compra de bonos en Modalidad Libre Elección.
+NOTA DE REVISIÓN: Ninguna.
+
+## 13. Reembolsos de prótesis y órtesis
+FUENTE: https://www.fonasa.gob.cl/reembolsos-de-protesis-y-ortesis/
+ORGANISMO: Fonasa
+VIGENCIA: No indicado en la fuente
+ESTADO: Vigente
+QUÉ ES: Beneficio económico que permite solicitar la devolución o reembolso parcial del dinero gastado en la adquisición de prótesis o elementos ortopédicos prescritos por un profesional médico.
+A QUIÉN LE CORRESPONDE:
+- Edad: No indicado en la fuente
+- Tramo del Registro Social de Hogares: No indicado en la fuente
+- Previsión de salud o de pensiones: Beneficiarios de Fonasa (Tramos B, C y D)
+- Otros requisitos: Contar con la prescripción médica de la prótesis u órtesis y haber efectuado la compra del elemento en un establecimiento autorizado.
+MONTO: Reembolso parcial de acuerdo con los topes establecidos en el arancel vigente de Fonasa.
+PLAZOS: No indicado en la fuente
+CÓMO SE ACCEDE:
+1. Presentar la solicitud de reembolso en sucursal de Fonasa adjuntando boleta original y orden médica.
+DOCUMENTOS: Orden médica con la indicación del elemento ortopédico; boleta o factura de compra a nombre del beneficiario; formulario de solicitud de reembolso.
+CANAL: Presencial en sucursales de Fonasa.
+EXCLUSIONES: Elementos no prescritos por médico o adquiridos sin documento tributario que lo respalde.
+NOTA DE REVISIÓN: Ninguna.
