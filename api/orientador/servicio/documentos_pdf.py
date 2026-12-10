@@ -1,4 +1,4 @@
-"""Carga de PDF a la base vectorial. Etapas 1 y 2: leer el PDF y partirlo en chunks (sin API ni costo)."""
+"""Carga de documentos (corpus .txt y PDF) a la base vectorial. Etapas 1 y 2: leer y partir en chunks (sin API ni costo)."""
 
 import re
 import sys
@@ -9,6 +9,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
+CORPUS = Path(__file__).resolve().parents[1] / "corpus"  # los .txt de la carpeta, sin entrar en subcarpetas
 CHUNK_SIZE = 600  # los requisitos y plazos del PDF son listas cortas: 200 los partiria a la mitad
 CHUNK_OVERLAP = 80
 
@@ -35,6 +36,28 @@ def leer_pdf(ruta):
             paginas.append(Document(page_content=texto, metadata={
                 "fuente": f"{ruta.name}, p. {numero}", "origen": ruta.name, "pagina": numero}))
     return paginas
+
+
+# Corpus .txt: cada seccion "## " es un chunk entero, asi un requisito no queda separado del nombre de su beneficio.
+# La cita dice donde leerla en el corpus: archivo, numero y titulo de la seccion (no la URL de su linea FUENTE).
+def leer_txt(ruta):
+    ruta = Path(ruta)
+    if not ruta.is_file():
+        raise FileNotFoundError(f"No existe el documento: {ruta}")
+    cabecera, *secciones = re.split(r"^## ", ruta.read_text(encoding="utf-8-sig"), flags=re.MULTILINE)
+    tema = re.search(r"^# TEMA: *(.+)$", cabecera, re.MULTILINE)
+    tema = tema[1].strip() if tema else ruta.stem
+    documentos = []
+    for numero, seccion in enumerate(secciones, 1):
+        titulo, _, cuerpo = seccion.partition("\n")
+        escrito, titulo = re.match(r"(?:(\d+)\.)?\s*(.*)", titulo.strip()).groups()  # se cita el numero escrito en el .txt
+        documentos.append(Document(page_content=f"TEMA: {tema}\n## {titulo}\n{cuerpo.strip()}", metadata={
+            "fuente": f"{ruta.name}, sección {escrito or numero}. {titulo}", "origen": ruta.name, "pagina": numero, "chunk": 1}))
+    return documentos
+
+
+def leer_chunks(ruta):
+    return leer_txt(ruta) if Path(ruta).suffix == ".txt" else trocear(leer_pdf(ruta))
 
 
 def trocear(paginas, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP):
@@ -74,18 +97,19 @@ def id_chunk(metadatos):
 
 
 # Id estable por pagina y chunk: volver a indexar actualiza el chunk y no lo duplica.
-# Antes se borra lo que ese PDF tenia indexado, para que un chunk que ya no existe no quede de huerfano.
-def indexar_pdf(ruta, carpeta=CARPETA_INDICE, embeddings=None):
-    chunks = trocear(leer_pdf(ruta))
+# Lo que sobra se borra al final: si el embedding falla (cuota), el indice anterior queda intacto.
+def indexar_documento(ruta, carpeta=CARPETA_INDICE, embeddings=None):
+    chunks = leer_chunks(ruta)
     if not chunks:
-        raise ValueError(f"El PDF no tiene texto para indexar: {ruta}")
+        raise ValueError(f"El documento no tiene texto para indexar: {ruta}")
     indice = abrir_indice_pdf(carpeta, embeddings)
     origen = chunks[0].metadata["origen"]
     viejos = indice.get(where={"origen": origen})["ids"]
-    if viejos:
-        indice.delete(ids=viejos)
     ids = [id_chunk(c.metadata) for c in chunks]
-    indice.add_documents(chunks, ids=ids)
+    indice.add_documents(chunks, ids=ids)  # mismo id: actualiza
+    sobran = sorted(set(viejos) - set(ids))
+    if sobran:
+        indice.delete(ids=sobran)
     return indice
 
 
@@ -116,17 +140,17 @@ def main(argumentos):
         for chunk, distancia in recuperar(argumentos[1], abrir_indice_pdf(carpeta)):
             print(f"\n[{distancia:.3f}] {chunk.metadata['fuente']} chunk {chunk.metadata['chunk']}\n{chunk.page_content[:160]}...")
         return 0
-    ruta = Path(argumentos[1]) if len(argumentos) > 1 else DOCS / "bono_30.pdf"
-    if comando == "indexar":  # python -m ...documentos_pdf indexar [pdf] [carpeta]  (gasta embeddings)
+    if comando == "indexar":  # python -m ...documentos_pdf indexar [archivo o carpeta] [carpeta_indice]  (gasta embeddings)
+        ruta = Path(argumentos[1]) if len(argumentos) > 1 else CORPUS
         carpeta = Path(argumentos[2]) if len(argumentos) > 2 else CARPETA_INDICE
-        pdfs = sorted(ruta.glob("*.pdf")) if ruta.is_dir() else [ruta]  # una carpeta indexa todos sus PDF
-        for pdf in pdfs:
-            indice = indexar_pdf(pdf, carpeta)
-            print(f"{pdf.name}: indexado ({indice._collection.count()} chunks en total en {carpeta})")
+        archivos = sorted([*ruta.glob("*.txt"), *ruta.glob("*.pdf")]) if ruta.is_dir() else [ruta]
+        for archivo in archivos:
+            indice = indexar_documento(archivo, carpeta)
+            print(f"{archivo.name}: indexado ({indice._collection.count()} chunks en total en {carpeta})")
         return 0
-    paginas = leer_pdf(ruta)
-    chunks = trocear(paginas)
-    print(f"{ruta.name}: {len(paginas)} paginas, {sum(len(p.page_content) for p in paginas)} caracteres, {len(chunks)} chunks")
+    ruta = Path(argumentos[1]) if len(argumentos) > 1 else CORPUS / "rsh.txt"
+    chunks = leer_chunks(ruta)
+    print(f"{ruta.name}: {len(chunks)} chunks")
     for c in chunks:
         print(f"\n--- {c.metadata['fuente']} chunk {c.metadata['chunk']} ({len(c.page_content)} caracteres)\n{c.page_content}")
     return 0

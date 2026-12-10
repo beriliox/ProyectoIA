@@ -26,7 +26,7 @@ class ModeloFalso:
 
 @pytest.fixture
 def indice(tmp_path):
-    return pdf.indexar_pdf(RUTA, tmp_path / "indice", FALSOS)
+    return pdf.indexar_documento(RUTA, tmp_path / "indice", FALSOS)
 
 
 def traza(tmp_path, contenido=False):

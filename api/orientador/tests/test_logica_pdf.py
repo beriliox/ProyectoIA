@@ -16,7 +16,7 @@ class ModeloFalso:
 
 @pytest.fixture
 def pdf_falso(tmp_path, monkeypatch):
-    indice = pdf.indexar_pdf(pdf.DOCS / "bono_30.pdf", tmp_path / "indice", DeterministicFakeEmbedding(size=32))
+    indice = pdf.indexar_documento(pdf.DOCS / "bono_30.pdf", tmp_path / "indice", DeterministicFakeEmbedding(size=32))
     monkeypatch.setattr(logica, "_recursos_pdf", lambda: (indice, ModeloFalso()))
     monkeypatch.setattr(trazas, "ARCHIVO", tmp_path / "trazas.jsonl")
     return tmp_path / "trazas.jsonl"

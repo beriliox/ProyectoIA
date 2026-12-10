@@ -62,7 +62,7 @@ FALSOS = DeterministicFakeEmbedding(size=32)
 
 
 def test_indexa_cada_chunk_con_su_id_y_su_fuente(tmp_path):
-    indice = pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    indice = pdf.indexar_documento(RUTA, tmp_path, FALSOS)
     guardado = indice.get()
     assert len(guardado["ids"]) == len(pdf.trocear(pdf.leer_pdf(RUTA)))
     assert "bono_30.pdf:p1:c1" in guardado["ids"]
@@ -70,28 +70,28 @@ def test_indexa_cada_chunk_con_su_id_y_su_fuente(tmp_path):
 
 
 def test_indexar_dos_veces_no_duplica(tmp_path):
-    pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
-    indice = pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    pdf.indexar_documento(RUTA, tmp_path, FALSOS)
+    indice = pdf.indexar_documento(RUTA, tmp_path, FALSOS)
     assert indice._collection.count() == len(pdf.trocear(pdf.leer_pdf(RUTA)))
 
 
 def test_reindexar_borra_los_chunks_que_ya_no_existen(tmp_path, monkeypatch):
-    pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    pdf.indexar_documento(RUTA, tmp_path, FALSOS)
     todos = pdf.trocear(pdf.leer_pdf(RUTA))
     monkeypatch.setattr(pdf, "trocear", lambda paginas: todos[:2])  # el PDF "ahora" produce solo 2 chunks
-    indice = pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    indice = pdf.indexar_documento(RUTA, tmp_path, FALSOS)
     assert indice._collection.count() == 2
 
 
 def test_el_indice_persiste_y_se_abre_sin_reindexar(tmp_path):
-    pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    pdf.indexar_documento(RUTA, tmp_path, FALSOS)
     abierto = pdf.abrir_indice_pdf(tmp_path, FALSOS)
     assert abierto._collection.count() == len(pdf.trocear(pdf.leer_pdf(RUTA)))
 
 
 # ---------- Etapa 4: recuperacion
 def test_recuperar_devuelve_k_chunks_con_distancia_y_fuente(tmp_path):
-    indice = pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    indice = pdf.indexar_documento(RUTA, tmp_path, FALSOS)
     resultado = pdf.recuperar("cuanto plazo tengo para cobrar", indice, k=3)
     assert len(resultado) == 3
     distancias = [d for _, d in resultado]
@@ -100,7 +100,7 @@ def test_recuperar_devuelve_k_chunks_con_distancia_y_fuente(tmp_path):
 
 
 def test_recuperar_con_la_pregunta_igual_al_chunk_lo_trae_primero(tmp_path):
-    indice = pdf.indexar_pdf(RUTA, tmp_path, FALSOS)
+    indice = pdf.indexar_documento(RUTA, tmp_path, FALSOS)
     chunk = pdf.trocear(pdf.leer_pdf(RUTA))[3]
     primero, distancia = pdf.recuperar(chunk.page_content, indice, k=1)[0]
     assert primero.metadata["chunk"] == chunk.metadata["chunk"] and primero.metadata["pagina"] == 2
@@ -111,3 +111,25 @@ def test_ningun_chunk_del_pdf_activa_el_filtro_de_inyeccion():
     from api.orientador.servicio import rag_pdf
     for c in pdf.trocear(pdf.leer_pdf(RUTA)):
         assert not rag_pdf.detectar_inyeccion(c.page_content), c.metadata["fuente"]
+
+
+def test_el_corpus_txt_da_un_chunk_por_seccion_con_su_fuente(tmp_path):
+    ruta = tmp_path / "tema.txt"
+    ruta.write_text("# TEMA: Prueba\n\n## 1. Bono A\nFUENTE: https://a.cl/x ; https://b.cl\nMONTO: 1\n\n"
+                    "## 7. Bono B\nFUENTE: doc.pdf (https://c.cl/y.pdf)\n", encoding="utf-8")
+    a, b = pdf.leer_chunks(ruta)
+    assert a.metadata["fuente"] == "tema.txt, sección 1. Bono A"
+    assert b.metadata["fuente"] == "tema.txt, sección 7. Bono B"
+    assert a.page_content.startswith("TEMA: Prueba\n## Bono A\n") and "Bono B" not in a.page_content
+    assert pdf.id_chunk(b.metadata) == "tema.txt:p2:c1"
+
+
+def test_si_el_embedding_falla_el_indice_anterior_se_conserva(tmp_path):
+    class SinCuota(type(FALSOS)):
+        def embed_documents(self, textos):
+            raise RuntimeError("429")
+
+    antes = sorted(pdf.indexar_documento(RUTA, tmp_path, FALSOS).get()["ids"])
+    with pytest.raises(RuntimeError):
+        pdf.indexar_documento(RUTA, tmp_path, SinCuota(size=32))
+    assert sorted(pdf.abrir_indice_pdf(tmp_path, FALSOS).get()["ids"]) == antes
