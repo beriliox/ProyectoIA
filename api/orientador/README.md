@@ -242,6 +242,31 @@ Límites conocidos del módulo:
 - Al indexar una carpeta se borran los documentos de **esa carpeta** que ya no están (quitados o renombrados). Al indexar un solo archivo no se borra ningún otro. Los chunks indexados antes de este cambio no saben de qué carpeta vienen: reindexa cada carpeta una vez para que queden marcados.
 - En el contenedor el índice y las trazas viven en volúmenes aparte de los de tu equipo (`indice_pdf/` y `logs/` locales no se comparten): hay que indexar dentro del contenedor, como se explica en la sección de Compose.
 
+### Evaluación de la recuperación
+
+Mide si a cada pregunta le llegan al modelo las secciones correctas y si las preguntas ajenas al corpus se bloquean, con el mismo filtro que la API (los 5 chunks más cercanos con distancia bajo `UMBRAL_DISTANCIA`). Usa 34 casos fijos de `servicio/evaluacion.py`: 28 del dominio, cada uno con la sección que debe recuperar, y 6 ajenos (pasaporte, recetas, PGU, vivienda…). Gasta un embedding por caso y no llama al modelo de respuesta.
+
+```bash
+python -m api.orientador.servicio.evaluacion                       # índice local (api/orientador/indice_pdf)
+docker compose exec api python -m api.orientador.servicio.evaluacion  # índice del contenedor
+```
+
+Imprime cada caso (`OK`/`MAL`, distancia del primer chunk, cuántos pasan el umbral y en qué lugar quedó la sección esperada) y un resumen:
+
+| Métrica | Qué mide | Línea base (umbral 0.65) |
+|---|---|---|
+| aciertos | Preguntas del dominio con su sección entre las que llegan al modelo (mínimo 0.90) | 1.00 |
+| acierto@1 | …con su sección en el primer lugar | 1.00 |
+| MRR | Promedio de 1/lugar de la sección esperada | 1.00 |
+| bloqueos | Preguntas ajenas sin ningún chunk bajo el umbral (mínimo 0.80) | 0.83 |
+
+Termina con código `1` si no alcanza los mínimos, así sirve como control antes de cambiar el corpus, el umbral, `K` o el modelo de embeddings. Si agregas temas al corpus, agrega sus casos a `CASOS`; `tests/test_evaluacion.py` comprueba que cada sección esperada exista.
+
+Lo que mostró la línea base:
+
+- La única falla es "¿Cómo postulo al subsidio habitacional?": el tema no está en `corpus/` (solo en `corpus/tmp/`), pero la palabra "subsidio" lo acerca a 0.597 y pasan 5 chunks. Depende del modelo para decir que no tiene la información.
+- El margen del umbral es menor de lo que mostró la calibración inicial: 6 preguntas válidas tienen su mejor chunk entre 0.59 y 0.63, y les llega uno solo. Bajar el umbral de 0.65 las bloquearía; subirlo dejaría pasar más preguntas ajenas (el pasaporte está en 0.742).
+
 ## Base de datos: historial por alias (PostgreSQL)
 
 Cubre RF-08 y RNF-08 de la ficha: el historial se crea con un alias y **consentimiento**, entrega un código (`XXXX-XXXX-XXXX`) que se muestra una sola vez, se consulta y se borra con él, y no pide RUT, correo ni contraseña. El RUT y el correo se ocultan antes de guardar, y del código solo se guarda su huella. Se usa por la API (endpoints de la sección siguiente) o desde Python (`servicio/historial.py`). El código viaja en la cabecera `X-Codigo-Historial` y no en la dirección, porque las direcciones quedan en los registros de acceso.
