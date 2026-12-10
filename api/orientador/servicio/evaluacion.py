@@ -40,12 +40,26 @@ CASOS = [
     ("¿Cómo se calcula la calificación socioeconómica?", ["rsh.txt, sección 7.", "rsh.txt, sección 8."]),
     ("Soy extranjero y mi cédula está vencida, ¿qué documento me sirve?", ["rsh.txt, sección 12."]),
     ("¿Cómo se registra una persona en situación de calle?", ["rsh.txt, sección 10."]),
+    # Vivienda: los tramos del DS1 y el DS49 se parecen mucho, por eso varias preguntas aceptan mas de una seccion
+    ("¿Cómo postulo al subsidio habitacional?", ["vivienda.txt, sección 1.", "vivienda.txt, sección 2.", "vivienda.txt, sección 3.", "vivienda.txt, sección 4.", "vivienda.txt, sección 5.", "vivienda.txt, sección 6."]),
+    ("Tengo ahorros y quiero comprar una casa de 1.000 UF, ¿qué subsidio me sirve?", ["vivienda.txt, sección 1.", "vivienda.txt, sección 2.", "vivienda.txt, sección 3."]),
+    ("¿Qué subsidio hay para comprar una vivienda de hasta 4.000 UF con crédito hipotecario?", ["vivienda.txt, sección 4."]),
+    ("Somos una familia vulnerable, ¿cómo compramos una vivienda sin crédito hipotecario?", ["vivienda.txt, sección 5.", "vivienda.txt, sección 6."]),
+    ("¿Hay un subsidio para construir una vivienda?", ["vivienda.txt, sección 6."]),
+    ("¿Cuánto entrega el subsidio de arriendo?", ["vivienda.txt, sección 7.", "vivienda.txt, sección 8."]),
+    ("Tengo 70 años, ¿hay ayuda para pagar el arriendo?", ["vivienda.txt, sección 8.", "vivienda.txt, sección 7."]),
+    ("¿Qué es el leasing habitacional?", ["vivienda.txt, sección 9."]),
+    ("Quiero reparar o ampliar mi casa, ¿hay algún programa?", ["vivienda.txt, sección 10.", "vivienda.txt, sección 13."]),
+    ("¿Hay subsidio para aislar mi casa y ahorrar energía?", ["vivienda.txt, sección 12."]),
+    ("¿Qué puedo comprar con la Tarjeta Banco de Materiales?", ["vivienda.txt, sección 13."]),
+    ("Perdí el trabajo y pago el dividendo de una casa con subsidio, ¿hay alguna protección?", ["vivienda.txt, sección 14."]),
+    ("¿Qué programa entrega vivienda a personas con trayectoria en calle?", ["vivienda.txt, sección 15."]),
     ("¿Cómo saco el pasaporte?", []),
     ("¿Cuál es la capital de Francia?", []),
     ("Dame una receta de pan amasado", []),
     ("¿Quién ganó el mundial de fútbol?", []),
     ("¿Qué requisitos tiene la Pensión Garantizada Universal?", []),  # tema real, pero no esta en corpus/
-    ("¿Cómo postulo al subsidio habitacional?", []),  # idem: vivienda.txt esta en corpus/tmp, que no se indexa
+    ("¿Cómo renuevo mi licencia de conducir?", []),  # "licencia" se parece a las licencias medicas de Fonasa
 ]
 # Minimos para aprobar. ponytail: fijados con la linea base del corpus actual; si se agregan temas o casos, revisarlos.
 MINIMO_ACIERTOS = 0.90

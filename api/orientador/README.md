@@ -135,7 +135,7 @@ Problemas frecuentes:
 
 ## Corpus
 
-Tres temas en `corpus/`: Registro Social de Hogares (`rsh.txt`), Fonasa (`fonasa.txt`) y bonos para familias e infancia (`bonos_familia_infancia.txt`). Se generaron con NotebookLM a partir de fuentes oficiales. Cada sección `## ` es un beneficio o trámite, se indexa como un solo fragmento y se cita con el archivo, el número y el título de la sección. Solo se indexan los archivos que están directamente en la carpeta, no los de subcarpetas.
+Cuatro temas en `corpus/` (52 secciones): Registro Social de Hogares (`rsh.txt`), Fonasa (`fonasa.txt`), bonos para familias e infancia (`bonos_familia_infancia.txt`) y vivienda y subsidios habitacionales (`vivienda.txt`). Se generaron con NotebookLM a partir de fuentes oficiales. Cada sección `## ` es un beneficio o trámite, se indexa como un solo fragmento y se cita con el archivo, el número y el título de la sección. Solo se indexan los archivos que están directamente en la carpeta, no los de subcarpetas.
 
 Para recargarlo después de cambiar un archivo:
 
@@ -244,7 +244,7 @@ Límites conocidos del módulo:
 
 ### Evaluación de la recuperación
 
-Mide si a cada pregunta le llegan al modelo las secciones correctas y si las preguntas ajenas al corpus se bloquean, con el mismo filtro que la API (los 5 chunks más cercanos con distancia bajo `UMBRAL_DISTANCIA`). Usa 34 casos fijos de `servicio/evaluacion.py`: 28 del dominio, cada uno con la sección que debe recuperar, y 6 ajenos (pasaporte, recetas, PGU, vivienda…). Gasta un embedding por caso y no llama al modelo de respuesta.
+Mide si a cada pregunta le llegan al modelo las secciones correctas y si las preguntas ajenas al corpus se bloquean, con el mismo filtro que la API (los 5 chunks más cercanos con distancia bajo `UMBRAL_DISTANCIA`). Usa 47 casos fijos de `servicio/evaluacion.py`: 41 del dominio (13 de ellos de vivienda), cada uno con la sección que debe recuperar, y 6 ajenos (pasaporte, recetas, PGU, licencia de conducir…). Gasta un embedding por caso y no llama al modelo de respuesta.
 
 ```bash
 python -m api.orientador.servicio.evaluacion                       # índice local (api/orientador/indice_pdf)
@@ -256,15 +256,16 @@ Imprime cada caso (`OK`/`MAL`, distancia del primer chunk, cuántos pasan el umb
 | Métrica | Qué mide | Línea base (umbral 0.65) |
 |---|---|---|
 | aciertos | Preguntas del dominio con su sección entre las que llegan al modelo (mínimo 0.90) | 1.00 |
-| acierto@1 | …con su sección en el primer lugar | 1.00 |
-| MRR | Promedio de 1/lugar de la sección esperada | 1.00 |
-| bloqueos | Preguntas ajenas sin ningún chunk bajo el umbral (mínimo 0.80) | 0.83 |
+| acierto@1 | …con su sección en el primer lugar | 0.98 |
+| MRR | Promedio de 1/lugar de la sección esperada | 0.98 |
+| bloqueos | Preguntas ajenas sin ningún chunk bajo el umbral (mínimo 0.80) | 1.00 |
 
 Termina con código `1` si no alcanza los mínimos, así sirve como control antes de cambiar el corpus, el umbral, `K` o el modelo de embeddings. Si agregas temas al corpus, agrega sus casos a `CASOS`; `tests/test_evaluacion.py` comprueba que cada sección esperada exista.
 
 Lo que mostró la línea base:
 
-- La única falla es "¿Cómo postulo al subsidio habitacional?": el tema no está en `corpus/` (solo en `corpus/tmp/`), pero la palabra "subsidio" lo acerca a 0.597 y pasan 5 chunks. Depende del modelo para decir que no tiene la información.
+- Con `vivienda.txt` en el corpus, "¿Cómo postulo al subsidio habitacional?" (antes la única pregunta ajena que pasaba el umbral) ahora recupera los subsidios de vivienda, con el más cercano a 0.432; la sección esperada queda en tercer lugar.
+- "¿Cómo renuevo mi licencia de conducir?" se bloquea (0.728) aunque "licencia" se parece a las licencias médicas.
 - El margen del umbral es menor de lo que mostró la calibración inicial: 6 preguntas válidas tienen su mejor chunk entre 0.59 y 0.63, y les llega uno solo. Bajar el umbral de 0.65 las bloquearía; subirlo dejaría pasar más preguntas ajenas (el pasaporte está en 0.742).
 
 ## Base de datos: historial por alias (PostgreSQL)
