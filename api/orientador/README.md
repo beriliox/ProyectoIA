@@ -219,7 +219,7 @@ Imprime la respuesta, las fuentes que cita (solo las que de verdad cita) y debaj
 
 5. Una pregunta que el PDF no trata ("¿Cómo saco el pasaporte?") debe decir que el contexto no contiene la información, sin fuentes.
 
-**9. Trazas.** Cada consulta deja una línea JSON por etapa en `logs/trazas.jsonl` (carpeta ignorada por git): `consulta_recibida`, `pregunta_reformulada` (solo con historial), `recuperacion` (rank, chunk, fuente y distancia de cada uno), `contexto_filtrado`, `prompt_armado`, `clasificacion` (categoría y ruta), `generacion` (modelo, latencia, tokens y costo) o un `agente_paso` por llamada del agente, `respuesta` y `consulta_terminada`, más `consulta_bloqueada` o `error` cuando corresponde.
+**9. Trazas.** Cada consulta deja una línea JSON por etapa en `logs/trazas.jsonl` (carpeta ignorada por git): `consulta_recibida`, `pregunta_reformulada` (solo con historial), `recuperacion` (rank, chunk, fuente y distancia de cada uno), `contexto_filtrado`, `prompt_armado`, `clasificacion` (categoría y ruta), `generacion` (modelo, latencia, tokens y costo) o un `agente_paso` por llamada del agente, `reclasificada` (si el umbral rescata una pregunta marcada fuera de tema), `respuesta` y `consulta_terminada` (con la ruta final), más `consulta_bloqueada` o `error` cuando corresponde.
 
 ```bash
 python -m api.orientador.servicio.trazas ultimas 3     # el flujo de las últimas 3 consultas
@@ -251,7 +251,7 @@ validar ─bloqueada─► respuesta fija
    │
 reformular (solo con historial)
    │
-clasificar ─fuera_de_tema─► respuesta fija, sin buscar ni generar
+clasificar ─fuera_de_tema─► busca (un embedding): si algún fragmento pasa el umbral, va al RAG; si no, respuesta fija sin generar
    │       ─conversacion──► el modelo responde con la conversación previa (saludos, "¿cuál es mi nombre?"), sin buscar
    │       ─calculo───────► AGENTE con herramientas
    └───────tramite/reclamo► RAG: umbral, contexto y citas [n] (el reclamo agrega una instrucción: reconocer y decir dónde reclamar)
@@ -264,6 +264,10 @@ El **agente** (ruta `calculo`) decide en un bucle de hasta `PASOS_AGENTE` (4) ll
 | `buscar_en_corpus` | Busca en el índice con el mismo umbral y filtro de inyección del RAG. Numera los fragmentos para citarlos. |
 | `calcular_tramo_fonasa` | Tramo B, C o D según el ingreso imponible y las cargas, con las reglas de `fonasa.txt` (B hasta $553.553, C hasta $808.187; con 3 o más cargas baja un tramo). |
 | `calcular_ingreso_por_integrante` | Ingreso del hogar dividido por sus integrantes. |
+
+**Red de seguridad de `fuera_de_tema`.** Si el clasificador se equivoca con una pregunta válida, el umbral la rescata: la ruta igual busca en el índice y, si algún fragmento queda bajo `UMBRAL_DISTANCIA`, la manda al RAG (evento `reclasificada`). Una pregunta ajena de verdad cuesta un embedding y no llama al modelo de respuesta.
+
+**La ruta se informa.** `POST /consultas` devuelve `ruta` (`tramite`, `calculo`, `reclamo`, `conversacion` o `fuera_de_tema`; la final, tras un rescate) y la interfaz la muestra debajo de la respuesta. Se omite si la pregunta se bloqueó antes de clasificarla o con `RAG_ORIGEN=gate2`.
 
 Antes del bucle, el agente recibe una primera búsqueda hecha con la pregunta, para que siempre tenga la regla y pueda citarla; `buscar_en_corpus` queda para búsquedas adicionales. Los cálculos los hace Python, no el modelo (`servicio/herramientas.py`). "Tramo" es ambiguo (Fonasa o Registro Social de Hogares): si la pregunta trae ingreso o cargas y no dice cuál, se calcula el de Fonasa y se aclara que el del RSH se determina de otra forma; la reformulación tampoco lo cambia al tema de la conversación anterior. Si el agente agota los pasos sin responder, contesta "No tengo contexto confiable". Los topes de Fonasa están copiados del corpus: si cambian en `fonasa.txt`, `tests/test_herramientas.py` falla hasta que se actualicen.
 
@@ -382,7 +386,7 @@ Respaldo y reinicio: los datos viven en el volumen `postgres_data` y sobreviven 
 | Petición | Comportamiento |
 |---|---|
 | `GET /salud` | `200` con `{"estado":"ok"}` |
-| `POST /consultas` | Pregunta de 3 a 500 caracteres tras recortar espacios. Devuelve `respuesta`, `fuentes` y el `trace_id` de la traza de la consulta. Con la cabecera `X-Codigo-Historial` válida, además la guarda y agrega `guardada: true`, y usa las últimas 4 consultas de ese historial como memoria (ver abajo); con un código que no existe responde `404` sin llamar al modelo |
+| `POST /consultas` | Pregunta de 3 a 500 caracteres tras recortar espacios. Devuelve `respuesta`, `fuentes`, la `ruta` que tomó y el `trace_id` de la traza de la consulta. Con la cabecera `X-Codigo-Historial` válida, además la guarda y agrega `guardada: true`, y usa las últimas 4 consultas de ese historial como memoria (ver abajo); con un código que no existe responde `404` sin llamar al modelo |
 | `POST /historiales` | Crea un historial con `{"alias": "Luna", "consentimiento": true}` y responde `201` con el `codigo`, que se muestra **una sola vez**. Sin `consentimiento: true` responde `422 consentimiento_requerido` |
 | `GET /historial` | Alias y consultas guardadas del código de la cabecera `X-Codigo-Historial`. Código inexistente: `404` con "0 consultas" |
 | `DELETE /historial` | Borra las consultas de ese código y devuelve el historial en cero; el alias y el código se conservan |
