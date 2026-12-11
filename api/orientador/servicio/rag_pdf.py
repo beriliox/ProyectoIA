@@ -151,6 +151,7 @@ class Resultado:
     estado: str  # ok | sin_contexto | fuera_de_tema | bloqueada | error
     trace_id: str
     eventos: list = field(default_factory=list)
+    ruta: str | None = None  # tramite | calculo | reclamo | conversacion | fuera_de_tema; None si se bloqueo antes
 
     def completa(self):
         referencias = "\n".join(f"[{n}] {f}" for n, f in self.fuentes)
@@ -393,5 +394,7 @@ def _cerrar(t, texto, documentos):
 
 
 def _terminar(t, estado, respuesta, fuentes):
-    t.evento("consulta_terminada", estado=estado, latencia_total_ms=t.transcurrido_ms())
-    return Resultado(respuesta, fuentes, estado, t.trace_id, t.eventos)
+    ruta = next((ev.get("a", ev.get("categoria")) for ev in reversed(t.eventos)
+                 if ev["evento"] in ("clasificacion", "reclasificada")), None)
+    t.evento("consulta_terminada", estado=estado, ruta=ruta, latencia_total_ms=t.transcurrido_ms())
+    return Resultado(respuesta, fuentes, estado, t.trace_id, t.eventos, ruta)

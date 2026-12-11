@@ -19,6 +19,9 @@ class Respuesta(BaseModel):
     respuesta: str = Field(description="Orientacion, con citas numeradas como [1].")
     fuentes: list[str] = Field(description="Fuentes citadas; vacia si no hay informacion.")
     trace_id: str = Field(description="Identificador para seguir la consulta en los registros.")
+    ruta: str | None = Field(default=None, description="Ruta que tomo la consulta: tramite, calculo, reclamo, "
+                             "conversacion o fuera_de_tema. Se omite si se bloqueo antes de clasificarla o con el "
+                             "RAG del Gate 2.")
     guardada: bool | None = Field(default=None, description="Solo si se envio un codigo de historial: si quedo guardada.")
 
 

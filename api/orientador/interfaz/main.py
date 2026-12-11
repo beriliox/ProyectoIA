@@ -137,6 +137,11 @@ async function preguntar() {
     titulo.textContent = "Fuentes";
     caja.append(titulo, lista);
   }
+  if (r.datos.ruta) {
+    const ruta = document.createElement("small");
+    ruta.textContent = "Ruta: " + r.datos.ruta;
+    caja.append(ruta, document.createElement("br"));
+  }
   if (codigo) {
     const nota = document.createElement("small");
     nota.textContent = r.datos.guardada ? "Guardada en tu historial." : "No se pudo guardar en tu historial.";

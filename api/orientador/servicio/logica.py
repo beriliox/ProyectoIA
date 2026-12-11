@@ -75,10 +75,11 @@ def _responder_pdf(pregunta, turnos=None):
 
     indice, modelo = _recursos_pdf()
     resultado = rag_pdf.responder(pregunta, indice, modelo, turnos=turnos)
-    return resultado.respuesta, [f"[{n}] {fuente}" for n, fuente in resultado.fuentes], resultado.trace_id
+    return (resultado.respuesta, [f"[{n}] {fuente}" for n, fuente in resultado.fuentes], resultado.trace_id,
+            resultado.ruta)
 
 
-# Devuelve (texto, fuentes citadas, trace_id). turnos: [(pregunta, respuesta)] previos del historial, como memoria.
+# Devuelve (texto, fuentes citadas, trace_id, ruta). turnos: [(pregunta, respuesta)] previos del historial, como memoria.
 # ponytail: el RAG del Gate 2 no usa memoria (no se modifica); solo el de los PDF reformula con los turnos.
 def responder(pregunta, turnos=None):
     if os.getenv("RAG_ORIGEN", "pdf") == "gate2":
@@ -95,7 +96,7 @@ def _responder_gate2(pregunta):
     finally:
         _traza.reset(marca)
     texto, citadas = separar_citadas(completo, fuentes)
-    return texto, citadas, traza[0]
+    return texto, citadas, traza[0], None  # el RAG del Gate 2 no clasifica la pregunta
 
 
 # Devuelve la seccion publicada o None si no existe. No usa el modelo ni la clave

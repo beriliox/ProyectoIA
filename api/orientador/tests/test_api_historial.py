@@ -22,7 +22,7 @@ def cliente_con(url, monkeypatch, llamadas):
 
     def responder(pregunta, turnos=None):
         llamadas.append(pregunta)
-        return "Pide 65 anos [1].", ["[1] sec_12"], "trace-prueba"
+        return "Pide 65 anos [1].", ["[1] sec_12"], "trace-prueba", "tramite"
 
     monkeypatch.setattr(logica, "responder", responder)
     app.dependency_overrides[bd.abrir_sesion] = sesion
@@ -123,7 +123,7 @@ def test_la_consulta_recibe_como_memoria_las_ultimas_consultas_de_su_historial(c
     for n in range(6):
         cliente.post("/consultas", json={"pregunta": f"pregunta {n}"}, headers=llave)
     recibidos = []
-    monkeypatch.setattr(logica, "responder", lambda pregunta, turnos=None: recibidos.append(turnos) or ("ok", [], "t"))
+    monkeypatch.setattr(logica, "responder", lambda pregunta, turnos=None: recibidos.append(turnos) or ("ok", [], "t", "tramite"))
     cliente.post("/consultas", json={"pregunta": "¿y si gano 900 mil?"}, headers=llave)
     cliente.post("/consultas", json={"pregunta": "sin codigo, sin memoria"})
     assert [p for p, _ in recibidos[0]] == ["pregunta 2", "pregunta 3", "pregunta 4", "pregunta 5"]  # las 4 ultimas, en orden

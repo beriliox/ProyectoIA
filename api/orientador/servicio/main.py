@@ -63,7 +63,7 @@ def consultar(consulta: Consulta, sesion: Sesion, codigo: CodigoOpcional = None)
             sesion.rollback()
             logger.error("historial no disponible: %s", type(falla).__name__)
             con_base = False
-    texto, fuentes, trace_id = logica.responder(consulta.pregunta, turnos)
+    texto, fuentes, trace_id, ruta = logica.responder(consulta.pregunta, turnos)
     guardada = None
     if codigo:
         guardada = False
@@ -73,7 +73,7 @@ def consultar(consulta: Consulta, sesion: Sesion, codigo: CodigoOpcional = None)
             except SQLAlchemyError as falla:
                 sesion.rollback()
                 logger.error("no se guardo la consulta: %s", type(falla).__name__)
-    return Respuesta(respuesta=texto, fuentes=fuentes, trace_id=trace_id, guardada=guardada)
+    return Respuesta(respuesta=texto, fuentes=fuentes, trace_id=trace_id, ruta=ruta, guardada=guardada)
 
 
 @app.post(

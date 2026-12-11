@@ -16,7 +16,7 @@ SIMULADAS = {
 
 @pytest.fixture
 def cliente(monkeypatch):
-    monkeypatch.setattr(logica, "responder", lambda pregunta, turnos=None: (*SIMULADAS[pregunta], "trace-prueba"))
+    monkeypatch.setattr(logica, "responder", lambda pregunta, turnos=None: (*SIMULADAS[pregunta], "trace-prueba", "tramite"))
     return TestClient(app, raise_server_exceptions=False)
 
 
@@ -48,3 +48,8 @@ def test_gemini_no_disponible_responde_503_o_504_y_no_500(cliente, monkeypatch, 
     r = cliente.post("/consultas", json={"pregunta": "Hola, que tal?"})
     assert r.status_code == estado and r.json()["codigo"] == codigo
     assert (r.headers.get("retry-after") == "30") == (estado == 503)  # solo al saturado se le sugiere esperar
+
+
+def test_la_respuesta_informa_la_ruta(cliente):
+    cuerpo = cliente.post("/consultas", json={"pregunta": "¿Cómo saco el pasaporte?"}).json()
+    assert cuerpo["ruta"] == "tramite"
