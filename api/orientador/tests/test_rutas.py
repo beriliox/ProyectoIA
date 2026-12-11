@@ -49,13 +49,22 @@ def nombres(r):
     return [e["evento"] for e in r.eventos]
 
 
-def test_fuera_de_tema_responde_fijo_sin_buscar_ni_generar(indice, tmp_path, monkeypatch):
+def test_fuera_de_tema_sin_fragmentos_cercanos_responde_fijo_sin_generar(indice, tmp_path, monkeypatch):
     ruta(monkeypatch, "fuera_de_tema")
     modelo = ModeloGuion()
-    r = rag_pdf.responder("¿Quién ganó el mundial?", indice, modelo, traza=traza(tmp_path))
+    r = rag_pdf.responder("¿Quién ganó el mundial?", indice, modelo, traza=traza(tmp_path), umbral=0.0)
     assert r.estado == "fuera_de_tema" and r.respuesta == rag_pdf.FUERA_DE_TEMA and modelo.llamadas == []
-    assert "recuperacion" not in nombres(r)
+    assert "recuperacion" in nombres(r) and "reclasificada" not in nombres(r)  # busca, pero nada pasa el umbral
     assert next(e for e in r.eventos if e["evento"] == "clasificacion")["categoria"] == "fuera_de_tema"
+
+
+def test_si_el_clasificador_se_equivoca_el_umbral_rescata_la_pregunta(indice, tmp_path, monkeypatch):
+    ruta(monkeypatch, "fuera_de_tema")
+    modelo = ModeloGuion("Hay cuatro tramos [1].")
+    r = rag_pdf.responder("¿Qué tramos tiene Fonasa?", indice, modelo, traza=traza(tmp_path))  # umbral infinito
+    assert r.estado == "ok" and r.fuentes and modelo.llamadas[0][0].content == rag_pdf.SISTEMA
+    assert nombres(r).count("recuperacion") == 1  # reusa la busqueda: un solo embedding
+    assert next(e for e in r.eventos if e["evento"] == "reclasificada")["a"] == "tramite"
 
 
 def test_conversacion_responde_con_el_historial_sin_buscar(indice, tmp_path, monkeypatch):

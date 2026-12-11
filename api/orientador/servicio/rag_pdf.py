@@ -276,8 +276,14 @@ def responder(pregunta, indice, modelo=None, k=K, traza=None, umbral=None, turno
 
 
 # ---------- Rutas. Cada una recibe el estado de la consulta y devuelve un Resultado
+# Red de seguridad: si el clasificador se equivoco con una pregunta valida, el umbral la rescata. Cuesta un
+# embedding por pregunta ajena; no llama al modelo salvo que algun fragmento pase el umbral.
 def _ruta_fuera_de_tema(e):
-    return _terminar(e["t"], "fuera_de_tema", FUERA_DE_TEMA, [])  # sin buscar ni llamar al modelo
+    limpios = _recuperar(e["t"], e["indice"], e["pregunta"], e["k"], e["umbral"])
+    if limpios:
+        e["t"].evento("reclasificada", de="fuera_de_tema", a="tramite", n_bajo_umbral=len(limpios))
+        return _ruta_rag({**e, "categoria": "tramite", "limpios": limpios})
+    return _terminar(e["t"], "fuera_de_tema", FUERA_DE_TEMA, [])
 
 
 def _ruta_conversacion(e):
@@ -293,7 +299,7 @@ def _ruta_conversacion(e):
 
 def _ruta_rag(e):  # tramite y reclamo: el mismo RAG, el reclamo con una instruccion mas
     t, modelo = e["t"], e["modelo"]
-    limpios = _recuperar(t, e["indice"], e["pregunta"], e["k"], e["umbral"])
+    limpios = e.get("limpios") or _recuperar(t, e["indice"], e["pregunta"], e["k"], e["umbral"])
     if not limpios:
         return _terminar(t, "sin_contexto", SIN_RESPUESTA, [])
     sistema = SISTEMA + (RECLAMO if e["categoria"] == "reclamo" else "")
