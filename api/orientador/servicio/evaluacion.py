@@ -1,13 +1,21 @@
-"""Evaluacion de la recuperacion: ¿llegan al modelo las secciones correctas y se bloquea lo ajeno al corpus?
+"""Evaluaciones del orientador. Uso:
 
-Aplica el mismo filtro que rag_pdf.responder (los K mas cercanos con distancia <= UMBRAL). Gasta un embedding
-por caso y no llama al modelo de respuesta. Uso: python -m api.orientador.servicio.evaluacion [carpeta_indice]
+  python -m api.orientador.servicio.evaluacion [carpeta_indice]   recuperacion: un embedding por caso, sin generar
+  python -m api.orientador.servicio.evaluacion rutas [repeticiones] clasificacion y agente: la cadena completa
+                                                                    con Gemini real (2 a 5 llamadas por caso)
+
+Recuperacion: ¿llegan al modelo las secciones correctas y se bloquea lo ajeno al corpus? Aplica el mismo filtro
+que rag_pdf.responder (los K mas cercanos con distancia <= UMBRAL).
+Rutas: ¿cada pregunta va por la ruta correcta, de forma estable, y la respuesta trae el dato esperado y su cita?
 """
 
+import os
 import sys
+import time
 from pathlib import Path
 
 from . import documentos_pdf, rag_pdf
+from .trazas import Traza
 
 # (pregunta, fuentes esperadas). Una fuente esperada es el inicio de la fuente del chunk ("fonasa.txt, sección 1.").
 # Sin fuentes esperadas, la pregunta es ajena al corpus y ningun chunk debe pasar el umbral.
@@ -98,7 +106,116 @@ def aprueba(totales):
     return totales["aciertos"] >= MINIMO_ACIERTOS and totales["bloqueos"] >= MINIMO_BLOQUEOS
 
 
+# ---------- Clasificacion y agente: la cadena completa con el modelo real
+# (pregunta, ruta esperada, textos que debe traer la respuesta, turnos previos). Los textos se comparan sin
+# mayusculas ni tildes. El modelo ignora temperature=0: por eso cada caso se repite y se mide la consistencia.
+RSH_PREVIO = [("¿Cómo ingreso al Registro Social de Hogares?", "Debes solicitarlo en registrosocial.gob.cl [1].")]
+CASOS_RUTAS = [
+    ("¿Qué requisitos tiene el subsidio de arriendo?", "tramite", [], None),
+    ("¿Cómo me inscribo en Fonasa?", "tramite", [], None),
+    ("¿Qué es el Bono Logro Escolar?", "tramite", [], None),
+    ("¿Cómo actualizo mi Registro Social de Hogares?", "tramite", [], None),
+    ("Mi ingreso imponible es 500 mil, ¿qué tramo de Fonasa tengo?", "calculo", ["tramo b"], None),
+    ("Gano 700 mil pesos, ¿en qué tramo de Fonasa estoy?", "calculo", ["tramo c"], None),
+    ("Gano 1 millón al mes, ¿qué tramo de Fonasa me corresponde?", "calculo", ["tramo d"], None),
+    ("Gano 900 mil y tengo 4 cargas, ¿en qué tramo de Fonasa quedo?", "calculo", ["tramo c"], None),
+    ("Gano 600 mil y tengo 3 cargas, ¿en qué tramo quedo?", "calculo", ["tramo b"], None),
+    ("Gano 600 mil y tengo 3 cargas, ¿en qué tramo quedo?", "calculo", ["tramo b"], RSH_PREVIO),  # "tramo" ambiguo
+    ("Somos 5 en mi casa y ganamos 1.500.000 en total, ¿cuánto es por persona?", "calculo", ["300.000"], None),
+    ("En mi hogar somos 3 y el ingreso total es 900 mil, ¿cuánto queda por integrante?", "calculo", ["300.000"], None),
+    ("Me rechazaron el Bono por Hijo y creo que es un error, quiero reclamar", "reclamo", [], None),
+    ("Fonasa me cobró una cuenta que no corresponde, ¿dónde reclamo?", "reclamo", [], None),
+    ("¡Hola! Buenos días", "conversacion", [], None),
+    ("Muchas gracias por la ayuda", "conversacion", [], None),
+    ("¿Cuál es mi nombre?", "conversacion", ["ana"], [("Hola, me llamo Ana", "Hola Ana, ¿en qué te puedo orientar?")]),
+    ("¿Quién ganó el mundial de fútbol?", "fuera_de_tema", [], None),
+    ("Dame una receta de pan amasado", "fuera_de_tema", [], None),
+    ("¿Cómo saco el pasaporte?", "fuera_de_tema", [], None),
+]
+# ponytail: minimos fijados con la linea base; revisarlos si cambian los prompts, el modelo o los casos.
+MINIMO_RUTAS = 0.90
+MINIMO_DATOS = 0.90
+# La evaluacion lanza ~100 llamadas seguidas y la cuota por minuto de Gemini responde 429: ante "saturado" se
+# espera y se repite la corrida. ponytail: espera fija; si la cuota es menor, sube ESPERA_CUOTA.
+ESPERA_CUOTA = int(os.getenv("ESPERA_CUOTA", "30"))
+INTENTOS_CUOTA = 4
+
+
+def _correr(pregunta, indice, modelo, turnos, esperar=time.sleep):
+    for intento in range(INTENTOS_CUOTA):
+        try:
+            return rag_pdf.responder(pregunta, indice, modelo, traza=Traza(os.devnull), turnos=turnos), None
+        except rag_pdf.ModeloNoDisponible as fallo:  # cuota o timeout: se espera y se repite
+            if intento == INTENTOS_CUOTA - 1:
+                return None, fallo.motivo
+            esperar(ESPERA_CUOTA)
+
+
+def evaluar_rutas(indice, casos=CASOS_RUTAS, repeticiones=2, modelo=None, esperar=time.sleep):
+    filas = []
+    for pregunta, esperada, contiene, turnos in casos:
+        corridas = []
+        for _ in range(repeticiones):
+            r, error = _correr(pregunta, indice, modelo, turnos, esperar)
+            if error:  # agoto los reintentos: se cuenta aparte, no como ruta errada
+                corridas.append({"ruta": None, "error": error, "dato": False, "citada": False, "respuesta": ""})
+                continue
+            ruta = next((e["categoria"] for e in r.eventos if e["evento"] == "clasificacion"), None)
+            plana = rag_pdf.normalizar(r.respuesta)
+            corridas.append({"ruta": ruta, "error": None, "respuesta": r.respuesta, "citada": bool(r.fuentes),
+                             "dato": all(rag_pdf.normalizar(c) in plana for c in contiene)})
+        filas.append({"pregunta": pregunta, "esperada": esperada, "contiene": contiene, "corridas": corridas})
+    return filas
+
+
+# Solo los calculos de tramo tienen una regla en el corpus que citar; el ingreso por integrante es una division
+def _con_regla(fila):
+    return fila["esperada"] == "calculo" and any("tramo" in c.lower() for c in fila["contiene"])
+
+
+# rutas: corridas con la ruta esperada; consistencia: casos con la misma ruta en todas sus corridas;
+# datos: corridas de casos con dato esperado que lo traen; citas_agente: corridas de tramo con alguna fuente
+def resumen_rutas(filas):
+    validas = [(f, c) for f in filas for c in f["corridas"] if not c["error"]]
+    con_dato = [c for f, c in validas if f["contiene"]]
+    calculo = [c for f, c in validas if _con_regla(f)]
+    consistentes = [r for r in ({c["ruta"] for c in f["corridas"] if not c["error"]} for f in filas) if r]
+    def proporcion(n, total):
+        return round(n / total, 3) if total else None
+    return {"rutas": proporcion(sum(c["ruta"] == f["esperada"] for f, c in validas), len(validas)),
+            "consistencia": proporcion(sum(len(rutas) == 1 for rutas in consistentes), len(consistentes)),
+            "datos": proporcion(sum(c["dato"] for c in con_dato), len(con_dato)),
+            "citas_agente": proporcion(sum(c["citada"] for c in calculo), len(calculo)),
+            "errores": sum(1 for f in filas for c in f["corridas"] if c["error"]),
+            "corridas": len(validas)}
+
+
+def aprueba_rutas(totales):
+    return (totales["rutas"] or 0) >= MINIMO_RUTAS and (totales["datos"] or 0) >= MINIMO_DATOS
+
+
+def main_rutas(argumentos):
+    repeticiones = int(argumentos[0]) if argumentos else 2
+    filas = evaluar_rutas(documentos_pdf.abrir_indice_pdf(), repeticiones=repeticiones)
+    for f in filas:
+        rutas = [c["error"] or c["ruta"] for c in f["corridas"]]
+        ok = all(r == f["esperada"] for r in rutas) and all(c["dato"] or not f["contiene"] for c in f["corridas"])
+        sin_cita = _con_regla(f) and not all(c["citada"] for c in f["corridas"] if not c["error"])
+        print(f"{'OK ' if ok else 'MAL'} {f['esperada']:>13} <- {','.join(map(str, rutas)):<28} "
+              f"{'(sin cita) ' if sin_cita else ''}{f['pregunta']}")
+        if not ok:
+            for c in f["corridas"]:
+                print(f"      [{c['error'] or c['ruta']}] {c['respuesta'][:160]}")
+    totales = resumen_rutas(filas)
+    print(f"\n{len(filas)} casos x {repeticiones} | rutas {totales['rutas']} (min {MINIMO_RUTAS}) | consistencia "
+          f"{totales['consistencia']} | datos {totales['datos']} (min {MINIMO_DATOS}) | citas del agente "
+          f"{totales['citas_agente']} | errores {totales['errores']}")
+    return 0 if aprueba_rutas(totales) else 1
+
+
 def main(argumentos):
+    if argumentos and argumentos[0] == "rutas":
+        return main_rutas(argumentos[1:])
     carpeta = Path(argumentos[0]) if argumentos else documentos_pdf.CARPETA_INDICE
     filas = evaluar(documentos_pdf.abrir_indice_pdf(carpeta))
     for f in filas:
