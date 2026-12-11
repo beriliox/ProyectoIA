@@ -297,6 +297,27 @@ Lo que mostró la línea base:
 - "¿Cómo renuevo mi licencia de conducir?" se bloquea (0.728) aunque "licencia" se parece a las licencias médicas.
 - El margen del umbral es menor de lo que mostró la calibración inicial: 6 preguntas válidas tienen su mejor chunk entre 0.59 y 0.63, y les llega uno solo. Bajar el umbral de 0.65 las bloquearía; subirlo dejaría pasar más preguntas ajenas (el pasaporte está en 0.742).
 
+### Evaluación de la clasificación y del agente
+
+Corre la cadena completa con Gemini real sobre 20 casos de `CASOS_RUTAS` (`servicio/evaluacion.py`): trámites, cálculos de tramo y de ingreso por integrante, reclamos, conversación (incluido "¿cuál es mi nombre?" con historial) y preguntas fuera de tema. Cada caso tiene su ruta esperada y, si corresponde, el dato que debe traer la respuesta ("tramo b", "300.000", "ana"). Como el modelo ignora `temperature=0`, cada caso se repite.
+
+```bash
+python -m api.orientador.servicio.evaluacion rutas 2                         # 2 repeticiones por caso
+docker compose exec api python -m api.orientador.servicio.evaluacion rutas 2  # en el contenedor
+```
+
+| Métrica | Qué mide | Mínimo | Línea base (2 repeticiones) |
+|---|---|---|---|
+| rutas | Corridas que fueron por la ruta esperada | 0.90 | 1.00 |
+| consistencia | Casos que tomaron la misma ruta en todas sus corridas | — | 1.00 |
+| datos | Corridas cuya respuesta trae el dato esperado | 0.90 | 1.00 |
+| citas del agente | Corridas de cálculo de tramo que citan la regla de `fonasa.txt` (el ingreso por integrante es una división: no tiene regla que citar) | — | 0.92 |
+| errores | Corridas que siguieron fallando por cuota o timeout tras los reintentos | — | 0 |
+
+Hace de 2 a 5 llamadas al modelo por corrida (unas 100 con 2 repeticiones). La cuota por minuto de Gemini suele responder 429 en medio de la corrida: la evaluación espera `ESPERA_CUOTA` segundos (30 por omisión) y la repite, hasta 4 veces; si sigue fallando, la cuenta en `errores` y no como ruta errada. Termina con código `1` si no alcanza los mínimos.
+
+En la línea base, las 40 corridas fueron por la ruta esperada y trajeron el dato correcto. La única debilidad: en 1 de 12 corridas de tramo el agente respondió bien pero sin citar la regla (la pregunta ambigua "¿en qué tramo quedo?" sin historial).
+
 ## Base de datos: historial por alias (PostgreSQL)
 
 Cubre RF-08 y RNF-08 de la ficha: el historial se crea con un alias y **consentimiento**, entrega un código (`XXXX-XXXX-XXXX`) que se muestra una sola vez, se consulta y se borra con él, y no pide RUT, correo ni contraseña. El RUT y el correo se ocultan antes de guardar, y del código solo se guarda su huella. Se usa por la API (endpoints de la sección siguiente) o desde Python (`servicio/historial.py`). El código viaja en la cabecera `X-Codigo-Historial` y no en la dirección, porque las direcciones quedan en los registros de acceso.
