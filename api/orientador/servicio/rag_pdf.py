@@ -17,7 +17,7 @@ from typing import Literal
 
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableBranch, RunnableLambda
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from .documentos_pdf import id_chunk
 from .trazas import Traza, huella
@@ -216,6 +216,27 @@ def conversacion(turnos):
     return previos
 
 
+# El modelo marca si encontro la informacion: decide las fuentes que se entregan sin adivinarlo por frases.
+class Generada(BaseModel):
+    respuesta: str = Field(description="La respuesta para la persona, con sus citas [n].")
+    sin_informacion: bool = Field(description="true solo si el contexto no permite responder nada de lo preguntado; "
+                                              "false si responde todo o una parte.")
+
+
+# Devuelve (salida cruda con el uso de tokens, texto, sin_informacion). sin_informacion es None si no hubo salida
+# estructurada (modelo sin with_structured_output o respuesta que no se pudo leer): ahi decide SIN_INFORMACION.
+def generar(modelo, mensajes):
+    if not hasattr(modelo, "with_structured_output"):
+        salida = modelo.invoke(mensajes)
+        return salida, salida.text.strip(), None
+    salida = modelo.with_structured_output(Generada, include_raw=True).invoke(mensajes)
+    leida, cruda = salida.get("parsed"), salida.get("raw")
+    if leida:
+        return cruda, leida.respuesta.strip(), leida.sin_informacion
+    salida = modelo.invoke(mensajes)  # no se pudo leer: se pide en texto simple (una llamada mas, poco frecuente)
+    return salida, salida.text.strip(), None
+
+
 class Clasificacion(BaseModel):
     categoria: Literal["tramite", "calculo", "reclamo", "conversacion", "fuera_de_tema"]
 
@@ -308,10 +329,10 @@ def _ruta_rag(e):  # tramite y reclamo: el mismo RAG, el reclamo con una instruc
     mensajes = [SystemMessage(content=sistema), HumanMessage(content=USUARIO.format(contexto=contexto, pregunta=e["pregunta"]))]
     t.evento("prompt_armado", prompt_huella=huella(sistema), n_fragmentos=len(limpios), contexto_chars=len(contexto))
     inicio = time.perf_counter()
-    salida = modelo.invoke(mensajes)
-    t.evento("generacion", ruta="rag", modelo=getattr(modelo, "model", type(modelo).__name__),
+    salida, texto, sin_info = generar(modelo, mensajes)
+    t.evento("generacion", ruta="rag", modelo=getattr(modelo, "model", type(modelo).__name__), estructurada=sin_info is not None,
              latencia_ms=round((time.perf_counter() - inicio) * 1000), **_uso(salida))
-    return _cerrar(t, salida.text.strip() or SIN_RESPUESTA, limpios)
+    return _cerrar(t, texto or SIN_RESPUESTA, limpios, sin_info)
 
 
 def _ruta_agente(e):
@@ -382,11 +403,13 @@ def _recuperar(t, indice, consulta, k, umbral):
 
 
 # Fuentes: solo los fragmentos que la respuesta cita. Si dice que no tiene la informacion, no respalda nada
-def _cerrar(t, texto, documentos):
+# sin_info: lo que marco el modelo; None (agente, o salida no estructurada) lo deduce de la primera frase.
+def _cerrar(t, texto, documentos, sin_info=None):
     texto = texto.replace("*", "")  # el modelo usa negritas y cursivas de markdown aunque se le pida texto simple
     citadas = sorted({int(n) for g in re.findall(r"\[([\d,\s]+)\]", texto) for n in re.findall(r"\d+", g)
                       if 0 < int(n) <= len(documentos)})
-    sin_info = bool(SIN_INFORMACION.search(texto.split(". ")[0]))
+    if sin_info is None:
+        sin_info = bool(SIN_INFORMACION.search(texto.split(". ")[0]))
     fuentes = [] if sin_info else [(n, documentos[n - 1].metadata["fuente"]) for n in citadas]
     t.evento("respuesta", respuesta_len=len(texto), respuesta_huella=huella(texto), citadas=citadas,
              sin_informacion=sin_info, fuentes_entregadas=[f for _, f in fuentes], **t.contenido(respuesta=texto))

@@ -153,3 +153,46 @@ def test_el_clasificador_ve_la_conversacion_previa(monkeypatch):
     modelo.invoke = lambda mensajes: vistos.append(mensajes) or {"parsed": modelo.leida, "raw": None}
     rag_pdf.clasificar("¿Cuál es mi nombre?", modelo, ["Persona: Me llamo Ana"])
     assert "Persona: Me llamo Ana" in vistos[0][1].content and vistos[0][1].content.endswith("¿Cuál es mi nombre?")
+
+
+# ---------- Generacion estructurada: el modelo marca si encontro la informacion
+class Generador:
+    """with_structured_output devuelve la Generada indicada (None = no se pudo leer); invoke da el texto simple."""
+
+    def __init__(self, generada, texto="Texto simple [1]."):
+        self.generada, self.texto, self.planas = generada, texto, 0
+
+    def with_structured_output(self, esquema, include_raw):
+        assert esquema is rag_pdf.Generada and include_raw
+        return self
+
+    def invoke(self, mensajes):
+        if self.generada is not False:  # primera llamada: la estructurada
+            generada, self.generada = self.generada, False
+            return {"parsed": generada, "raw": AIMessage(content="{}", usage_metadata=USO)}
+        self.planas += 1
+        return AIMessage(content=self.texto, usage_metadata=USO)
+
+
+def test_una_respuesta_parcial_conserva_sus_fuentes_aunque_empiece_con_no_tengo(indice, tmp_path, monkeypatch):
+    ruta(monkeypatch, "tramite")
+    parcial = rag_pdf.Generada(respuesta="No tengo el plazo, pero el Tramo A es para personas sin ingresos [1].",
+                               sin_informacion=False)
+    r = rag_pdf.responder("¿Tramo A y su plazo?", indice, Generador(parcial), traza=traza(tmp_path))
+    assert r.fuentes and r.respuesta.startswith("No tengo el plazo")  # la frase sola habria borrado la fuente
+
+
+def test_si_el_modelo_marca_sin_informacion_no_se_entregan_fuentes(indice, tmp_path, monkeypatch):
+    ruta(monkeypatch, "tramite")
+    vacia = rag_pdf.Generada(respuesta="Esa informacion no aparece en las fuentes [1].", sin_informacion=True)
+    r = rag_pdf.responder("¿Algo ajeno?", indice, Generador(vacia), traza=traza(tmp_path))
+    assert r.fuentes == []
+    assert next(e for e in r.eventos if e["evento"] == "generacion")["estructurada"] is True
+
+
+def test_si_la_salida_estructurada_no_se_lee_se_pide_en_texto(indice, tmp_path, monkeypatch):
+    ruta(monkeypatch, "tramite")
+    modelo = Generador(None, texto="Hay cuatro tramos [1].")
+    r = rag_pdf.responder("¿Qué tramos hay?", indice, modelo, traza=traza(tmp_path))
+    assert modelo.planas == 1 and r.respuesta == "Hay cuatro tramos [1]." and r.fuentes
+    assert next(e for e in r.eventos if e["evento"] == "generacion")["estructurada"] is False
