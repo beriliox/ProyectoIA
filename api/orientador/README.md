@@ -347,6 +347,19 @@ python verificar_registro.py    # REG-1 a REG-6, sin llamar al modelo
 
 El script reescribe solo la zona entre `AUTO:INICIO` y `AUTO:FIN`. Las secciones "Qué se observó", "Qué no se probó" y "Siguiente paso" se escriben a mano, debajo de esa zona, y se conservan.
 
+## Matriz de pruebas (Bloque 42)
+
+Con la solución levantada, desde esta carpeta:
+
+```bash
+python ejecutar_matriz.py --escribir   # escenarios válidos, inválidos y de borde -> docs/matriz_pruebas.md
+python verificar_matriz.py             # MAT-1 a MAT-6
+```
+
+## Limitaciones conocidas
+
+- **La interfaz es temporal.** La matriz comprueba que la página permite enviar una pregunta (RF-07), pero no CA-05: la interfaz final, prevista tras el Bloque 45, debe tener el botón "Consultar".
+
 ## Base de datos: historial por alias (PostgreSQL)
 
 Cubre RF-08 y RNF-08 de la ficha: el historial se crea con un alias y **consentimiento**, entrega un código (`XXXX-XXXX-XXXX`) que se muestra una sola vez, se consulta y se borra con él, y no pide RUT, correo ni contraseña. El RUT y el correo se ocultan antes de guardar, y del código solo se guarda su huella. Se usa por la API (endpoints de la sección siguiente) o desde Python (`servicio/historial.py`). El código viaja en la cabecera `X-Codigo-Historial` y no en la dirección, porque las direcciones quedan en los registros de acceso.
