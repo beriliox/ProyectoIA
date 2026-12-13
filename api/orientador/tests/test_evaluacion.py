@@ -60,7 +60,7 @@ def test_evaluar_rutas_mide_ruta_consistencia_dato_y_citas(monkeypatch):
     monkeypatch.setattr(rag_pdf, "responder", lambda *a, **k: next(salidas))
     casos = [("Gano 500 mil", "calculo", ["Tramo B"], None), ("¿Mundial?", "fuera_de_tema", [], None)]
     totales = evaluacion.resumen_rutas(evaluacion.evaluar_rutas(None, casos, repeticiones=2, modelo=object()))
-    assert totales == {"rutas": 0.75, "consistencia": 0.5, "datos": 0.5, "citas_agente": 0.5, "errores": 0, "corridas": 4}
+    assert totales == {"rutas": 0.75, "consistencia": 0.5, "datos": 0.5, "citas": 0.5, "errores": 0, "corridas": 4}
 
 
 def test_un_fallo_que_persiste_tras_los_reintentos_se_cuenta_aparte(monkeypatch):
@@ -88,3 +88,9 @@ def test_una_cuota_agotada_se_espera_y_la_corrida_se_repite(monkeypatch):
     esperas = []
     filas = evaluacion.evaluar_rutas(None, [("x", "tramite", [], None)], 1, object(), esperar=esperas.append)
     assert esperas == [evaluacion.ESPERA_CUOTA] and filas[0]["corridas"][0]["ruta"] == "tramite"
+
+
+def test_un_dato_con_variantes_acepta_cualquiera(monkeypatch):
+    monkeypatch.setattr(rag_pdf, "responder", lambda *a, **k: resultado("tramite", "Reclama en Supersalud [1].", [(1, "x")]))
+    filas = evaluacion.evaluar_rutas(None, [("x", "reclamo", ["fonasa.cl|supersalud"], None)], 1, object())
+    assert filas[0]["corridas"][0]["dato"] is True

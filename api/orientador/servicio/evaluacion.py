@@ -108,23 +108,26 @@ def aprueba(totales):
 
 # ---------- Clasificacion y agente: la cadena completa con el modelo real
 # (pregunta, ruta esperada, textos que debe traer la respuesta, turnos previos). Los textos se comparan sin
-# mayusculas ni tildes. El modelo ignora temperature=0: por eso cada caso se repite y se mide la consistencia.
+# mayusculas ni tildes; "a|b" acepta cualquiera de las variantes. Son datos del corpus: miden si la respuesta
+# los usa, no solo si llego la seccion. El modelo ignora temperature=0: por eso cada caso se repite y se mide la consistencia.
 RSH_PREVIO = [("¿Cómo ingreso al Registro Social de Hogares?", "Debes solicitarlo en registrosocial.gob.cl [1].")]
 CASOS_RUTAS = [
-    ("¿Qué requisitos tiene el subsidio de arriendo?", "tramite", [], None),
-    ("¿Cómo me inscribo en Fonasa?", "tramite", [], None),
-    ("¿Qué es el Bono Logro Escolar?", "tramite", [], None),
-    ("¿Cómo actualizo mi Registro Social de Hogares?", "tramite", [], None),
+    ("¿Cuánto entrega en total el subsidio de arriendo?", "tramite", ["170"], None),
+    ("¿Cómo me inscribo en Fonasa?", "tramite", ["sucursal|fonasa.gob.cl"], None),
+    ("¿Qué es el Bono Logro Escolar?", "tramite", ["rendimiento"], None),
+    ("¿Cómo actualizo mi Registro Social de Hogares?", "tramite", ["ventanilla unica social|ventanillaunicasocial|municipalidad"], None),
     ("Mi ingreso imponible es 500 mil, ¿qué tramo de Fonasa tengo?", "calculo", ["tramo b"], None),
     ("Gano 700 mil pesos, ¿en qué tramo de Fonasa estoy?", "calculo", ["tramo c"], None),
     ("Gano 1 millón al mes, ¿qué tramo de Fonasa me corresponde?", "calculo", ["tramo d"], None),
     ("Gano 900 mil y tengo 4 cargas, ¿en qué tramo de Fonasa quedo?", "calculo", ["tramo c"], None),
     ("Gano 600 mil y tengo 3 cargas, ¿en qué tramo quedo?", "calculo", ["tramo b"], None),
     ("Gano 600 mil y tengo 3 cargas, ¿en qué tramo quedo?", "calculo", ["tramo b"], RSH_PREVIO),  # "tramo" ambiguo
-    ("Somos 5 en mi casa y ganamos 1.500.000 en total, ¿cuánto es por persona?", "calculo", ["300.000"], None),
-    ("En mi hogar somos 3 y el ingreso total es 900 mil, ¿cuánto queda por integrante?", "calculo", ["300.000"], None),
-    ("Me rechazaron el Bono por Hijo y creo que es un error, quiero reclamar", "reclamo", [], None),
-    ("Fonasa me cobró una cuenta que no corresponde, ¿dónde reclamo?", "reclamo", [], None),
+    ("Somos 5 en mi casa y ganamos 1.500.000 en total, ¿cuánto es por persona?", "calculo", ["300.000|300 mil"], None),
+    ("En mi hogar somos 3 y el ingreso total es 900 mil, ¿cuánto queda por integrante?", "calculo", ["300.000|300 mil"], None),
+    ("Me rechazaron el Bono por Hijo y creo que es un error, quiero reclamar", "reclamo",
+     ["chileatiende|claveunica|sucursal"], None),  # el corpus no trae un canal de reclamo propio para este bono
+    ("Fonasa me cobró una cuenta que no corresponde, ¿dónde reclamo?", "reclamo",
+     ["fonasa.cl|fonasa.gob.cl|supersalud|600 360 3000"], None),
     ("¡Hola! Buenos días", "conversacion", [], None),
     ("Muchas gracias por la ayuda", "conversacion", [], None),
     ("¿Cuál es mi nombre?", "conversacion", ["ana"], [("Hola, me llamo Ana", "Hola Ana, ¿en qué te puedo orientar?")]),
@@ -163,29 +166,30 @@ def evaluar_rutas(indice, casos=CASOS_RUTAS, repeticiones=2, modelo=None, espera
             ruta = next((e["categoria"] for e in r.eventos if e["evento"] == "clasificacion"), None)
             plana = rag_pdf.normalizar(r.respuesta)
             corridas.append({"ruta": ruta, "error": None, "respuesta": r.respuesta, "citada": bool(r.fuentes),
-                             "dato": all(rag_pdf.normalizar(c) in plana for c in contiene)})
+                             "dato": all(any(rag_pdf.normalizar(v) in plana for v in c.split("|")) for c in contiene)})
         filas.append({"pregunta": pregunta, "esperada": esperada, "contiene": contiene, "corridas": corridas})
     return filas
 
 
-# Solo los calculos de tramo tienen una regla en el corpus que citar; el ingreso por integrante es una division
+# Deben citar el corpus: tramites, reclamos y calculos de tramo (el ingreso por integrante es una division)
 def _con_regla(fila):
-    return fila["esperada"] == "calculo" and any("tramo" in c.lower() for c in fila["contiene"])
+    return fila["esperada"] in ("tramite", "reclamo") or (
+        fila["esperada"] == "calculo" and any("tramo" in c.lower() for c in fila["contiene"]))
 
 
 # rutas: corridas con la ruta esperada; consistencia: casos con la misma ruta en todas sus corridas;
-# datos: corridas de casos con dato esperado que lo traen; citas_agente: corridas de tramo con alguna fuente
+# datos: corridas de casos con dato esperado que lo traen; citas: corridas que deben citar el corpus y citan
 def resumen_rutas(filas):
     validas = [(f, c) for f in filas for c in f["corridas"] if not c["error"]]
     con_dato = [c for f, c in validas if f["contiene"]]
-    calculo = [c for f, c in validas if _con_regla(f)]
+    con_cita = [c for f, c in validas if _con_regla(f)]
     consistentes = [r for r in ({c["ruta"] for c in f["corridas"] if not c["error"]} for f in filas) if r]
     def proporcion(n, total):
         return round(n / total, 3) if total else None
     return {"rutas": proporcion(sum(c["ruta"] == f["esperada"] for f, c in validas), len(validas)),
             "consistencia": proporcion(sum(len(rutas) == 1 for rutas in consistentes), len(consistentes)),
             "datos": proporcion(sum(c["dato"] for c in con_dato), len(con_dato)),
-            "citas_agente": proporcion(sum(c["citada"] for c in calculo), len(calculo)),
+            "citas": proporcion(sum(c["citada"] for c in con_cita), len(con_cita)),
             "errores": sum(1 for f in filas for c in f["corridas"] if c["error"]),
             "corridas": len(validas)}
 
@@ -208,8 +212,8 @@ def main_rutas(argumentos):
                 print(f"      [{c['error'] or c['ruta']}] {c['respuesta'][:160]}")
     totales = resumen_rutas(filas)
     print(f"\n{len(filas)} casos x {repeticiones} | rutas {totales['rutas']} (min {MINIMO_RUTAS}) | consistencia "
-          f"{totales['consistencia']} | datos {totales['datos']} (min {MINIMO_DATOS}) | citas del agente "
-          f"{totales['citas_agente']} | errores {totales['errores']}")
+          f"{totales['consistencia']} | datos {totales['datos']} (min {MINIMO_DATOS}) | citas "
+          f"{totales['citas']} | errores {totales['errores']}")
     return 0 if aprueba_rutas(totales) else 1
 
 
