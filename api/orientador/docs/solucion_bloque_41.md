@@ -50,4 +50,4 @@ La ruta del repositorio y las líneas de resultado de `verificar_ejecucion.py` y
 
 ## Estado (2026-12-13)
 
-Los scripts están hechos, sus pruebas pasan y `verificar_ejecucion.py` dio 5 de 5. **Falta** el commit del código, generar `docs/registro_ejecucion.md`, escribir sus tres secciones y obtener 6 de 6.
+Registro generado sobre el commit `791536d`, con 24 de 24 escenarios y 143 pruebas, y sus tres secciones escritas. Ver `docs/registro_ejecucion.md`.
