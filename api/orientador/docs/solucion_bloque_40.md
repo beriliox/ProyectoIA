@@ -51,17 +51,20 @@ python verificar_ejecucion.py         # EJE-1 a EJE-5
 
 El detalle está en `docs/bitacora_ajustes.md`.
 
-## Estado de la verificación (2026-12-13)
+## Resultado de la verificación (2026-12-13)
 
-| Comprobación | Resultado observado |
-|---|---|
-| EJE-1 escenarios completos | pasa: 24 escenarios en 8 categorías |
-| EJE-2 bitácora de ajustes | pasa: 3 iteraciones, 2 con mejora conservada |
-| EJE-3 la solución responde | pasa |
-| EJE-4 los escenarios se cumplen | pasó con 24 de 24 en una corrida |
-| EJE-5 repetible y coherente | pasó en otra corrida, con dos pasadas de 24 de 24 |
+Código de la aplicación: commit `28b6bc1`.
 
-**Pendiente:** obtener las cinco en una sola ejecución. Los intentos anteriores fallaron por saturación del modelo y por un escenario mal escrito (E-16), ya corregido; el verificador no se ha repetido desde esa corrección. Al lograrlo, pegar aquí las cinco líneas, que son la entrega del bloque.
+```
+PASA  EJE-1 escenarios completos -> 24 escenarios en 8 categorias
+PASA  EJE-2 bitácora de ajustes -> 3 iteraciones, 2 con mejora conservada
+PASA  EJE-3 la solución responde -> la interfaz y la API responden en /salud
+PASA  EJE-4 los escenarios se cumplen -> 24 de 24 escenarios cumplidos
+PASA  EJE-5 repetible y coherente con la bitácora -> dos corridas iguales; 24 de 24 como en la bitácora
+5 de 5 comprobaciones cumplidas
+```
+
+En EJE-5 el modelo no respondió una vez (E-07) y el reintento funcionó.
 
 ## Limitaciones
 

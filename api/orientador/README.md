@@ -336,6 +336,17 @@ python verificar_ejecucion.py               # EJE-1 a EJE-5
 
 Los escenarios están en `escenarios.py` (cada uno dice qué criterio de `docs/ficha_diseno_funcional.md` cubre) y los ajustes en `docs/bitacora_ajustes.md`. Cada corrida llama al modelo: `verificar_ejecucion.py` hace tres y el plan gratuito de Gemini tiene un límite diario. Si se agota, la corrida se anula.
 
+## Registro de la ejecución (Bloque 41)
+
+Con el código confirmado en git y la solución levantada (`docker compose up -d --build --wait`):
+
+```bash
+python registrar_ejecucion.py   # escribe docs/registro_ejecucion.md (corre los escenarios: gasta cuota)
+python verificar_registro.py    # REG-1 a REG-6, sin llamar al modelo
+```
+
+El script reescribe solo la zona entre `AUTO:INICIO` y `AUTO:FIN`. Las secciones "Qué se observó", "Qué no se probó" y "Siguiente paso" se escriben a mano, debajo de esa zona, y se conservan.
+
 ## Base de datos: historial por alias (PostgreSQL)
 
 Cubre RF-08 y RNF-08 de la ficha: el historial se crea con un alias y **consentimiento**, entrega un código (`XXXX-XXXX-XXXX`) que se muestra una sola vez, se consulta y se borra con él, y no pide RUT, correo ni contraseña. El RUT y el correo se ocultan antes de guardar, y del código solo se guarda su huella. Se usa por la API (endpoints de la sección siguiente) o desde Python (`servicio/historial.py`). El código viaja en la cabecera `X-Codigo-Historial` y no en la dirección, porque las direcciones quedan en los registros de acceso.
