@@ -22,6 +22,6 @@ Thumbs.db
 
 vectorstore/
 indice_gate2/
-indice_pdf/
+indice_orientador/
 credenciales.json
 api/orientador/logs/

@@ -5,7 +5,7 @@
                                                                     con Gemini real (2 a 5 llamadas por caso)
 
 Recuperacion: ¿llegan al modelo las secciones correctas y se bloquea lo ajeno al corpus? Aplica el mismo filtro
-que rag_pdf.responder (los K mas cercanos con distancia <= UMBRAL).
+que rag_orientador.responder (los K mas cercanos con distancia <= UMBRAL).
 Rutas: ¿cada pregunta va por la ruta correcta, de forma estable, y la respuesta trae el dato esperado y su cita?
 """
 
@@ -14,7 +14,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import documentos_pdf, rag_pdf
+from . import documentos, rag_orientador
 from .trazas import Traza
 
 # (pregunta, fuentes esperadas). Una fuente esperada es el inicio de la fuente del chunk ("fonasa.txt, sección 1.").
@@ -75,8 +75,8 @@ MINIMO_BLOQUEOS = 0.80
 
 
 def evaluar(indice, casos=CASOS, k=None, umbral=None):
-    k = k or rag_pdf.K
-    umbral = rag_pdf.UMBRAL if umbral is None else umbral
+    k = k or rag_orientador.K
+    umbral = rag_orientador.UMBRAL if umbral is None else umbral
     filas = []
     for pregunta, esperadas in casos:
         pares = indice.similarity_search_with_score(pregunta, k=k)
@@ -147,8 +147,8 @@ INTENTOS_CUOTA = 4
 def _correr(pregunta, indice, modelo, turnos, esperar=time.sleep):
     for intento in range(INTENTOS_CUOTA):
         try:
-            return rag_pdf.responder(pregunta, indice, modelo, traza=Traza(os.devnull), turnos=turnos), None
-        except rag_pdf.ModeloNoDisponible as fallo:  # cuota o timeout: se espera y se repite
+            return rag_orientador.responder(pregunta, indice, modelo, traza=Traza(os.devnull), turnos=turnos), None
+        except rag_orientador.ModeloNoDisponible as fallo:  # cuota o timeout: se espera y se repite
             if intento == INTENTOS_CUOTA - 1:
                 return None, fallo.motivo
             esperar(ESPERA_CUOTA)
@@ -164,9 +164,9 @@ def evaluar_rutas(indice, casos=CASOS_RUTAS, repeticiones=2, modelo=None, espera
                 corridas.append({"ruta": None, "error": error, "dato": False, "citada": False, "respuesta": ""})
                 continue
             ruta = next((e["categoria"] for e in r.eventos if e["evento"] == "clasificacion"), None)
-            plana = rag_pdf.normalizar(r.respuesta)
+            plana = rag_orientador.normalizar(r.respuesta)
             corridas.append({"ruta": ruta, "error": None, "respuesta": r.respuesta, "citada": bool(r.fuentes),
-                             "dato": all(any(rag_pdf.normalizar(v) in plana for v in c.split("|")) for c in contiene)})
+                             "dato": all(any(rag_orientador.normalizar(v) in plana for v in c.split("|")) for c in contiene)})
         filas.append({"pregunta": pregunta, "esperada": esperada, "contiene": contiene, "corridas": corridas})
     return filas
 
@@ -200,7 +200,7 @@ def aprueba_rutas(totales):
 
 def main_rutas(argumentos):
     repeticiones = int(argumentos[0]) if argumentos else 2
-    filas = evaluar_rutas(documentos_pdf.abrir_indice_pdf(), repeticiones=repeticiones)
+    filas = evaluar_rutas(documentos.abrir_indice(), repeticiones=repeticiones)
     for f in filas:
         rutas = [c["error"] or c["ruta"] for c in f["corridas"]]
         ok = all(r == f["esperada"] for r in rutas) and all(c["dato"] or not f["contiene"] for c in f["corridas"])
@@ -220,15 +220,15 @@ def main_rutas(argumentos):
 def main(argumentos):
     if argumentos and argumentos[0] == "rutas":
         return main_rutas(argumentos[1:])
-    carpeta = Path(argumentos[0]) if argumentos else documentos_pdf.CARPETA_INDICE
-    filas = evaluar(documentos_pdf.abrir_indice_pdf(carpeta))
+    carpeta = Path(argumentos[0]) if argumentos else documentos.CARPETA_INDICE
+    filas = evaluar(documentos.abrir_indice(carpeta))
     for f in filas:
         lugar = f"#{f['rango']}" if f["rango"] else ("bloqueada" if not f["pasan"] else "-")
-        print(f"{'OK ' if f['ok'] else 'MAL'} {f['distancia']:.3f} {len(f['pasan'])}/{rag_pdf.K} {lugar:>9}  {f['pregunta']}")
+        print(f"{'OK ' if f['ok'] else 'MAL'} {f['distancia']:.3f} {len(f['pasan'])}/{rag_orientador.K} {lugar:>9}  {f['pregunta']}")
         if not f["ok"]:
             print(f"      esperadas: {f['esperadas'] or 'ninguna'} | pasan: {f['pasan'][:3]}")
     totales = resumen(filas)
-    print(f"\nUmbral {rag_pdf.UMBRAL}, k={rag_pdf.K}, {totales['casos']} casos | aciertos {totales['aciertos']} "
+    print(f"\nUmbral {rag_orientador.UMBRAL}, k={rag_orientador.K}, {totales['casos']} casos | aciertos {totales['aciertos']} "
           f"(min {MINIMO_ACIERTOS}) | acierto@1 {totales['acierto_1']} | MRR {totales['mrr']} | "
           f"bloqueos {totales['bloqueos']} (min {MINIMO_BLOQUEOS})")
     return 0 if aprueba(totales) else 1

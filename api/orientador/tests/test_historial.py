@@ -40,10 +40,10 @@ def test_la_migracion_crea_exactamente_lo_que_dicen_los_modelos(motor):
 def test_ca06_crear_alias_entrega_codigo_y_el_historial_muestra_la_consulta(sesion):
     codigo = h.crear_historial(sesion, "Luna", True)
     assert len(codigo) == 14 and codigo.count("-") == 2
-    assert h.guardar_consulta(sesion, codigo, "¿Debo postular?", "No [1].", ["bono_30.pdf, p. 1"])
+    assert h.guardar_consulta(sesion, codigo, "¿Debo postular?", "No [1].", ["fonasa.txt, sección 1. Tramos de Fonasa"])
     visto = h.ver_historial(sesion, codigo.lower())
     assert visto["alias"] == "Luna"
-    assert [(c["pregunta"], c["fuentes"]) for c in visto["consultas"]] == [("¿Debo postular?", ["bono_30.pdf, p. 1"])]
+    assert [(c["pregunta"], c["fuentes"]) for c in visto["consultas"]] == [("¿Debo postular?", ["fonasa.txt, sección 1. Tramos de Fonasa"])]
 
 
 def test_ca07_borrar_historial_deja_cero_consultas(sesion):

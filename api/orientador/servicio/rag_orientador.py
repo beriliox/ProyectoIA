@@ -1,4 +1,4 @@
-"""Orientador sobre el indice de PDF: una cadena que valida, reformula y clasifica la pregunta, y la envia por una
+"""Orientador sobre el corpus indexado (indice_orientador/): una cadena que valida, reformula y clasifica la pregunta, y la envia por una
 de cuatro rutas (RunnableBranch): fuera de tema, conversacion, agente con herramientas (calculos) o RAG con citas
 (tramites y reclamos). Cada etapa deja su traza.
 
@@ -19,7 +19,7 @@ from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableBranch, RunnableLambda
 from pydantic import BaseModel, Field, ValidationError
 
-from .documentos_pdf import id_chunk
+from .documentos import id_chunk
 from .trazas import Traza, huella
 
 load_dotenv()  # primero el .env de api/orientador y luego el de la raiz; ninguno pisa lo ya definido
@@ -29,7 +29,7 @@ if os.getenv("API_KEY"):  # las librerias de Google buscan GOOGLE_API_KEY
 
 MODELO = "gemini-3.5-flash-lite"
 MODELO_EMBEDDINGS = "models/gemini-embedding-001"
-K = 5  # en un PDF corto todos los chunks hablan del mismo tema: con 3 el que responde puede quedar fuera
+K = 5  # fragmentos (secciones del corpus) que se recuperan por consulta
 # Distancia maxima (L2 al cuadrado de Chroma: menor = mas parecido) para que un chunk llegue al modelo.
 # Si ninguno la cumple, responde SIN_RESPUESTA sin llamar al modelo.
 # Calibrado con 12 preguntas sobre el indice de corpus/ (37 chunks): las del dominio dan 0.40-0.47 en el primer
@@ -147,7 +147,7 @@ def costo_usd(uso):
 @dataclass
 class Resultado:
     respuesta: str
-    fuentes: list  # solo los fragmentos que la respuesta cita: [(numero, "bono_30.pdf, p. 1"), ...]
+    fuentes: list  # solo los fragmentos que la respuesta cita: [(numero, "fonasa.txt, sección 1. Tramos de Fonasa"), ...]
     estado: str  # ok | sin_contexto | fuera_de_tema | bloqueada | error
     trace_id: str
     eventos: list = field(default_factory=list)

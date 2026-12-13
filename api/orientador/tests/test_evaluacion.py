@@ -3,8 +3,8 @@ Con DeterministicFakeEmbedding, una pregunta igual al texto de un chunk queda a 
 
 from langchain_core.embeddings import DeterministicFakeEmbedding
 
-from api.orientador.servicio import documentos_pdf as pdf
-from api.orientador.servicio import evaluacion, rag_pdf
+from api.orientador.servicio import documentos
+from api.orientador.servicio import evaluacion, rag_orientador
 
 FALSOS = DeterministicFakeEmbedding(size=32)
 
@@ -13,8 +13,8 @@ def indice_de_prueba(tmp_path):
     corpus = tmp_path / "corpus"
     corpus.mkdir()
     (corpus / "a.txt").write_text("# TEMA: A\n\n## 1. Uno\nTexto uno.\n\n## 2. Dos\nTexto dos.\n", encoding="utf-8")
-    indice, _ = pdf.indexar_carpeta(corpus, tmp_path / "indice", FALSOS)
-    return indice, {d.metadata["fuente"]: d.page_content for d in pdf.leer_chunks(corpus / "a.txt")}
+    indice, _ = documentos.indexar_carpeta(corpus, tmp_path / "indice", FALSOS)
+    return indice, {d.metadata["fuente"]: d.page_content for d in documentos.leer_chunks(corpus / "a.txt")}
 
 
 def test_acierta_bloquea_y_resume(tmp_path):
@@ -41,7 +41,7 @@ def test_aprueba_solo_si_cumple_ambos_minimos():
 
 
 def test_los_casos_apuntan_a_secciones_que_existen_en_el_corpus():
-    fuentes = [d.metadata["fuente"] for a in pdf.archivos_indexables(pdf.CORPUS) for d in pdf.leer_chunks(a)]
+    fuentes = [d.metadata["fuente"] for a in documentos.archivos_indexables(documentos.CORPUS) for d in documentos.leer_chunks(a)]
     for pregunta, esperadas in evaluacion.CASOS:
         for esperada in esperadas:
             assert any(f.startswith(esperada) for f in fuentes), f"{esperada} no existe ({pregunta})"
@@ -49,7 +49,7 @@ def test_los_casos_apuntan_a_secciones_que_existen_en_el_corpus():
 
 # ---------- Clasificacion y agente: se reemplaza responder() por resultados fijos
 def resultado(ruta, respuesta, fuentes=()):
-    return rag_pdf.Resultado(respuesta, list(fuentes), "ok", "trace-x", [{"evento": "clasificacion", "categoria": ruta}])
+    return rag_orientador.Resultado(respuesta, list(fuentes), "ok", "trace-x", [{"evento": "clasificacion", "categoria": ruta}])
 
 
 def test_evaluar_rutas_mide_ruta_consistencia_dato_y_citas(monkeypatch):
@@ -57,7 +57,7 @@ def test_evaluar_rutas_mide_ruta_consistencia_dato_y_citas(monkeypatch):
                     resultado("tramite", "Quedas en el tramo C."),          # ruta y dato errados
                     resultado("fuera_de_tema", "Solo puedo orientarte..."),
                     resultado("fuera_de_tema", "Solo puedo orientarte...")])
-    monkeypatch.setattr(rag_pdf, "responder", lambda *a, **k: next(salidas))
+    monkeypatch.setattr(rag_orientador, "responder", lambda *a, **k: next(salidas))
     casos = [("Gano 500 mil", "calculo", ["Tramo B"], None), ("¿Mundial?", "fuera_de_tema", [], None)]
     totales = evaluacion.resumen_rutas(evaluacion.evaluar_rutas(None, casos, repeticiones=2, modelo=object()))
     assert totales == {"rutas": 0.75, "consistencia": 0.5, "datos": 0.5, "citas": 0.5, "errores": 0, "corridas": 4}
@@ -65,8 +65,8 @@ def test_evaluar_rutas_mide_ruta_consistencia_dato_y_citas(monkeypatch):
 
 def test_un_fallo_que_persiste_tras_los_reintentos_se_cuenta_aparte(monkeypatch):
     def falla(*a, **k):
-        raise rag_pdf.ModeloNoDisponible("saturado")
-    monkeypatch.setattr(rag_pdf, "responder", falla)
+        raise rag_orientador.ModeloNoDisponible("saturado")
+    monkeypatch.setattr(rag_orientador, "responder", falla)
     esperas = []
     filas = evaluacion.evaluar_rutas(None, [("x", "tramite", [], None)], 2, object(), esperar=esperas.append)
     totales = evaluacion.resumen_rutas(filas)
@@ -81,16 +81,16 @@ def test_una_cuota_agotada_se_espera_y_la_corrida_se_repite(monkeypatch):
     def una_vez_saturado(*a, **k):
         llamadas.append(1)
         if len(llamadas) == 1:
-            raise rag_pdf.ModeloNoDisponible("saturado")
+            raise rag_orientador.ModeloNoDisponible("saturado")
         return resultado("tramite", "ok")
 
-    monkeypatch.setattr(rag_pdf, "responder", una_vez_saturado)
+    monkeypatch.setattr(rag_orientador, "responder", una_vez_saturado)
     esperas = []
     filas = evaluacion.evaluar_rutas(None, [("x", "tramite", [], None)], 1, object(), esperar=esperas.append)
     assert esperas == [evaluacion.ESPERA_CUOTA] and filas[0]["corridas"][0]["ruta"] == "tramite"
 
 
 def test_un_dato_con_variantes_acepta_cualquiera(monkeypatch):
-    monkeypatch.setattr(rag_pdf, "responder", lambda *a, **k: resultado("tramite", "Reclama en Supersalud [1].", [(1, "x")]))
+    monkeypatch.setattr(rag_orientador, "responder", lambda *a, **k: resultado("tramite", "Reclama en Supersalud [1].", [(1, "x")]))
     filas = evaluacion.evaluar_rutas(None, [("x", "reclamo", ["fonasa.cl|supersalud"], None)], 1, object())
     assert filas[0]["corridas"][0]["dato"] is True

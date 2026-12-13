@@ -39,7 +39,7 @@ def test_error_interno_es_generico(cliente, monkeypatch):
 @pytest.mark.parametrize("motivo, estado, codigo", [("saturado", 503, "modelo_saturado"),
                                                     ("sin_respuesta", 504, "modelo_sin_respuesta")])
 def test_gemini_no_disponible_responde_503_o_504_y_no_500(cliente, monkeypatch, motivo, estado, codigo):
-    from api.orientador.servicio.rag_pdf import ModeloNoDisponible
+    from api.orientador.servicio.rag_orientador import ModeloNoDisponible
 
     def fallar(_pregunta, _turnos=None):
         raise ModeloNoDisponible(motivo)

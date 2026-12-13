@@ -52,7 +52,7 @@ async def modelo_no_disponible(request, exc):
 
 
 def registrar(app):
-    from .rag_pdf import ModeloNoDisponible
+    from .rag_orientador import ModeloNoDisponible
 
     app.add_exception_handler(ModeloNoDisponible, modelo_no_disponible)
     app.add_exception_handler(StarletteHTTPException, error_http)

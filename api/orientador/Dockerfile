@@ -20,9 +20,9 @@ COPY api/orientador/alembic.ini api/orientador/alembic.ini
 COPY api/orientador/migraciones/ api/orientador/migraciones/
 COPY --chown=app:app indice_gate2/ indice_gate2/
 RUN mkdir docs && chown app:app docs
-# Carpeta del indice vectorial de los PDF: el volumen "indice_pdf" de compose.yml hereda este dueno,
+# Carpeta del indice vectorial del corpus: el volumen "indice_orientador" de compose.yml hereda este dueno,
 # asi el usuario sin privilegios puede escribir en el.
-RUN mkdir -p api/orientador/indice_pdf && chown app:app api/orientador/indice_pdf
+RUN mkdir -p api/orientador/indice_orientador && chown app:app api/orientador/indice_orientador
 # Carpeta de las trazas de cada consulta (volumen "trazas" de compose.yml)
 RUN mkdir -p api/orientador/logs && chown app:app api/orientador/logs
 

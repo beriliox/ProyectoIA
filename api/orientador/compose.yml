@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
     environment:                    # Se entrega al arrancar; ni la clave ni la contrasena entran en la imagen
       API_KEY: ${API_KEY:-}
-      RAG_ORIGEN: ${RAG_ORIGEN:-pdf}  # pdf (indice de los PDF) o gate2 (indice del Gate 2)
+      RAG_ORIGEN: ${RAG_ORIGEN:-orientador}  # orientador (indice_orientador) o gate2 (indice del Gate 2)
       UMBRAL_DISTANCIA: ${UMBRAL_DISTANCIA:-0.65}  # distancia maxima de un chunk para llegar al modelo
       TIMEOUT_MODELO: ${TIMEOUT_MODELO:-12}        # segundos por intento de cada llamada a Gemini
       INTENTOS_MODELO: ${INTENTOS_MODELO:-2}       # intentos ante 429, 5xx o timeout (1 = sin reintentos)
@@ -19,9 +19,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
       POSTGRES_DB: ${POSTGRES_DB:-orientador}
     volumes:
-      - ./docs:/app/api/orientador/docs:ro          # PDF de entrada (bono_30.pdf): la API los lee, no los modifica
       - ./corpus:/app/api/orientador/corpus:ro      # Corpus .txt que se indexa: solo lectura
-      - indice_pdf:/app/api/orientador/indice_pdf   # Indice vectorial (Chroma) de los PDF: persiste entre reinicios
+      - indice_orientador:/app/api/orientador/indice_orientador  # Indice vectorial (Chroma) del corpus: persiste entre reinicios
       - trazas:/app/api/orientador/logs             # Trazas de las consultas (JSONL): persisten entre reinicios
     ports:
       - "8001:8000"                 # Puerto 8001 de tu equipo -> 8000 del contenedor
@@ -71,5 +70,5 @@ networks:
 
 volumes:
   postgres_data:                    # Datos de Postgres
-  indice_pdf:                       # Indice vectorial de los PDF
+  indice_orientador:                # Indice vectorial del corpus
   trazas:                           # Trazas de las consultas

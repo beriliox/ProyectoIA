@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, delete, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from .rag_pdf import ocultar_datos
+from .rag_orientador import ocultar_datos
 
 LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # sin 0/O ni 1/I/L: el codigo se copia a mano
 LARGO_ALIAS = 50

@@ -1,6 +1,7 @@
 """La funcionalidad, sin nada de HTTP: consulta, citas y lectura de secciones."""
 
-# Por omision responde con el RAG propio sobre los PDF indexados (rag_pdf.py, con traza de cada etapa).
+# Por omision responde con el RAG del orientador sobre el corpus indexado en indice_orientador/ (rag_orientador.py,
+# con traza de cada etapa).
 # RAG_ORIGEN=gate2 usa en cambio el RAG del Gate 2 (src/servicio_rag.py), que no se modifica.
 import contextvars
 import os
@@ -56,35 +57,35 @@ def separar_citadas(texto_completo, fuentes):
     return texto, [f"[{n}] {fuentes[n - 1]}" for n in citadas]
 
 
-_pdf = {}
+_recursos_cargados = {}
 
 
 # El indice y el modelo se crean la primera vez que se pregunta: arrancar y abrir /docs no exigen la clave
-def _recursos_pdf():
-    if not _pdf:
-        from . import documentos_pdf, rag_pdf
+def _recursos():
+    if not _recursos_cargados:
+        from . import documentos, rag_orientador
 
-        _pdf["indice"] = documentos_pdf.abrir_indice_pdf()
-        _pdf["modelo"] = rag_pdf.modelo_gemini()  # con timeout y reintentos
-    return _pdf["indice"], _pdf["modelo"]
+        _recursos_cargados["indice"] = documentos.abrir_indice()
+        _recursos_cargados["modelo"] = rag_orientador.modelo_gemini()  # con timeout y reintentos
+    return _recursos_cargados["indice"], _recursos_cargados["modelo"]
 
 
-# Mismo formato de fuentes que el RAG del Gate 2: "[1] bono_30.pdf, p. 2"
-def _responder_pdf(pregunta, turnos=None):
-    from . import rag_pdf
+# Mismo formato de fuentes que el RAG del Gate 2: "[1] fonasa.txt, sección 1. Tramos de Fonasa"
+def _responder_orientador(pregunta, turnos=None):
+    from . import rag_orientador
 
-    indice, modelo = _recursos_pdf()
-    resultado = rag_pdf.responder(pregunta, indice, modelo, turnos=turnos)
+    indice, modelo = _recursos()
+    resultado = rag_orientador.responder(pregunta, indice, modelo, turnos=turnos)
     return (resultado.respuesta, [f"[{n}] {fuente}" for n, fuente in resultado.fuentes], resultado.trace_id,
             resultado.ruta)
 
 
 # Devuelve (texto, fuentes citadas, trace_id, ruta). turnos: [(pregunta, respuesta)] previos del historial, como memoria.
-# ponytail: el RAG del Gate 2 no usa memoria (no se modifica); solo el de los PDF reformula con los turnos.
+# ponytail: el RAG del Gate 2 no usa memoria (no se modifica); solo el del orientador reformula con los turnos.
 def responder(pregunta, turnos=None):
-    if os.getenv("RAG_ORIGEN", "pdf") == "gate2":
+    if os.getenv("RAG_ORIGEN", "orientador") == "gate2":
         return _responder_gate2(pregunta)
-    return _responder_pdf(pregunta, turnos)
+    return _responder_orientador(pregunta, turnos)
 
 
 def _responder_gate2(pregunta):
