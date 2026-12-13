@@ -19,7 +19,6 @@ Cada operación, con ejemplos y errores, está en `docs/api.md`.
 - Los puertos 8001, 8081 y 5433 libres (y el 8000 si arrancas sin Docker).
 - Para las pruebas o arrancar sin Docker: Python 3.14, la misma versión de la imagen.
 - Una clave de la API de Gemini. Las pruebas no la necesitan.
-- Solo para cambiar la interfaz: Node 22.12 o superior.
 
 ## Instalación para desarrollo
 
@@ -79,6 +78,25 @@ uvicorn api.orientador.servicio.main:app --port 8000
 
 Queda en http://127.0.0.1:8000/docs.
 
+**Desarrollar la interfaz (React), todo dentro de Docker.** No necesitas Node en tu equipo. Desde `api/orientador/`:
+
+```bash
+docker compose up -d interfaz-dev                # la primera vez instala las dependencias; tarda
+docker compose logs -f interfaz-dev              # espera a que aparezca "ready"
+```
+
+Abre http://127.0.0.1:5173 y edita los archivos de `interfaz/web/src/`: la página se actualiza al guardar.
+
+```bash
+docker compose exec interfaz-dev npm test              # pruebas de React
+docker compose exec interfaz-dev npm run lint
+docker compose exec interfaz-dev npm install paquete   # agregar una dependencia
+docker compose stop interfaz-dev                       # detener el servidor de desarrollo
+docker compose --profile dev down             # detener todo, incluido el de desarrollo
+```
+
+Para ver los cambios en la versión final (http://127.0.0.1:8081): `docker compose up -d --build interfaz`.
+
 ## Cómo comprobar que funciona
 
 1. `docker compose ps` muestra `db`, `api` e `interfaz` en `healthy`.
@@ -95,15 +113,6 @@ Desde la raíz, con el entorno activado. No usan clave ni cuota:
 ```bash
 python -m pytest -q api/orientador/tests
 ```
-
-Pruebas de la interfaz (React), desde `api/orientador/interfaz/web/`:
-
-```bash
-npm ci
-npm test
-```
-
-Para cambiar la página con recarga automática, con la solución levantada: `npm run dev` y abre http://localhost:5173.
 
 Comprobaciones de cada entrega, desde `api/orientador/`:
 

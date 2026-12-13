@@ -2,8 +2,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Solo para "npm run dev": las peticiones van a la interfaz que levanta Docker Compose
-const interfaz = 'http://127.0.0.1:8081'
+// Solo para el servidor de desarrollo (servicio "interfaz-dev" de compose.yml): las peticiones van al servicio "interfaz"
+const interfaz = 'http://interfaz:8000'
 
 export default defineConfig({
   plugins: [react()],

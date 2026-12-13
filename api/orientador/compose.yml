@@ -45,6 +45,22 @@ services:
     networks:
       - frontal                     # No esta en "datos": la interfaz no puede llegar a la base de datos
 
+  interfaz-dev:                     # Solo desarrollo: la interfaz con Vite y recarga automatica
+    profiles: [dev]                 # No arranca con "docker compose up": hay que nombrarlo
+    image: node:22-alpine
+    working_dir: /web
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    volumes:
+      - ./interfaz/web:/web         # El codigo de tu equipo: al guardar un archivo, la pagina se actualiza
+      - interfaz_dev_node_modules:/web/node_modules  # Las dependencias quedan en Docker, no en tu equipo
+    ports:
+      - "127.0.0.1:5173:5173"       # Solo desde tu equipo
+    depends_on:
+      interfaz:
+        condition: service_healthy  # Las peticiones de la pagina pasan por la interfaz
+    networks:
+      - frontal
+
   db:                               # Tercer servicio: base de datos relacional
     image: postgres:16
     restart: unless-stopped
@@ -72,3 +88,4 @@ volumes:
   postgres_data:                    # Datos de Postgres
   indice_orientador:                # Indice vectorial del corpus
   trazas:                           # Trazas de las consultas
+  interfaz_dev_node_modules:                 # Dependencias de Node del servidor de desarrollo
