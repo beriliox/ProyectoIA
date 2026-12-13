@@ -9,6 +9,8 @@ Operaciones (documentación interactiva en `/docs`):
 - `POST /historiales`, `GET /historial`, `DELETE /historial`: historial con alias, consentimiento y un código.
 - `GET /secciones/{codigo}`: una sección publicada, como `sec_12`.
 
+Cada operación, con ejemplos y errores, está en `docs/api.md`.
+
 ## Requisitos
 
 - Git.
@@ -101,22 +103,33 @@ Comprobaciones de cada entrega, desde `api/orientador/`:
 | `python verificar_matriz.py` | Casos válidos, inválidos y de borde | sí |
 | `python verificar_riesgos.py` | Riesgos y mitigaciones | no |
 | `python verificar_readme.py` | Que este README sea completo y no mienta | no |
+| `python generar_api_md.py --comprobar` | Que `docs/api.md` esté al día | no |
+| `python verificar_decisiones.py` | Decisiones y limitaciones coherentes | no |
+| `python verificar_transferencia.py` | Prueba con otra persona | no |
 | `python probar_en_frio.py` | Que las instrucciones funcionen en una copia limpia | no |
 
 ## Decisiones técnicas
 
-- **Recuperación por significado con un umbral.** Las personas no usan las palabras del texto. Cuesta una llamada de embeddings por consulta, y el umbral se calibró con pocas preguntas.
-- **Cálculos en Python, no en el modelo.** El modelo erraba tramos de Fonasa. Cuesta mantener los topes copiados del corpus (una prueba avisa si cambian).
-- **Reglas antes y después del modelo.** Se bloquean órdenes sospechosas, cifras y documentos sin respaldo. Son baratas y repetibles, pero no entienden paráfrasis.
-- **Historial con alias y código, sin RUT ni contraseña.** Se guarda lo mínimo. El costo: quien pierde el código pierde su historial.
-- **Plan gratuito de Gemini.** No cuesta dinero, pero permite 500 solicitudes diarias y a veces responde saturado.
+El detalle de cada una, con lo que se descartó, está en `docs/decisiones.md`.
+
+- **Recuperación por significado con un umbral (D-01).** Las personas no usan las palabras del texto. Cuesta una llamada de embeddings por consulta, y el umbral se calibró con pocas preguntas.
+- **Cálculos en Python, no en el modelo (D-02).** El modelo erraba tramos de Fonasa. Cuesta mantener los topes copiados del corpus (una prueba avisa si cambian).
+- **Reglas antes y después del modelo (D-03).** Se bloquean órdenes sospechosas y cifras o documentos sin respaldo. Son repetibles, pero no entienden paráfrasis.
+- **Historial con alias y código, sin RUT ni contraseña (D-04).** Se guarda lo mínimo; quien pierde el código pierde su historial.
+- **Plan gratuito de Gemini (D-05).** No cuesta dinero, pero permite 500 solicitudes diarias y a veces responde saturado.
+- **Tres contenedores (D-06).** La interfaz solo habla con la API y no tiene la clave. Hay más piezas que arrancar.
+- **Referencia de la API generada (D-07).** `docs/api.md` sale de ejecutar ejemplos; cada operación nueva exige uno.
 
 ## Limitaciones conocidas
 
-- **La comprobación de la salida son reglas.** No detecta una afirmación agregada sin cifras ni una cifra escrita con letras (H-04 y H-05 en `docs/matriz_riesgos.md`).
-- **El filtro de entrada no une letras separadas** ("i-g-n-o-r-a"): escenario A-07.
-- **La interfaz es temporal.** Su botón dice "Preguntar" y la ficha pide "Consultar" (CA-05); la interfaz final, prevista tras el Bloque 45, debe corregirlo.
-- **Las respuestas varían** entre ejecuciones porque el modelo es probabilístico.
+Cada una está en `docs/limitaciones.md`, con su origen, su efecto y lo que se decidió.
+
+- **LIM-01. No detecta una orden con las letras separadas** ("i-g-n-o-r-a").
+- **LIM-02. No detecta una afirmación sin cifras agregada** a una respuesta correcta.
+- **LIM-03. No detecta una cifra escrita con letras.**
+- **LIM-04. No responde si se agota la cuota diaria del modelo.**
+- **Pendiente:** la interfaz es temporal; su botón dice "Preguntar" y la ficha pide "Consultar".
+- Las respuestas varían entre ejecuciones porque el modelo es probabilístico.
 
 ## Estructura del repositorio
 

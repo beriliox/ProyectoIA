@@ -25,6 +25,8 @@ INVALIDA = {"model": ErrorRespuesta, "description": "Entrada invalida."}
 NO_ENCONTRADO = {"model": ErrorRespuesta, "description": "La seccion no existe."}
 INTERNO = {"model": ErrorRespuesta, "description": "Error interno."}
 SIN_BASE = {"model": ErrorRespuesta, "description": "La base de datos no esta disponible."}
+SATURADO = {"model": ErrorRespuesta, "description": "El modelo esta saturado; reintentar mas tarde."}
+LENTO = {"model": ErrorRespuesta, "description": "El modelo no respondio a tiempo."}
 SIN_HISTORIAL = {"model": ErrorRespuesta, "description": "No existe un historial con ese codigo."}
 NO_EXISTE = "No existe un historial con ese codigo: 0 consultas."
 
@@ -47,7 +49,7 @@ def salud():
     response_model_exclude_none=True,
     tags=["consultas"],
     summary="Consultar sobre tramites y beneficios",
-    responses={404: SIN_HISTORIAL, 422: INVALIDA, 500: INTERNO},
+    responses={404: SIN_HISTORIAL, 422: INVALIDA, 500: INTERNO, 503: SATURADO, 504: LENTO},
 )
 def consultar(consulta: Consulta, sesion: Sesion, codigo: CodigoOpcional = None):
     """Devuelve la orientacion, las fuentes que cita y el trace_id. Con un codigo de historial, ademas la guarda
