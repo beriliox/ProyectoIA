@@ -244,7 +244,7 @@ Límites conocidos del módulo:
 
 ### Cadena con rutas y agente
 
-`rag_pdf.responder` es una cadena: valida la pregunta (inyección, RUT y correo), la reformula si hay historial, la **clasifica** con el modelo (salida estructurada) y la envía por una de cuatro rutas con `RunnableBranch` de LangChain:
+`rag_pdf.responder` es una cadena: valida la pregunta (inyección, RUT y correo), la reformula si hay historial, la **clasifica** y la envía por una de cuatro rutas con `RunnableBranch` de LangChain. Los casos obvios los clasifican **reglas, sin llamar al modelo** (`clasificar_por_reglas`): un mensaje que es solo cortesía ("¡Hola! Buenos días", "muchas gracias") va a `conversacion`, y una pregunta con un ingreso, un monto y un tramo o un valor por persona va a `calculo`. Lo demás lo clasifica el modelo con salida estructurada. El evento `clasificacion` registra el `origen` (`regla` o `modelo`):
 
 ```
 validar ─bloqueada─► respuesta fija
@@ -269,7 +269,9 @@ El **agente** (ruta `calculo`) decide en un bucle de hasta `PASOS_AGENTE` (4) ll
 
 **La ruta se informa.** `POST /consultas` devuelve `ruta` (`tramite`, `calculo`, `reclamo`, `conversacion` o `fuera_de_tema`; la final, tras un rescate) y la interfaz la muestra debajo de la respuesta. Se omite si la pregunta se bloqueó antes de clasificarla o con `RAG_ORIGEN=gate2`.
 
-Antes del bucle, el agente recibe una primera búsqueda hecha con la pregunta, para que siempre tenga la regla y pueda citarla; `buscar_en_corpus` queda para búsquedas adicionales. Los cálculos los hace Python, no el modelo (`servicio/herramientas.py`). "Tramo" es ambiguo (Fonasa o Registro Social de Hogares): si la pregunta trae ingreso o cargas y no dice cuál, se calcula el de Fonasa y se aclara que el del RSH se determina de otra forma; la reformulación tampoco lo cambia al tema de la conversación anterior. Si el agente agota los pasos sin responder, contesta "No tengo contexto confiable". Los topes de Fonasa están copiados del corpus: si cambian en `fonasa.txt`, `tests/test_herramientas.py` falla hasta que se actualicen.
+**El modelo marca si encontró la información.** En la ruta del RAG la respuesta llega como salida estructurada (`Generada`: `respuesta` y `sin_informacion`). Si marca `sin_informacion`, no se entregan fuentes; una respuesta parcial ("no tengo el plazo, pero el tramo A es…") conserva sus citas. Si la salida estructurada no se puede leer, se pide la respuesta en texto simple y se decide por la primera frase, como antes (también en el agente, que responde en texto).
+
+Antes del bucle, el agente recibe una primera búsqueda hecha con la pregunta, para que siempre tenga la regla y pueda citarla; `buscar_en_corpus` queda para búsquedas adicionales. Los cálculos los hace Python, no el modelo (`servicio/herramientas.py`), y **el primer paso del agente está obligado a usar una herramienta de cálculo** (`tool_choice="any"`): con la elección libre, el modelo a veces respondía el tramo de memoria y se equivocaba (Tramo C en vez de B con 600 mil y 3 cargas). El resultado del cálculo vuelve marcado como "no es una fuente", para que el modelo no lo copie entre corchetes y cite el fragmento de la regla. "Tramo" es ambiguo (Fonasa o Registro Social de Hogares): si la pregunta trae ingreso o cargas y no dice cuál, se calcula el de Fonasa y se aclara que el del RSH se determina de otra forma; la reformulación tampoco lo cambia al tema de la conversación anterior. Si el agente agota los pasos sin responder, contesta "No tengo contexto confiable". Los topes de Fonasa están copiados del corpus: si cambian en `fonasa.txt`, `tests/test_herramientas.py` falla hasta que se actualicen.
 
 Costo: la clasificación suma una llamada al modelo por consulta; el agente usa de 2 a 4. La traza registra `clasificacion` (categoría, tokens y costo) y un `agente_paso` por llamada del agente; los argumentos de las herramientas (pueden traer el ingreso) solo con `TRAZAS_CONTENIDO=1`.
 
@@ -303,7 +305,7 @@ Lo que mostró la línea base:
 
 ### Evaluación de la clasificación y del agente
 
-Corre la cadena completa con Gemini real sobre 20 casos de `CASOS_RUTAS` (`servicio/evaluacion.py`): trámites, cálculos de tramo y de ingreso por integrante, reclamos, conversación (incluido "¿cuál es mi nombre?" con historial) y preguntas fuera de tema. Cada caso tiene su ruta esperada y, si corresponde, el dato que debe traer la respuesta ("tramo b", "300.000", "ana"). Como el modelo ignora `temperature=0`, cada caso se repite.
+Corre la cadena completa con Gemini real sobre 20 casos de `CASOS_RUTAS` (`servicio/evaluacion.py`): trámites, cálculos de tramo y de ingreso por integrante, reclamos, conversación (incluido "¿cuál es mi nombre?" con historial) y preguntas fuera de tema. Cada caso tiene su ruta esperada y el dato del corpus que debe traer la respuesta: "tramo b", "300.000", "ana", y en trámites y reclamos datos como "170" (UF del subsidio de arriendo) o el canal donde reclamar. Así se mide si la respuesta usa el contexto, no solo si llegó la sección. Un dato con variantes se escribe "a|b". Como el modelo ignora `temperature=0`, cada caso se repite.
 
 ```bash
 python -m api.orientador.servicio.evaluacion rutas 2                         # 2 repeticiones por caso
@@ -314,13 +316,13 @@ docker compose exec api python -m api.orientador.servicio.evaluacion rutas 2  # 
 |---|---|---|---|
 | rutas | Corridas que fueron por la ruta esperada | 0.90 | 1.00 |
 | consistencia | Casos que tomaron la misma ruta en todas sus corridas | — | 1.00 |
-| datos | Corridas cuya respuesta trae el dato esperado | 0.90 | 1.00 |
-| citas del agente | Corridas de cálculo de tramo que citan la regla de `fonasa.txt` (el ingreso por integrante es una división: no tiene regla que citar) | — | 0.92 |
+| datos | Corridas cuya respuesta trae el dato esperado | 0.90 | 0.93 |
+| citas | Corridas de trámite, reclamo y cálculo de tramo que citan el corpus (el ingreso por integrante es una división: no tiene regla que citar) | — | 0.96 |
 | errores | Corridas que siguieron fallando por cuota o timeout tras los reintentos | — | 0 |
 
 Hace de 2 a 5 llamadas al modelo por corrida (unas 100 con 2 repeticiones). La cuota por minuto de Gemini suele responder 429 en medio de la corrida: la evaluación espera `ESPERA_CUOTA` segundos (30 por omisión) y la repite, hasta 4 veces; si sigue fallando, la cuenta en `errores` y no como ruta errada. Termina con código `1` si no alcanza los mínimos.
 
-En la línea base, las 40 corridas fueron por la ruta esperada y trajeron el dato correcto. La única debilidad: en 1 de 12 corridas de tramo el agente respondió bien pero sin citar la regla (la pregunta ambigua "¿en qué tramo quedo?" sin historial).
+En la línea base (con las reglas de clasificación, la generación estructurada y el cálculo obligatorio del agente), las 40 corridas fueron por la ruta esperada. Las fallas de datos fueron dos: "300 mil pesos" en vez de "300.000" (correcto; el caso ya acepta ambas formas) y el reclamo del Bono por Hijo, donde el modelo respondió, con razón, que el corpus no trae un canal de reclamo para ese bono (el caso ahora acepta los canales donde se tramita). Es un hueco del corpus: si se agrega ese canal, conviene volver a exigirlo. Antes del cálculo obligatorio, el agente a veces respondía el tramo de memoria y se equivocaba.
 
 ## Base de datos: historial por alias (PostgreSQL)
 
@@ -397,7 +399,7 @@ Los errores traen `codigo` y `mensaje`; el `422` agrega `campos`, sin repetir el
 
 ### Memoria de la conversación
 
-Con un código de historial, `POST /consultas` toma sus **últimas 4 consultas** (`historial.TURNOS`) y permite preguntas de seguimiento como "¿y si gano 900 mil?" después de preguntar por el tramo de Fonasa:
+Con un código de historial, `POST /consultas` toma sus **últimas 10 consultas**: las 4 más recientes completas (`historial.TURNOS`) y las 6 anteriores (`historial.ANTERIORES`) **condensadas** a lo que dijo la persona, sin la respuesta. Así una conversación larga conserva los datos del caso (ingreso, cargas) sin pagar los tokens de respuestas viejas. Esto permite preguntas de seguimiento como "¿y si gano 900 mil?" después de preguntar por el tramo de Fonasa:
 
 1. Se descartan los turnos cuya pregunta trae texto sospechoso: el historial también es una vía de inyección. Si un turno no tuvo respuesta útil (por ejemplo "Gano 600 mil", que no es una pregunta), se conserva lo que dijo la persona y se descarta la respuesta. Las citas `[n]` se quitan porque eran de otro contexto.
 2. El modelo reescribe la pregunta para que se entienda sola. Esa pregunta pasa de nuevo por el filtro de inyección y por el ocultamiento de RUT y correo.
