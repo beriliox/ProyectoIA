@@ -10,6 +10,7 @@ from api.orientador.servicio import documentos_pdf as pdf
 from api.orientador.servicio import rag_pdf, trazas
 
 USO = {"input_tokens": 10, "output_tokens": 5, "total_tokens": 15}
+REGLAS = rag_pdf.clasificar_por_reglas  # la real: conftest la apaga en cada prueba
 
 
 class ModeloGuion:
@@ -196,3 +197,27 @@ def test_si_la_salida_estructurada_no_se_lee_se_pide_en_texto(indice, tmp_path, 
     r = rag_pdf.responder("¿Qué tramos hay?", indice, modelo, traza=traza(tmp_path))
     assert modelo.planas == 1 and r.respuesta == "Hay cuatro tramos [1]." and r.fuentes
     assert next(e for e in r.eventos if e["evento"] == "generacion")["estructurada"] is False
+
+
+# ---------- Reglas antes del clasificador: los casos obvios no gastan la llamada
+@pytest.mark.parametrize("original, buscada, categoria", [
+    ("¡Hola! Buenos días", "¡Hola! Buenos días", "conversacion"),
+    ("Muchas gracias por la ayuda", "Muchas gracias por la ayuda", "conversacion"),
+    ("Gano 600 mil y tengo 3 cargas, ¿en qué tramo quedo?", "Gano 600 mil y tengo 3 cargas, ¿en qué tramo quedo?", "calculo"),
+    ("¿y si gano 900 mil?", "¿En qué tramo de Fonasa estoy si gano 900 mil?", "calculo"),  # usa la reformulada
+    ("Somos 5 y ganamos 1.500.000, ¿cuánto es por persona?", "Somos 5 y ganamos 1.500.000, ¿cuánto es por persona?", "calculo"),
+    ("Hola, ¿cómo me inscribo en Fonasa?", "Hola, ¿cómo me inscribo en Fonasa?", None),   # trae una pregunta
+    ("¿Qué tramos tiene Fonasa?", "¿Qué tramos tiene Fonasa?", None),                       # sin ingreso
+    ("¿En el tramo B pago 10 mil?", "¿En el tramo B pago 10 mil?", None),                    # monto, pero no ingreso
+    ("¿Quién ganó el mundial?", "¿Quién ganó el mundial?", None),
+])
+def test_reglas_de_clasificacion(original, buscada, categoria):
+    assert REGLAS(original, buscada) == categoria
+
+
+def test_una_regla_evita_la_llamada_de_clasificacion(indice, tmp_path, monkeypatch):
+    monkeypatch.setattr(rag_pdf, "clasificar_por_reglas", REGLAS)
+    monkeypatch.setattr(rag_pdf, "clasificar", lambda *a, **k: pytest.fail("no debe llamar al clasificador"))
+    r = rag_pdf.responder("¡Hola!", indice, ModeloGuion("¡Hola! ¿En qué te ayudo?"), traza=traza(tmp_path))
+    evento = next(e for e in r.eventos if e["evento"] == "clasificacion")
+    assert r.ruta == "conversacion" and evento["origen"] == "regla" and not evento.get("input_tokens")

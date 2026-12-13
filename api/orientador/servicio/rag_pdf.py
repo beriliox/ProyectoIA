@@ -241,9 +241,30 @@ class Clasificacion(BaseModel):
     categoria: Literal["tramite", "calculo", "reclamo", "conversacion", "fuera_de_tema"]
 
 
+# Reglas que ahorran la llamada de clasificacion en los casos obvios; lo demas lo decide el modelo.
+# Saludo: el mensaje original completo es cortesia ("¡Hola! Buenos días", "muchas gracias por la ayuda").
+# Calculo: la pregunta (ya reformulada) trae un ingreso con un monto y pide un tramo o un valor por persona.
+# ponytail: reglas conservadoras; si dejan pasar casos al modelo, se paga una llamada, no se responde mal.
+CORTESIA = {"hola", "holi", "hey", "saludos", "buenas", "buenos", "buena", "dias", "tardes", "noches", "gracias",
+            "muchas", "mil", "chao", "adios", "hasta", "luego", "pronto", "ok", "vale", "perfecto", "genial",
+            "por", "la", "tu", "su", "ayuda"}
+INGRESO = re.compile(r"\b(gano|ganamos|gana|ganan|ingreso|ingresos|sueldo|renta|imponible)\b")
+MONTO = re.compile(r"\d|\b(mil|millon|millones|lucas)\b")
+PIDE_CALCULO = re.compile(r"\btramo\b|\bpor (persona|integrante|cabeza)\b|\bper capita\b")
+
+
+def clasificar_por_reglas(original, buscada):
+    palabras = re.findall(r"\w+", normalizar(original))
+    if palabras and set(palabras) <= CORTESIA:
+        return "conversacion"
+    plana = normalizar(buscada)
+    if INGRESO.search(plana) and MONTO.search(plana) and PIDE_CALCULO.search(plana):
+        return "calculo"
+    return None
+
+
 # Devuelve (categoria, mensaje crudo del modelo para contar tokens). Si la salida no se puede leer, se trata como
 # tramite: la ruta mas segura, porque igual pasa por el umbral y responde solo con el corpus.
-# ponytail: una llamada al modelo por consulta; si pesa en costo, resolver antes con reglas (saludos, montos).
 def clasificar(pregunta, modelo, previos=()):
     mensaje = ("Conversacion previa:\n" + "\n\n".join(previos) + "\n\nMensaje: " if previos else "") + pregunta
     salida = modelo.with_structured_output(Clasificacion, include_raw=True).invoke(
@@ -282,9 +303,11 @@ def responder(pregunta, indice, modelo=None, k=K, traza=None, umbral=None, turno
                 return _terminar(t, "bloqueada", SIN_RESPUESTA, [])
 
         inicio = time.perf_counter()
-        categoria, salida = clasificar(buscada, modelo, previos)
-        t.evento("clasificacion", categoria=categoria, latencia_ms=round((time.perf_counter() - inicio) * 1000),
-                 **_uso(salida))
+        categoria, salida, origen = clasificar_por_reglas(limpia, buscada), None, "regla"
+        if categoria is None:
+            (categoria, salida), origen = clasificar(buscada, modelo, previos), "modelo"
+        t.evento("clasificacion", categoria=categoria, origen=origen,
+                 latencia_ms=round((time.perf_counter() - inicio) * 1000), **_uso(salida))
         return RUTAS.invoke({"t": t, "categoria": categoria, "pregunta": buscada, "original": limpia, "previos": previos,
                              "indice": indice, "modelo": modelo, "k": k, "umbral": umbral})
     except Exception as error:
