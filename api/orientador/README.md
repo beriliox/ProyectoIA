@@ -324,6 +324,18 @@ Hace de 2 a 5 llamadas al modelo por corrida (unas 100 con 2 repeticiones). La c
 
 En la línea base (con las reglas de clasificación, la generación estructurada y el cálculo obligatorio del agente), las 40 corridas fueron por la ruta esperada. Las fallas de datos fueron dos: "300 mil pesos" en vez de "300.000" (correcto; el caso ya acepta ambas formas) y el reclamo del Bono por Hijo, donde el modelo respondió, con razón, que el corpus no trae un canal de reclamo para ese bono (el caso ahora acepta los canales donde se tramita). Es un hueco del corpus: si se agrega ese canal, conviene volver a exigirlo. Antes del cálculo obligatorio, el agente a veces respondía el tramo de memoria y se equivocaba.
 
+## Ejecución de extremo a extremo (Bloque 40)
+
+Con la solución levantada (`docker compose up -d --wait`), desde esta carpeta:
+
+```bash
+python ejecutar_escenarios.py               # 24 escenarios por la interfaz
+python ejecutar_escenarios.py --dos-veces   # comprueba que el resultado se repite
+python verificar_ejecucion.py               # EJE-1 a EJE-5
+```
+
+Los escenarios están en `escenarios.py` (cada uno dice qué criterio de `docs/ficha_diseno_funcional.md` cubre) y los ajustes en `docs/bitacora_ajustes.md`. Cada corrida llama al modelo: `verificar_ejecucion.py` hace tres y el plan gratuito de Gemini tiene un límite diario. Si se agota, la corrida se anula.
+
 ## Base de datos: historial por alias (PostgreSQL)
 
 Cubre RF-08 y RNF-08 de la ficha: el historial se crea con un alias y **consentimiento**, entrega un código (`XXXX-XXXX-XXXX`) que se muestra una sola vez, se consulta y se borra con él, y no pide RUT, correo ni contraseña. El RUT y el correo se ocultan antes de guardar, y del código solo se guarda su huella. Se usa por la API (endpoints de la sección siguiente) o desde Python (`servicio/historial.py`). El código viaja en la cabecera `X-Codigo-Historial` y no en la dirección, porque las direcciones quedan en los registros de acceso.
