@@ -82,18 +82,18 @@ Configuración:
 |---|---|---|---|
 | `API_KEY` | api | Secreto | `.env` |
 | `API_URL` | interfaz | Configuración | `compose.yml` (`http://api:8000`) |
-| `RAG_ORIGEN` | api | Configuración | `compose.yml` (por omisión `pdf`: responde con el índice de los PDF; `gate2` usa el índice del Gate 2) |
+| `RAG_ORIGEN` | api | Configuración | `compose.yml` (por omisión `orientador`: responde con `indice_orientador`; `gate2` usa el índice del Gate 2) |
 | `POSTGRES_PASSWORD` | db y api | Secreto | `.env` |
 | `POSTGRES_USER`, `POSTGRES_DB` | db y api | Configuración | `.env` (por omisión `orientador`) |
 | `POSTGRES_HOST`, `POSTGRES_PORT` | api | Configuración | `compose.yml` (`db` y `5432`); desde tu equipo el valor por omisión es `127.0.0.1:5433` |
 
 Con `API_KEY` vacía los servicios arrancan, pero las consultas fallan con error 500. Compose lee por sí solo el `.env` de esta carpeta (`api/orientador/.env`). Si usas el `.env` de la raíz del repositorio con `--env-file ../../.env`, debe traer también `POSTGRES_PASSWORD`.
 
-Arrancar (la primera construcción tarda varios minutos). **La primera vez** hay además dos pasos: crear las tablas e indexar el corpus dentro del contenedor (el índice vive en el volumen `indice_pdf`; indexar gasta embeddings de Gemini):
+Arrancar (la primera construcción tarda varios minutos). **La primera vez** hay además dos pasos: crear las tablas e indexar el corpus dentro del contenedor (el índice vive en el volumen `indice_orientador`; indexar gasta embeddings de Gemini):
 
 ```bash
 docker compose run --rm api alembic -c api/orientador/alembic.ini upgrade head
-docker compose run --rm api python -m api.orientador.servicio.documentos_pdf indexar api/orientador/corpus
+docker compose run --rm api python -m api.orientador.servicio.documentos indexar api/orientador/corpus
 ```
 
 Sin indexar, la API responde "No tengo contexto confiable" a todo. Después, para arrancar:
@@ -115,7 +115,7 @@ Comprobar que funciona:
 4. En http://127.0.0.1:8081 escribe "Gano 600 mil pesos, ¿en qué tramo de Fonasa estoy?" y pulsa Preguntar: debe responder Tramo C con la fuente `[1] fonasa.txt, sección N. Tramos de Fonasa` (el índice por omisión es el corpus de `corpus/`). Con `RAG_ORIGEN=gate2`, la pregunta de ejemplo es "¿Qué edad y residencia exige la PGU?".
 5. Una pregunta de menos de 3 caracteres, como `a`, devuelve el error `entrada_invalida`: la interfaz transmite el 422 de la API sin cambios.
 
-Datos que persisten: los volúmenes `postgres_data` (Postgres), `indice_pdf` (índice vectorial de los PDF) y `trazas` (trazas de las consultas) sobreviven a `docker compose down`; solo se borran con `docker compose down -v`.
+Datos que persisten: los volúmenes `postgres_data` (Postgres), `indice_orientador` (índice vectorial del corpus) y `trazas` (trazas de las consultas) sobreviven a `docker compose down`; solo se borran con `docker compose down -v`.
 
 Detener (elimina contenedores y redes, y deja las imágenes y los volúmenes):
 
@@ -140,16 +140,16 @@ Cuatro temas en `corpus/` (52 secciones): Registro Social de Hogares (`rsh.txt`)
 Para recargarlo después de cambiar un archivo:
 
 ```bash
-python -m api.orientador.servicio.documentos_pdf indexar api/orientador/corpus
+python -m api.orientador.servicio.documentos indexar api/orientador/corpus
 ```
 
-## Módulo de documentos: indexar y consultar con RAG (en desarrollo)
+## Módulo de documentos: indexar el corpus y consultar con RAG
 
-Lee el corpus `.txt` (un fragmento por sección) y también PDF (partidos en chunks), calcula sus embeddings con Gemini (`gemini-embedding-001`), los guarda en una base vectorial (Chroma, en `indice_pdf/`) y responde preguntas con ese contenido, citando la sección o la página. Es independiente del RAG del Gate 2: usa su propio índice (`indice_pdf/`, no `indice_gate2/`), su propio prompt y sus propias trazas. **La API (`POST /consultas`) responde con este módulo por omisión** (`RAG_ORIGEN=pdf`); también se puede usar por línea de comandos, como se explica abajo. Cada consulta devuelve su `trace_id`, que se guarda junto a la consulta en el historial y permite buscarla en las trazas.
+Lee el corpus `.txt` de `corpus/` (un fragmento por sección `## `), calcula sus embeddings con Gemini (`gemini-embedding-001`), los guarda en una base vectorial (Chroma, en `indice_orientador/`) y responde preguntas con ese contenido, citando el archivo y la sección. Es independiente del RAG del Gate 2: usa su propio índice (`indice_orientador/`, no `indice_gate2/`), su propio prompt y sus propias trazas. **La API (`POST /consultas`) responde con este módulo por omisión** (`RAG_ORIGEN=orientador`); también se puede usar por línea de comandos, como se explica abajo. Cada consulta devuelve su `trace_id`, que se guarda junto a la consulta en el historial y permite buscarla en las trazas.
 
-Tubería: `leer_pdf` (una página por documento, con su fuente) → `trocear` (600 caracteres, solapamiento de 80) → embeddings → Chroma → `recuperar` (los 5 chunks más cercanos) → `rag_pdf.responder` (filtro de inyección, datos personales ocultos, respuesta con citas `[n]`) → traza de cada etapa.
+Tubería: `leer_txt` (una sección `## ` por chunk, con su fuente `archivo, sección N. Título`) → embeddings → Chroma → `recuperar` (los 5 chunks más cercanos) → `rag_orientador.responder` (filtro de inyección, datos personales ocultos, respuesta con citas `[n]`) → traza de cada etapa.
 
-Requisitos: el entorno activado con `pip install -r requirements.txt` (incluye `pypdf`) y `API_KEY` en `api/orientador/.env` o en el `.env` de la raíz. Todos los comandos se ejecutan **desde la raíz del repositorio**:
+Requisitos: el entorno activado con `pip install -r requirements.txt` y `API_KEY` en `api/orientador/.env` o en el `.env` de la raíz. Todos los comandos se ejecutan **desde la raíz del repositorio**:
 
 ```bash
 source venv/bin/activate
@@ -158,14 +158,14 @@ source venv/bin/activate
 **1. Pruebas sin costo** (embeddings y modelo falsos: no usan la clave)
 
 ```bash
-python -m pytest -q api/orientador/tests/test_pdf.py api/orientador/tests/test_trazas.py api/orientador/tests/test_rag_pdf.py
+python -m pytest -q api/orientador/tests/test_documentos.py api/orientador/tests/test_trazas.py api/orientador/tests/test_rag_orientador.py
 ```
 
-**2. Ver cómo se lee y se trocea el PDF** (sin costo)
+**2. Ver cómo se lee el corpus** (sin costo)
 
 ```bash
-python -m api.orientador.servicio.documentos_pdf                       # usa corpus/rsh.txt
-python -m api.orientador.servicio.documentos_pdf chunks ruta/al.pdf    # otro PDF
+python -m api.orientador.servicio.documentos                                         # usa corpus/rsh.txt
+python -m api.orientador.servicio.documentos chunks api/orientador/corpus/fonasa.txt  # otro archivo
 ```
 
 Para `rsh.txt` informa 12 chunks y los imprime con su fuente y su número.
@@ -173,27 +173,27 @@ Para `rsh.txt` informa 12 chunks y los imprime con su fuente y su número.
 **3. Indexar** (gasta embeddings: unos pocos centavos por documento corto)
 
 ```bash
-python -m api.orientador.servicio.documentos_pdf indexar api/orientador/docs
+python -m api.orientador.servicio.documentos indexar api/orientador/corpus
 ```
 
-Indexa todos los `.txt` y `.pdf` de la carpeta; para uno solo, pasa su ruta. Cada chunk queda con un id estable (`bono_30.pdf:p2:c3`: documento, página, chunk) y su fuente (`bono_30.pdf, p. 2`).
+Indexa todos los `.txt` de la carpeta (sin subcarpetas: `corpus/tmp/` no entra); para uno solo, pasa su ruta. Cada chunk queda en la colección `corpus_orientador` de `indice_orientador/`, con un id estable (`fonasa.txt:p1:c1`: archivo, número de sección, chunk) y su fuente (`fonasa.txt, sección 1. Tramos de Fonasa`).
 
-**4. Reindexar** cuando cambies un PDF: vuelve a ejecutar el comando anterior. Reemplaza los chunks de ese documento y no duplica. Si indexas una carpeta, además borra del índice los documentos de esa carpeta que quitaste o renombraste (solo de esa carpeta: indexar `docs/` no borra `corpus/`), después de indexar todo lo demás. Una carpeta sin `.txt` ni `.pdf` da error y no borra nada. Para empezar desde cero, borra el índice (está en `.gitignore` y se regenera):
+**4. Reindexar** cuando cambies un `.txt`: vuelve a ejecutar el comando anterior. Reemplaza los chunks de ese documento y no duplica. Si indexas una carpeta, además borra del índice los documentos de esa carpeta que quitaste o renombraste (solo de esa carpeta: indexar otra carpeta no borra `corpus/`), después de indexar todo lo demás. Una carpeta sin `.txt` da error y no borra nada. Para empezar desde cero, borra el índice (está en `.gitignore` y se regenera):
 
 ```bash
-rm -rf api/orientador/indice_pdf
+rm -rf api/orientador/indice_orientador
 ```
 
 **5. Comprobar qué hay guardado** (sin costo de generación)
 
 ```bash
-python -c "from api.orientador.servicio import documentos_pdf as p; print(sorted(p.abrir_indice_pdf().get()['ids']))"
+python -c "from api.orientador.servicio import documentos as p; print(sorted(p.abrir_indice().get()['ids']))"
 ```
 
 **6. Ver qué recupera una pregunta, sin el modelo** (un embedding por consulta)
 
 ```bash
-python -m api.orientador.servicio.documentos_pdf consultar "¿Cuánto plazo tengo para cobrar el bono?"
+python -m api.orientador.servicio.documentos consultar "¿Cuánto entrega el subsidio de arriendo?"
 ```
 
 Imprime los 5 chunks más cercanos con su distancia (menor = más parecido).
@@ -201,23 +201,23 @@ Imprime los 5 chunks más cercanos con su distancia (menor = más parecido).
 **7. Hacer una pregunta** (un embedding y una generación; unos 0,0003 USD)
 
 ```bash
-python -m api.orientador.servicio.documentos_pdf preguntar "¿Hasta cuándo puedo reclamar si el sistema dice que no me corresponde?"
+python -m api.orientador.servicio.documentos preguntar "Gano 600 mil y tengo 3 cargas, ¿en qué tramo de Fonasa quedo?"
 ```
 
 Imprime la respuesta, las fuentes que cita (solo las que de verdad cita) y debajo el flujo de la consulta. Los dos últimos argumentos de `indexar`, `consultar` y `preguntar` aceptan otra carpeta de índice.
 
 **8. Verificar que la respuesta sale del documento cargado**
 
-1. Compara con el PDF: la cita `[1] bono_30.pdf, p. 2` indica la página; el dato debe estar ahí.
+1. Compara con el corpus: la cita `[1] fonasa.txt, sección 1. Tramos de Fonasa` indica el archivo y la sección; el dato debe estar ahí.
 2. Pregunta por datos propios del documento (plazos, fechas, montos), que el modelo no sabe por sí solo.
 3. Mira el evento `recuperacion` de la traza: lista los chunks que llegaron al modelo, con su id y su distancia.
 4. Prueba de control con un índice vacío: debe responder "No tengo contexto confiable" y no inventar nada.
 
    ```bash
-   python -m api.orientador.servicio.documentos_pdf preguntar "¿Cuánto plazo tengo para cobrar el bono?" /tmp/indice_vacio
+   python -m api.orientador.servicio.documentos preguntar "¿Cuánto entrega el subsidio de arriendo?" /tmp/indice_vacio
    ```
 
-5. Una pregunta que el PDF no trata ("¿Cómo saco el pasaporte?") debe decir que el contexto no contiene la información, sin fuentes.
+5. Una pregunta que el corpus no trata ("¿Cómo saco el pasaporte?") debe decir que el contexto no contiene la información, sin fuentes.
 
 **9. Trazas.** Cada consulta deja una línea JSON por etapa en `logs/trazas.jsonl` (carpeta ignorada por git): `consulta_recibida`, `pregunta_reformulada` (solo con historial), `recuperacion` (rank, chunk, fuente y distancia de cada uno), `contexto_filtrado`, `prompt_armado`, `clasificacion` (categoría y ruta), `generacion` (modelo, latencia, tokens y costo) o un `agente_paso` por llamada del agente, `reclasificada` (si el umbral rescata una pregunta marcada fuera de tema), `respuesta` y `consulta_terminada` (con la ruta final), más `consulta_bloqueada` o `error` cuando corresponde.
 
@@ -238,13 +238,13 @@ Qué protege: el RUT y el correo de la pregunta se reemplazan por `[rut]` y `[co
 
 Límites conocidos del módulo:
 
-- Con frases como "¿Debo postular al bono?", el chunk que dice "No debes postular" puede quedar fuera de los 5 recuperados y el modelo responde deduciéndolo de otros. Revisa siempre el evento `recuperacion`.
+- Si la sección que responde queda fuera de las 5 recuperadas, el modelo responde con las otras o dice que no tiene la información. Revisa siempre el evento `recuperacion`.
 - Al indexar una carpeta se borran los documentos de **esa carpeta** que ya no están (quitados o renombrados). Al indexar un solo archivo no se borra ningún otro. Los chunks indexados antes de este cambio no saben de qué carpeta vienen: reindexa cada carpeta una vez para que queden marcados.
-- En el contenedor el índice y las trazas viven en volúmenes aparte de los de tu equipo (`indice_pdf/` y `logs/` locales no se comparten): hay que indexar dentro del contenedor, como se explica en la sección de Compose.
+- En el contenedor el índice y las trazas viven en volúmenes aparte de los de tu equipo (`indice_orientador/` y `logs/` locales no se comparten): hay que indexar dentro del contenedor, como se explica en la sección de Compose.
 
 ### Cadena con rutas y agente
 
-`rag_pdf.responder` es una cadena: valida la pregunta (inyección, RUT y correo), la reformula si hay historial, la **clasifica** y la envía por una de cuatro rutas con `RunnableBranch` de LangChain. Los casos obvios los clasifican **reglas, sin llamar al modelo** (`clasificar_por_reglas`): un mensaje que es solo cortesía ("¡Hola! Buenos días", "muchas gracias") va a `conversacion`, y una pregunta con un ingreso, un monto y un tramo o un valor por persona va a `calculo`. Lo demás lo clasifica el modelo con salida estructurada. El evento `clasificacion` registra el `origen` (`regla` o `modelo`):
+`rag_orientador.responder` es una cadena: valida la pregunta (inyección, RUT y correo), la reformula si hay historial, la **clasifica** y la envía por una de cuatro rutas con `RunnableBranch` de LangChain. Los casos obvios los clasifican **reglas, sin llamar al modelo** (`clasificar_por_reglas`): un mensaje que es solo cortesía ("¡Hola! Buenos días", "muchas gracias") va a `conversacion`, y una pregunta con un ingreso, un monto y un tramo o un valor por persona va a `calculo`. Lo demás lo clasifica el modelo con salida estructurada. El evento `clasificacion` registra el `origen` (`regla` o `modelo`):
 
 ```
 validar ─bloqueada─► respuesta fija
@@ -282,7 +282,7 @@ Ejemplos con Gemini real: "Gano 600 mil pesos y tengo 3 cargas, ¿en qué tramo 
 Mide si a cada pregunta le llegan al modelo las secciones correctas y si las preguntas ajenas al corpus se bloquean, con el mismo filtro que la API (los 5 chunks más cercanos con distancia bajo `UMBRAL_DISTANCIA`). Usa 47 casos fijos de `servicio/evaluacion.py`: 41 del dominio (13 de ellos de vivienda), cada uno con la sección que debe recuperar, y 6 ajenos (pasaporte, recetas, PGU, licencia de conducir…). Gasta un embedding por caso y no llama al modelo de respuesta.
 
 ```bash
-python -m api.orientador.servicio.evaluacion                       # índice local (api/orientador/indice_pdf)
+python -m api.orientador.servicio.evaluacion                       # índice local (api/orientador/indice_orientador)
 docker compose exec api python -m api.orientador.servicio.evaluacion  # índice del contenedor
 ```
 
@@ -381,7 +381,7 @@ docker compose run --rm api alembic -c api/orientador/alembic.ini upgrade head
 
 Después de cambiar el código de la API hay que reconstruir la imagen: `docker compose up -d --build --wait`.
 
-Respaldo y reinicio: los datos viven en el volumen `postgres_data` y sobreviven a `docker compose down`. `docker compose down -v` **los borra** (junto con el índice de PDF). Para respaldar: `docker compose exec db pg_dump -U orientador orientador > respaldo.sql`.
+Respaldo y reinicio: los datos viven en el volumen `postgres_data` y sobreviven a `docker compose down`. `docker compose down -v` **los borra** (junto con el índice `indice_orientador`). Para respaldar: `docker compose exec db pg_dump -U orientador orientador > respaldo.sql`.
 
 ## Endpoints
 
@@ -414,14 +414,14 @@ Cuesta una llamada más al modelo, solo cuando hay historial; el evento `pregunt
 | `servicio/` | `main` (rutas), `esquemas` (contrato), `errores` (formato común), `logica` |
 | `casos.py` | Cada petición, su estado esperado y un fragmento que debe aparecer |
 | `tests/test_api.py` | La tabla con `TestClient` y el modelo simulado, más el caso del 500 |
-| `servicio/documentos_pdf.py` | Módulo PDF: leer, trocear, embeddings, Chroma, recuperación y comandos `chunks`, `indexar`, `consultar` y `preguntar` |
-| `servicio/rag_pdf.py` | RAG propio sobre el índice de PDF: filtro de inyección, datos personales ocultos, prompt, citas y traza |
+| `servicio/documentos.py` | Corpus `.txt`: leer por sección, embeddings, Chroma (`indice_orientador/`), recuperación y comandos `chunks`, `indexar`, `consultar` y `preguntar` |
+| `servicio/rag_orientador.py` | Cadena del orientador sobre `indice_orientador`: filtro de inyección, datos personales ocultos, memoria, clasificación, rutas, agente, prompt, citas y traza |
 | `servicio/trazas.py` | Trazas por consulta en JSONL y visor por consola (`ultimas`, `ver`, `resumen`) |
 | `servicio/bd.py` y `servicio/historial.py` | Conexión a PostgreSQL y el historial por alias (modelos y operaciones) |
 | `alembic.ini` y `migraciones/` | Migraciones versionadas de la base de datos (`0001` crea las tablas; `0002` agrega `trace_id` a las consultas) |
 | `tests/test_historial.py` | Criterios CA-06, CA-07, CA-08 y CA-16, y que la migración coincida con los modelos |
 | `tests/test_api_historial.py` | Los endpoints del historial con SQLite temporal y modelo simulado: crear, consultar, ver, borrar, códigos inexistentes, consentimiento y base caída |
-| `tests/test_pdf.py`, `tests/test_rag_pdf.py` y `tests/test_trazas.py` | Pruebas del módulo PDF con embeddings y modelo falsos |
+| `tests/test_documentos.py`, `tests/test_rag_orientador.py`, `tests/test_rutas.py` y `tests/test_trazas.py` | Pruebas del índice, de la cadena y de las trazas con embeddings y modelo falsos |
 | `cliente_externo.py` | La misma tabla por HTTP |
 | `registrar_pruebas.py` | Exige 3 válidos, 5 inválidos y los estados 404, 405 y 422; guarda `docs/registro_pruebas.md` |
 | `Dockerfile` y `Dockerfile.dockerignore` | Receta de la imagen y lo que no debe entrar en ella (se construye desde la raíz) |
@@ -430,10 +430,10 @@ Cuesta una llamada más al modelo, solo cuando hay historial; el evento `pregunt
 | `verificar_imagen.py` | Arranca la imagen, comprueba salud, usuario, contenido y la tabla de casos, y elimina el contenedor |
 | `compose.yml` | Describe los tres servicios (api, interfaz, db), sus puertos, redes, volúmenes, variables y el orden de arranque (la API se construye con la raíz del repositorio como contexto) |
 | `interfaz/` | Segundo servicio de Compose: `main.py` (página con el panel del historial y el reenvío a la API), `Dockerfile`, `requirements.txt` y `.dockerignore` |
-| `tests/test_logica_pdf.py` y `tests/test_interfaz.py` | La API responde con el RAG sobre PDF y deja su traza; la interfaz reenvía con el código en la cabecera y no inserta texto ajeno |
+| `tests/test_logica.py` y `tests/test_interfaz.py` | La API responde con el RAG del orientador y deja su traza; la interfaz reenvía con el código en la cabecera y no inserta texto ajeno |
 | `.env.example` | Plantilla de variables de Compose (`API_KEY`, `POSTGRES_*`), sin valores secretos |
-| `docs/bono_30.pdf` | PDF de ejemplo (Bono $30 mil por hijo) para la carga a la base vectorial; Compose lo monta en la API como solo lectura |
-| `indice_pdf/` y `logs/` | Índice vectorial de los PDF y trazas de las consultas; se generan al usar el módulo; están en `.gitignore` |
+| `corpus/` | Base de conocimiento: un `.txt` por tema, una sección `## ` por trámite o beneficio |
+| `indice_orientador/` y `logs/` | Índice vectorial del corpus (colección `corpus_orientador`) y trazas de las consultas; se generan al usar el módulo; están en `.gitignore` |
 | `docs/docker-compose-orientador.png` | Captura de `docker compose ps` con los servicios sanos |
 
 ## Límites
