@@ -83,18 +83,22 @@ def guardar_consulta(sesion, codigo, pregunta, respuesta, fuentes, trace_id=None
     return True
 
 
-# Memoria de la conversacion: las ultimas n consultas, de la mas antigua a la mas nueva, como (pregunta, respuesta).
-# ponytail: ventana fija de turnos; si las conversaciones se alargan, resumir las antiguas en vez de cortarlas.
+# Memoria de la conversacion, de la mas antigua a la mas nueva, como (pregunta, respuesta). Las ultimas n van
+# completas; las ANTERIORES previas se condensan a lo que dijo la persona (respuesta vacia): ahi estan los datos
+# de su caso (ingreso, cargas, comuna) y son mucho mas cortas que las respuestas, que eran sobre otra pregunta.
+# ponytail: condensa sin llamar al modelo; un resumen con el modelo cuesta una llamada por consulta.
 TURNOS = 4
+ANTERIORES = 6
 
 
-def ultimos_turnos(sesion, codigo, n=TURNOS):
+def ultimos_turnos(sesion, codigo, n=TURNOS, anteriores=ANTERIORES):
     historial = _buscar(sesion, codigo)
     if historial is None:
         return []
     filas = sesion.scalars(select(Consulta).where(Consulta.historial_id == historial.id)
-                           .order_by(Consulta.id.desc()).limit(n))
-    return [(c.pregunta, c.respuesta) for c in reversed(list(filas))]
+                           .order_by(Consulta.id.desc()).limit(n + anteriores))
+    turnos = [(c.pregunta, c.respuesta) for c in reversed(list(filas))]
+    return [(p, "") for p, _ in turnos[:-n]] + turnos[-n:]
 
 
 # None si el codigo no existe

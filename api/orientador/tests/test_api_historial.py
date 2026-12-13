@@ -120,11 +120,13 @@ def test_sin_base_la_consulta_se_responde_igual_y_avisa_que_no_se_guardo(sin_bas
 
 def test_la_consulta_recibe_como_memoria_las_ultimas_consultas_de_su_historial(cliente, monkeypatch):
     llave = crear(cliente)
-    for n in range(6):
+    for n in range(12):
         cliente.post("/consultas", json={"pregunta": f"pregunta {n}"}, headers=llave)
     recibidos = []
     monkeypatch.setattr(logica, "responder", lambda pregunta, turnos=None: recibidos.append(turnos) or ("ok", [], "t", "tramite"))
     cliente.post("/consultas", json={"pregunta": "¿y si gano 900 mil?"}, headers=llave)
     cliente.post("/consultas", json={"pregunta": "sin codigo, sin memoria"})
-    assert [p for p, _ in recibidos[0]] == ["pregunta 2", "pregunta 3", "pregunta 4", "pregunta 5"]  # las 4 ultimas, en orden
-    assert recibidos[0][0][1] == "Pide 65 anos [1]." and recibidos[1] == []
+    # las 10 ultimas, en orden: las 6 mas antiguas solo con lo que dijo la persona, las 4 ultimas completas
+    assert [p for p, _ in recibidos[0]] == [f"pregunta {n}" for n in range(2, 12)]
+    assert [r for _, r in recibidos[0][:6]] == [""] * 6
+    assert {r for _, r in recibidos[0][6:]} == {"Pide 65 anos [1]."} and recibidos[1] == []
