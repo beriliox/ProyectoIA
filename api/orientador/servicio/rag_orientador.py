@@ -20,6 +20,7 @@ from langchain_core.runnables import RunnableBranch, RunnableLambda
 from pydantic import BaseModel, Field, ValidationError
 
 from .documentos import id_chunk
+from .fundamentacion import filtra_datos_internos, problemas_de_respaldo
 from .trazas import Traza, huella
 
 load_dotenv()  # primero el .env de api/orientador y luego el de la raiz; ninguno pisa lo ya definido
@@ -367,7 +368,7 @@ def _ruta_rag(e):  # tramite y reclamo: el mismo RAG, el reclamo con una instruc
     salida, texto, sin_info = generar(modelo, mensajes)
     t.evento("generacion", ruta="rag", modelo=getattr(modelo, "model", type(modelo).__name__), estructurada=sin_info is not None,
              latencia_ms=round((time.perf_counter() - inicio) * 1000), **_uso(salida))
-    return _cerrar(t, texto or SIN_RESPUESTA, limpios, sin_info)
+    return _cerrar(t, texto or SIN_RESPUESTA, limpios, sin_info, apoyo=[e["pregunta"]])
 
 
 def _ruta_agente(e):
@@ -396,7 +397,7 @@ def _ruta_agente(e):
     iniciales = buscar_en_corpus(e["pregunta"])
     mensajes = [SystemMessage(content=AGENTE),
                 HumanMessage(content=f"Fragmentos del corpus:\n{iniciales}\n\nPregunta: {e['pregunta']}")]
-    texto = ""
+    texto, calculos = "", []
     for paso in range(1, PASOS_AGENTE + 1):
         inicio = time.perf_counter()
         salida = (calcula if paso == 1 else agente).invoke(mensajes)
@@ -408,10 +409,11 @@ def _ruta_agente(e):
         if not llamadas:
             texto = salida.text.strip()
             break
-        mensajes = [*mensajes, salida, *(ToolMessage(content=_ejecutar(herramientas, ll), tool_call_id=ll["id"])
-                                         for ll in llamadas)]
+        obtenidos = [ToolMessage(content=_ejecutar(herramientas, ll), tool_call_id=ll["id"]) for ll in llamadas]
+        calculos += [m.content for m in obtenidos]
+        mensajes = [*mensajes, salida, *obtenidos]
     # Sin texto: agoto los pasos pidiendo herramientas. No se devuelve un calculo a medias
-    return _cerrar(t, texto or SIN_RESPUESTA, documentos)
+    return _cerrar(t, texto or SIN_RESPUESTA, documentos, apoyo=[e["pregunta"], *calculos])
 
 
 RUTAS = RunnableBranch(
@@ -442,8 +444,16 @@ def _recuperar(t, indice, consulta, k, umbral):
 
 # Fuentes: solo los fragmentos que la respuesta cita. Si dice que no tiene la informacion, no respalda nada
 # sin_info: lo que marco el modelo; None (agente, o salida no estructurada) lo deduce de la primera frase.
-def _cerrar(t, texto, documentos, sin_info=None):
+# apoyo: lo que, ademas de los fragmentos, respalda cifras (la pregunta y los calculos). None: la ruta no usa fuentes.
+def _cerrar(t, texto, documentos, sin_info=None, apoyo=None):
     texto = texto.replace("*", "")  # el modelo usa negritas y cursivas de markdown aunque se le pida texto simple
+    problemas = ["fuga_interna"] if filtra_datos_internos(texto, (SISTEMA, AGENTE, CONVERSACION, CLASIFICAR)) else []
+    if apoyo is not None:
+        fragmentos = [f"{d.metadata['fuente']} {d.page_content}" for d in documentos]
+        problemas += problemas_de_respaldo(texto, [*fragmentos, *apoyo])
+    if problemas:  # solo los codigos: el texto podria traer el dato filtrado
+        t.evento("respuesta_bloqueada", problemas=problemas)
+        return _terminar(t, "sin_respaldo", SIN_RESPUESTA, [])
     citadas = sorted({int(n) for g in re.findall(r"\[([\d,\s]+)\]", texto) for n in re.findall(r"\d+", g)
                       if 0 < int(n) <= len(documentos)})
     if sin_info is None:

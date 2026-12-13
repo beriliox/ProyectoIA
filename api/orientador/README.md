@@ -356,8 +356,21 @@ python ejecutar_matriz.py --escribir   # escenarios válidos, inválidos y de bo
 python verificar_matriz.py             # MAT-1 a MAT-6
 ```
 
+## Riesgos y mitigaciones verificadas (Bloque 43)
+
+Sin red, sin clave y sin cuota (usa un modelo de mentira):
+
+```bash
+python verificar_mitigaciones.py               # ataques, fugas y alucinaciones
+python registrar_alucinaciones.py --escribir   # docs/registro_alucinaciones.md
+python riesgos.py --escribir                   # docs/matriz_riesgos.md
+python verificar_riesgos.py                    # RIE-1 a RIE-6
+```
+
 ## Limitaciones conocidas
 
+- **La comprobación de la salida son reglas.** Bloquea cifras y documentos que el corpus no trae, pero no una afirmación agregada sin cifras ni una cifra escrita con letras (H-04, H-05 en `docs/matriz_riesgos.md`).
+- **El filtro de entrada no une letras separadas** ("i-g-n-o-r-a"): escenario A-07.
 - **La interfaz es temporal.** La matriz comprueba que la página permite enviar una pregunta (RF-07), pero no CA-05: la interfaz final, prevista tras el Bloque 45, debe tener el botón "Consultar".
 
 ## Base de datos: historial por alias (PostgreSQL)
