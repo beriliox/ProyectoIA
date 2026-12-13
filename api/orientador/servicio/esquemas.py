@@ -56,6 +56,11 @@ class Seccion(BaseModel):
     fuente: str = Field(description="Archivo, seccion, lineas y direccion oficial si la tiene.")
 
 
+class Fuente(BaseModel):
+    fuente: str = Field(description="Archivo, numero y titulo de la seccion, como aparece en la cita.")
+    texto: str = Field(description="Texto de la seccion del corpus.")
+
+
 class CampoInvalido(BaseModel):
     campo: str = Field(description="Campo que no cumple la regla.")
     problema: str = Field(description="Regla que incumple.")

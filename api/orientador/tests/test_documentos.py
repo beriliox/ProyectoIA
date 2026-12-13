@@ -147,3 +147,11 @@ def test_si_un_embedding_falla_no_se_borran_los_huerfanos(tmp_path, monkeypatch)
     with pytest.raises(RuntimeError):
         documentos.indexar_carpeta(corpus, tmp_path / "indice", FALSOS)
     assert origenes(documentos.abrir_indice(tmp_path / "indice", FALSOS)) == ["a.txt", "b.txt"]
+
+
+def test_buscar_fuente_solo_lee_secciones_del_corpus():
+    from api.orientador.servicio.documentos import buscar_fuente
+
+    assert buscar_fuente("fonasa.txt", 1)["fuente"].startswith("fonasa.txt, sección 1. ")
+    assert buscar_fuente("fonasa.txt", 999) is None
+    assert buscar_fuente("../requirements.txt", 1) is None  # nada fuera de la carpeta del corpus

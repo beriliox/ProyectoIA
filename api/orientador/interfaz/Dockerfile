@@ -1,3 +1,12 @@
+# 1. Compilar la pagina de React
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web/ .
+RUN npm run build
+
+# 2. Servirla junto con el reenvio a la API
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -9,6 +18,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py .
+COPY --from=web /web/dist ./web/dist
 
 RUN useradd --create-home --uid 10001 app
 USER app

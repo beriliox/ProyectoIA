@@ -7,9 +7,10 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Path
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from . import bd, historial, logica
+from . import bd, documentos, historial, logica
 from .errores import error, registrar
-from .esquemas import Consulta, ErrorRespuesta, HistorialCreado, HistorialVisto, NuevoHistorial, Respuesta, Seccion
+from .esquemas import (Consulta, ErrorRespuesta, Fuente, HistorialCreado, HistorialVisto, NuevoHistorial, Respuesta,
+                       Seccion)
 
 logger = logging.getLogger("orientador")
 
@@ -142,3 +143,21 @@ def consultar_seccion(
     if seccion is None:
         raise HTTPException(404, f"No existe la seccion {codigo}.")
     return seccion
+
+
+@app.get(
+    "/fuentes/{archivo}/{numero}",
+    response_model=Fuente,
+    tags=["fuentes"],
+    summary="Leer la seccion del corpus que cita una respuesta",
+    responses={404: NO_ENCONTRADO, 422: INVALIDA, 500: INTERNO},
+)
+def consultar_fuente(
+    archivo: Annotated[str, Path(pattern=r"^[\w-]+\.txt$", description="Archivo citado.", examples=["fonasa.txt"])],
+    numero: Annotated[int, Path(ge=1, description="Numero de la seccion citada.", examples=[1])],
+):
+    """Corresponde a una cita como "[1] fonasa.txt, sección 1. Tramos de Fonasa"."""
+    fuente = documentos.buscar_fuente(archivo, numero)
+    if fuente is None:
+        raise HTTPException(404, f"No existe la seccion {numero} de {archivo}.")
+    return fuente

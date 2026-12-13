@@ -91,10 +91,11 @@ def test_sin_api_responde_502(monkeypatch, cliente):
     assert r.status_code == 502 and r.json()["codigo"] == "api_no_disponible"
 
 
-def test_la_pagina_no_inserta_texto_ajeno_con_innerhtml():
-    assert "innerHTML" not in interfaz.PAGINA and "insertAdjacentHTML" not in interfaz.PAGINA
+def test_la_fuente_citada_se_pide_a_la_api(api, cliente):
+    cliente.get("/fuentes/fonasa.txt/1")
+    assert (api["metodo"], api["url"].endswith("/fuentes/fonasa.txt/1")) == ("GET", True)
 
 
-def test_la_pagina_pide_consentimiento_y_muestra_el_codigo_una_vez():
-    pagina = TestClient(interfaz.app).get("/").text
-    assert 'id="consentimiento"' in pagina and "no se vuelve a mostrar" in pagina
+def test_la_pagina_no_inserta_texto_ajeno_como_html():
+    codigo = "".join(p.read_text(encoding="utf-8") for p in (ruta.parent / "web" / "src").rglob("*.tsx"))
+    assert codigo and "innerHTML" not in codigo and "dangerouslySetInnerHTML" not in codigo

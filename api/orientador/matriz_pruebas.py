@@ -15,10 +15,10 @@ MATRIZ = [
      "peticion": {"metodo": "POST", "ruta": "/consultas", "json": {"pregunta": "¿Cómo saco el pasaporte?"}},
      "esperado": {"estado": 200, "contiene": ['"fuentes":[]']},
      "cubre": ["RF-03", "CA-03"]},
-    # CA-05 (boton "Consultar") no se exige aqui: la interfaz es temporal y se comprobara en la final
-    {"id": "MP-03", "tipo": "valido", "escenario": "la pagina web permite escribir y enviar una pregunta",
+    # La pagina se arma en el navegador: el boton "Consultar" y las fuentes (CA-05) se prueban en interfaz/web (npm test)
+    {"id": "MP-03", "tipo": "valido", "escenario": "la pagina web de React se entrega",
      "peticion": {"metodo": "GET", "ruta": INTERFAZ + "/"},
-     "esperado": {"estado": 200, "contiene": ['id="q"', 'id="preguntar"']},
+     "esperado": {"estado": 200, "contiene": ['id="root"', 'lang="es"']},
      "cubre": ["RF-07"]},
     {"id": "MP-04", "tipo": "invalido", "escenario": "cuerpo sin el campo pregunta",
      "peticion": {"metodo": "POST", "ruta": "/consultas", "json": {}},

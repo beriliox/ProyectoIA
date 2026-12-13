@@ -1,0 +1,17 @@
+:root { color-scheme: light dark; --borde: #8886; --acento: #0b5cad; }
+@media (prefers-color-scheme: dark) { :root { --acento: #7cb7ff; } }
+body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 0; }
+main { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+section { border: 1px solid var(--borde); border-radius: 8px; padding: 0 1rem 1rem; margin: 1.5rem 0; }
+form { margin: 1rem 0; }
+label { display: block; }
+input:not([type=checkbox]) { display: block; width: 100%; box-sizing: border-box; padding: .5rem; margin: .25rem 0 .75rem; font: inherit; }
+.casilla { display: flex; gap: .5rem; align-items: baseline; margin-bottom: .5rem; }
+button { padding: .4rem .9rem; margin: 0 .25rem .25rem 0; font: inherit; }
+button.enlace { background: none; border: 0; padding: 0; color: var(--acento); text-decoration: underline; cursor: pointer; text-align: left; }
+.respuesta, .seccion { white-space: pre-wrap; overflow-wrap: anywhere; }
+.seccion { border-left: 4px solid var(--borde); padding-left: 1rem; }
+.aviso { border-left: 4px solid #d9a400; padding: .25rem 1rem; }
+.codigo { font: bold 1.4rem monospace; letter-spacing: .1em; user-select: all; }
+.error { color: #c0392b; }
+article { border-top: 1px solid var(--borde); padding: .5rem 0; }

@@ -28,6 +28,15 @@ def leer_txt(ruta):
     return documentos
 
 
+# La seccion que cita una respuesta, o None. No usa el modelo ni el indice
+def buscar_fuente(archivo, numero, corpus=CORPUS):
+    ruta = Path(corpus) / Path(archivo).name  # solo archivos de la carpeta del corpus
+    for documento in leer_txt(ruta) if ruta.is_file() else []:
+        if documento.metadata["fuente"].startswith(f"{ruta.name}, sección {numero}. "):
+            return {"fuente": documento.metadata["fuente"], "texto": documento.page_content}
+    return None
+
+
 def leer_chunks(ruta):
     return leer_txt(ruta)
 

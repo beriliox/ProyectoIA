@@ -8,6 +8,7 @@ Operaciones (documentación interactiva en `/docs`):
 - `POST /consultas`: recibe `{"pregunta": "..."}` (3 a 500 caracteres) y devuelve `respuesta`, `fuentes`, `ruta` y `trace_id`.
 - `POST /historiales`, `GET /historial`, `DELETE /historial`: historial con alias, consentimiento y un código.
 - `GET /secciones/{codigo}`: una sección publicada, como `sec_12`.
+- `GET /fuentes/{archivo}/{numero}`: la sección del corpus que cita una respuesta.
 
 Cada operación, con ejemplos y errores, está en `docs/api.md`.
 
@@ -18,6 +19,7 @@ Cada operación, con ejemplos y errores, está en `docs/api.md`.
 - Los puertos 8001, 8081 y 5433 libres (y el 8000 si arrancas sin Docker).
 - Para las pruebas o arrancar sin Docker: Python 3.14, la misma versión de la imagen.
 - Una clave de la API de Gemini. Las pruebas no la necesitan.
+- Solo para cambiar la interfaz: Node 22.12 o superior.
 
 ## Instalación para desarrollo
 
@@ -81,7 +83,7 @@ Queda en http://127.0.0.1:8000/docs.
 
 1. `docker compose ps` muestra `db`, `api` e `interfaz` en `healthy`.
 2. `curl -s http://127.0.0.1:8001/salud` responde `{"estado":"ok"}`.
-3. En http://127.0.0.1:8081 pregunta "Gano 600 mil pesos, ¿en qué tramo de Fonasa estoy?": debe responder tramo C y citar `corpus/fonasa.txt`.
+3. En http://127.0.0.1:8081 consulta "Gano 600 mil pesos, ¿en qué tramo de Fonasa estoy?": debe responder tramo C y citar `corpus/fonasa.txt`.
 4. Sin Docker ni clave: `curl -s http://127.0.0.1:8000/secciones/sec_12` devuelve la sección sobre la Pensión Garantizada Universal.
 
 Para detener, desde `api/orientador/`: `docker compose down` (con `-v` borra además la base y el índice).
@@ -93,6 +95,15 @@ Desde la raíz, con el entorno activado. No usan clave ni cuota:
 ```bash
 python -m pytest -q api/orientador/tests
 ```
+
+Pruebas de la interfaz (React), desde `api/orientador/interfaz/web/`:
+
+```bash
+npm ci
+npm test
+```
+
+Para cambiar la página con recarga automática, con la solución levantada: `npm run dev` y abre http://localhost:5173.
 
 Comprobaciones de cada entrega, desde `api/orientador/`:
 
@@ -128,7 +139,6 @@ Cada una está en `docs/limitaciones.md`, con su origen, su efecto y lo que se d
 - **LIM-02. No detecta una afirmación sin cifras agregada** a una respuesta correcta.
 - **LIM-03. No detecta una cifra escrita con letras.**
 - **LIM-04. No responde si se agota la cuota diaria del modelo.**
-- **Pendiente:** la interfaz es temporal; su botón dice "Preguntar" y la ficha pide "Consultar".
 - Las respuestas varían entre ejecuciones porque el modelo es probabilístico.
 
 ## Estructura del repositorio
@@ -138,7 +148,7 @@ Rutas relativas a `api/orientador/`:
 | Ruta | Contenido |
 |---|---|
 | `servicio/` | La API: rutas, contrato, cadena de respuesta, historial y trazas |
-| `interfaz/` | La página web temporal y su contenedor |
+| `interfaz/` | La página web (React, en `interfaz/web/`), el reenvío a la API y su contenedor |
 | `corpus/` | Los textos que se consultan |
 | `migraciones/` | Versiones de la base de datos |
 | `tests/` | Pruebas sin clave ni cuota |

@@ -38,7 +38,7 @@ Diagrama: docs/diagrama_arquitectura_orientador.png
 - Orquestación: la Orquestación filtra la pregunta, recupera 3 fragmentos y genera con citas; LangGraph pide aprobación humana antes de activar nuevas instrucciones.
 - Exposición: el Servicio FastAPI recibe la pregunta en POST /consultas y devuelve la respuesta con sus fuentes y el trace_id.
 - Empaquetado: el Contenedor Docker reúne el servicio y monta como volumen los datos que deben conservarse; la clave entra al arrancar y no queda en la imagen.
-- Interfaz: la Página web Next.js envía la pregunta al Servicio FastAPI y muestra la respuesta con sus fuentes.
+- Interfaz: la Página web React (Vite) envía la pregunta al Servicio FastAPI y muestra la respuesta con sus fuentes.
 - Historial: PostgreSQL guarda el alias, la huella del código y las consultas con correo y RUT ocultos.
 
 ## 4. Criterios de aceptación

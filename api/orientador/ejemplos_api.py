@@ -15,6 +15,7 @@ def ejemplo(id_, titulo, metodo, ruta, en=None, **extra):
 
 
 SECCION = "/secciones/{codigo}"
+FUENTE = "/fuentes/{archivo}/{numero}"
 EJEMPLOS = [
     ejemplo("E-01", "El servicio está arriba", "GET", "/salud"),
     ejemplo("E-02", "Una pregunta que las fuentes responden", "POST", "/consultas", json=TRAMO),
@@ -38,4 +39,7 @@ EJEMPLOS = [
     ejemplo("E-17", "Leer la sección que respalda una respuesta", "GET", "/secciones/sec_12", SECCION),
     ejemplo("E-18", "Un código bien escrito sin sección", "GET", "/secciones/sec_99", SECCION),
     ejemplo("E-19", "Un código mal formado", "GET", "/secciones/ABC", SECCION),
+    ejemplo("E-20", "Leer la sección que cita una respuesta", "GET", "/fuentes/fonasa.txt/1", FUENTE),
+    ejemplo("E-21", "Una sección que no existe", "GET", "/fuentes/fonasa.txt/99", FUENTE),
+    ejemplo("E-22", "Un archivo mal escrito", "GET", "/fuentes/fonasa/1", FUENTE),
 ]

@@ -637,6 +637,106 @@ Respuesta: estado **422**.
 }
 ```
 
+## GET /fuentes/{archivo}/{numero}
+
+Leer la seccion del corpus que cita una respuesta.
+
+Corresponde a una cita como "[1] fonasa.txt, sección 1. Tramos de Fonasa".
+
+**Parámetros**
+
+| Nombre | Dónde va | ¿Obligatorio? | Regla |
+|---|---|---|---|
+| `archivo` | ruta | sí | formato `^[\w-]+\.txt$` |
+| `numero` | ruta | sí | sin restricción |
+
+**Respuestas**
+
+| Estado | Significado |
+|---|---|
+| 200 | Respuesta correcta. |
+| 404 | La seccion no existe. |
+| 422 | Entrada invalida. |
+| 500 | Error interno. |
+
+**Campos de la respuesta correcta**
+
+| Campo | Significado |
+|---|---|
+| `fuente` | Archivo, numero y titulo de la seccion, como aparece en la cita. |
+| `texto` | Texto de la seccion del corpus. |
+
+**Ejemplos**
+
+### E-20. Leer la sección que cita una respuesta
+
+```bash
+curl -s -X GET http://127.0.0.1:8001/fuentes/fonasa.txt/1
+```
+
+En Windows PowerShell, o si prefieres Python:
+
+```bash
+python -c "import httpx; r = httpx.request('GET', 'http://127.0.0.1:8001/fuentes/fonasa.txt/1', timeout=60); print(r.status_code, r.json())"
+```
+
+Respuesta: estado **200**.
+
+```json
+{
+  "fuente": "fonasa.txt, sección 1. Tramos de Fonasa",
+  "texto": "TEMA: Fonasa\n## Tramos de Fonasa\nFUENTE: https://www.fonasa.gob.cl/tramos/\nORGANISMO: Fonasa\nVIGENCIA: 1 de mayo de 2026\nESTADO: Vigente\nQUÉ ES: Clasificación de los beneficiarios de Fonasa en cuatro tramos (A, B, C y D) según su nivel de ingresos imponible mensual, determinando su cobertura financiera y modalidad de atención de salud.\nA QUIÉN LE CORRESPONDE:\n- Edad: No indicado en la fuente\n- Tramo del Registro Social de Hogares: No indicado en la fuente\n- Previsión de salud o de pensiones: Fondo Nacional de Salud (Fonasa)\n- Otros requisitos: Tramo A: personas carentes de recursos y causantes de subsidio familiar (Ley 18.020). Tramo B: ingreso imponible mensual menor o igual a $553.553. Tramo C: ingreso imponible mensual entre $553.554 y $808.187 (con 3 o más cargas pasa a Tramo B). Tramo D: ingreso imponible mensual mayor a $808.188 (con 3 o más cargas pasa a Tramo C).\nMONTO: Gratuidad (Copago Cero) en atenciones de salud en la Red Pública (Modalidad de Atención Institucional - MAI) para todos los tramos. En Modalidad Libre Elección (MLE), tramos B, C y D pagan el valor del bono según el prestador.\nPLAZOS: No indicado en la fuente\nCÓMO SE ACCEDE:\n1. No indicado en la fuente\nDOCUMENTOS: No indicado en la fuente\nCANAL: En línea en fonasa.gob.cl\nEXCLUSIONES: El Tramo A no tiene acceso a comprar bonos de atención de salud en establecimientos privados en convenio con Fonasa (Modalidad Libre Elección).\nNOTA DE REVISIÓN: Ninguna."
+}
+```
+
+### E-21. Una sección que no existe
+
+```bash
+curl -s -X GET http://127.0.0.1:8001/fuentes/fonasa.txt/99
+```
+
+En Windows PowerShell, o si prefieres Python:
+
+```bash
+python -c "import httpx; r = httpx.request('GET', 'http://127.0.0.1:8001/fuentes/fonasa.txt/99', timeout=60); print(r.status_code, r.json())"
+```
+
+Respuesta: estado **404**.
+
+```json
+{
+  "codigo": "no_encontrado",
+  "mensaje": "No existe la seccion 99 de fonasa.txt."
+}
+```
+
+### E-22. Un archivo mal escrito
+
+```bash
+curl -s -X GET http://127.0.0.1:8001/fuentes/fonasa/1
+```
+
+En Windows PowerShell, o si prefieres Python:
+
+```bash
+python -c "import httpx; r = httpx.request('GET', 'http://127.0.0.1:8001/fuentes/fonasa/1', timeout=60); print(r.status_code, r.json())"
+```
+
+Respuesta: estado **422**.
+
+```json
+{
+  "codigo": "entrada_invalida",
+  "mensaje": "La peticion no cumple el formato esperado.",
+  "campos": [
+    {
+      "campo": "archivo",
+      "problema": "String should match pattern '^[\\w-]+\\.txt$'"
+    }
+  ]
+}
+```
+
 ## Formato de los errores
 
 **Todos los errores tienen la misma forma**
