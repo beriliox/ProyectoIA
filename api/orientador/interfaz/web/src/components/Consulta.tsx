@@ -36,6 +36,12 @@ export function Consulta({ codigo }: { codigo: string | null }) {
         {resultado?.ok && (
           <>
             <p className="respuesta">{resultado.datos.respuesta}</p>
+            {resultado.datos.herramientas?.map((h) => (
+              <div key={h.herramienta + h.resultado} className="herramienta">
+                Herramienta ejecutada: <code>{h.herramienta}</code>
+                <p className="respuesta">{h.resultado}</p>
+              </div>
+            ))}
             {resultado.datos.fuentes.length > 0 && (
               <>
                 <h3>Fuentes</h3>

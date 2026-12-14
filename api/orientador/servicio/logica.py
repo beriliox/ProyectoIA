@@ -77,10 +77,10 @@ def _responder_orientador(pregunta, turnos=None):
     indice, modelo = _recursos()
     resultado = rag_orientador.responder(pregunta, indice, modelo, turnos=turnos)
     return (resultado.respuesta, [f"[{n}] {fuente}" for n, fuente in resultado.fuentes], resultado.trace_id,
-            resultado.ruta)
+            resultado.ruta, resultado.calculos)
 
 
-# Devuelve (texto, fuentes citadas, trace_id, ruta). turnos: [(pregunta, respuesta)] previos del historial, como memoria.
+# Devuelve (texto, fuentes citadas, trace_id, ruta[, calculos]). turnos: [(pregunta, respuesta)] previos del historial, como memoria.
 # ponytail: el RAG del Gate 2 no usa memoria (no se modifica); solo el del orientador reformula con los turnos.
 def responder(pregunta, turnos=None):
     if os.getenv("RAG_ORIGEN", "orientador") == "gate2":

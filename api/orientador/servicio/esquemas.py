@@ -15,6 +15,11 @@ class Consulta(BaseModel):
     )
 
 
+class Calculo(BaseModel):
+    herramienta: str = Field(description="Nombre de la herramienta de calculo que se ejecuto.")
+    resultado: str = Field(description="Lo que devolvio, o los datos que uso.")
+
+
 class Respuesta(BaseModel):
     respuesta: str = Field(description="Orientacion, con citas numeradas como [1].")
     fuentes: list[str] = Field(description="Fuentes citadas; vacia si no hay informacion.")
@@ -22,6 +27,8 @@ class Respuesta(BaseModel):
     ruta: str | None = Field(default=None, description="Ruta que tomo la consulta: tramite, calculo, reclamo, "
                              "conversacion o fuera_de_tema. Se omite si se bloqueo antes de clasificarla o con el "
                              "RAG del Gate 2.")
+    herramientas: list[Calculo] | None = Field(default=None, description="Herramientas de calculo usadas; se omite "
+                                              "si no hubo calculo.")
     guardada: bool | None = Field(default=None, description="Solo si se envio un codigo de historial: si quedo guardada.")
 
 

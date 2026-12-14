@@ -82,3 +82,12 @@ test('ver y borrar el historial', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Borrar mis consultas' }))
   expect(await screen.findByText('Todavía no hay consultas guardadas.')).toBeInTheDocument()
 })
+
+test('muestra qué herramienta de cálculo se ejecutó y lo que devolvió', async () => {
+  const herramientas = [{ herramienta: 'calcular_tramo_fonasa', resultado: 'Tramo B con 4 cargas.' }]
+  servicio({ 'GET /preguntar': [200, { respuesta: 'Te corresponde el Tramo B.', fuentes: [], herramientas }] })
+  render(<App />)
+  await preguntar('¿mi tramo?')
+  expect(await screen.findByText('calcular_tramo_fonasa')).toBeInTheDocument()
+  expect(screen.getByText('Tramo B con 4 cargas.')).toBeInTheDocument()
+})

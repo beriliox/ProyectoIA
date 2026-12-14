@@ -12,6 +12,7 @@ export interface Respuesta {
   respuesta: string
   fuentes: string[]
   ruta?: string
+  herramientas?: { herramienta: string; resultado: string }[]
   guardada?: boolean
 }
 export type Resultado<T> = { ok: true; datos: T } | { ok: false; estado: number; mensaje: string }

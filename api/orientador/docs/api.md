@@ -75,6 +75,7 @@ Devuelve la orientacion, las fuentes que cita y el trace_id. Con un codigo de hi
 | `fuentes` | Fuentes citadas; vacia si no hay informacion. |
 | `trace_id` | Identificador para seguir la consulta en los registros. |
 | `ruta` | Ruta que tomo la consulta: tramite, calculo, reclamo, conversacion o fuera_de_tema. Se omite si se bloqueo antes de clasificarla o con el RAG del Gate 2. |
+| `herramientas` | Herramientas de calculo usadas; se omite si no hubo calculo. |
 | `guardada` | Solo si se envio un codigo de historial: si quedo guardada. |
 
 **Ejemplos**

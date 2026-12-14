@@ -161,6 +161,7 @@ class Resultado:
     trace_id: str
     eventos: list = field(default_factory=list)
     ruta: str | None = None  # tramite | calculo | reclamo | conversacion | fuera_de_tema; None si se bloqueo antes
+    calculos: list = field(default_factory=list)  # [{herramienta, resultado}] de calculo usadas
 
     def completa(self):
         referencias = "\n".join(f"[{n}] {f}" for n, f in self.fuentes)
@@ -396,7 +397,18 @@ def _ruta_rsh(e):
         return _terminar(t, "sin_contexto", SIN_RESPUESTA, [])
     regla = buscar_fuente("rsh.txt", 7)  # la seccion que describe el calculo, para citarla
     documentos = [Document(page_content=regla["texto"], metadata={"fuente": regla["fuente"]})] if regla else []
-    return _cerrar(t, resultado + (" [1]" if documentos else ""), documentos, apoyo=[e["pregunta"], resultado])
+    final = _cerrar(t, resultado + (" [1]" if documentos else ""), documentos, apoyo=[e["pregunta"], resultado])
+    datos = llamadas[0]["args"]
+    return _con_calculos(final, [{"herramienta": calcular.name, "resultado":
+                                  f"Datos usados: {', '.join(f'{k.replace(chr(95), chr(32))} {v}' for k, v in datos.items())}."}])
+
+
+# Solo acompanan una respuesta que se entrega: si se bloqueo, tampoco se muestra el calculo
+def _con_calculos(resultado, calculos):
+    if resultado.estado == "ok":
+        resultado.calculos = calculos
+    return resultado
+
 
 def _ruta_agente(e):
     from langchain_core.tools import StructuredTool
@@ -424,7 +436,7 @@ def _ruta_agente(e):
     iniciales = buscar_en_corpus(e["pregunta"])
     mensajes = [SystemMessage(content=AGENTE),
                 HumanMessage(content=f"Fragmentos del corpus:\n{iniciales}\n\nPregunta: {e['pregunta']}")]
-    texto, calculos = "", []
+    texto, calculos, usos = "", [], []
     for paso in range(1, PASOS_AGENTE + 1):
         inicio = time.perf_counter()
         salida = (calcula if paso == 1 else agente).invoke(mensajes)
@@ -438,9 +450,12 @@ def _ruta_agente(e):
             break
         obtenidos = [ToolMessage(content=_ejecutar(herramientas, ll), tool_call_id=ll["id"]) for ll in llamadas]
         calculos += [m.content for m in obtenidos]
+        usos += [{"herramienta": ll["name"], "resultado": HERRAMIENTAS[ll["name"]].invoke(ll["args"])}
+                 for ll, m in zip(llamadas, obtenidos)
+                 if ll["name"] in HERRAMIENTAS and m.content.startswith("Resultado del calculo")]
         mensajes = [*mensajes, salida, *obtenidos]
     # Sin texto: agoto los pasos pidiendo herramientas. No se devuelve un calculo a medias
-    return _cerrar(t, texto or SIN_RESPUESTA, documentos, apoyo=[e["pregunta"], *calculos])
+    return _con_calculos(_cerrar(t, texto or SIN_RESPUESTA, documentos, apoyo=[e["pregunta"], *calculos]), usos)
 
 
 RUTAS = RunnableBranch(

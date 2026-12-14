@@ -11,6 +11,7 @@ button { padding: .4rem .9rem; margin: 0 .25rem .25rem 0; font: inherit; }
 button.enlace { background: none; border: 0; padding: 0; color: var(--acento); text-decoration: underline; cursor: pointer; text-align: left; }
 .respuesta, .seccion { white-space: pre-wrap; overflow-wrap: anywhere; }
 .seccion { border-left: 4px solid var(--borde); padding-left: 1rem; }
+.herramienta { border: 1px dashed var(--borde); border-radius: 6px; padding: .5rem 1rem; margin: 1rem 0; }
 .aviso { border-left: 4px solid #d9a400; padding: .25rem 1rem; }
 .codigo { font: bold 1.4rem monospace; letter-spacing: .1em; user-select: all; }
 .error { color: #c0392b; }

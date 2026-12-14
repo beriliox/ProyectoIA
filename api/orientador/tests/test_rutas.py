@@ -248,4 +248,13 @@ def test_el_calculo_del_registro_social_muestra_el_resultado_y_no_usa_los_tramos
     r = rag_orientador.responder("Gano 600 mil y somos 4, ¿qué tramo del RSH me corresponde?", indice, Extractor(),
                                  traza=traza(tmp_path))
     assert r.ruta == "calculo" and "$227.357" in r.respuesta and "Fonasa" not in r.respuesta
+    assert r.calculos[0]["herramienta"] == "calcular_ingreso_corregido_rsh"
     assert r.fuentes[0][1].startswith("rsh.txt, sección 7.")
+
+
+def test_el_agente_informa_la_herramienta_de_calculo_que_uso(indice, tmp_path, monkeypatch):
+    ruta(monkeypatch, "calculo")
+    modelo = ModeloGuion(pide("calcular_tramo_fonasa", {"ingreso_mensual": 600000, "cargas": 4}), "Tramo B [1].")
+    r = rag_orientador.responder("Gano 600 mil con 4 cargas, ¿qué tramo?", indice, modelo, traza=traza(tmp_path))
+    assert [c["herramienta"] for c in r.calculos] == ["calcular_tramo_fonasa"]
+    assert r.calculos[0]["resultado"].startswith("Tramo B ")
