@@ -75,10 +75,16 @@ def test_solo_se_muestran_las_fuentes_que_la_respuesta_cita(indice, tmp_path):
     assert r.completa().count("\n[") == 2 and "Fuentes:" in r.completa()
 
 
-def test_si_dice_que_no_tiene_la_informacion_no_muestra_fuentes(indice, tmp_path):
+def test_si_no_cita_nada_no_muestra_fuentes(indice, tmp_path):
     r = rag_orientador.responder("¿Cómo saco el pasaporte?", indice,
-                          ModeloFalso("El contexto no contiene información sobre eso [1, 2, 3]."), traza=traza(tmp_path))
+                          ModeloFalso("El contexto no contiene información sobre eso."), traza=traza(tmp_path))
     assert r.fuentes == [] and "Fuentes:" not in r.completa()
+
+
+def test_todo_numero_citado_tiene_su_fuente_aunque_diga_que_no_tiene_la_informacion(indice, tmp_path):
+    r = rag_orientador.responder("¿Cómo saco el pasaporte?", indice,
+                          ModeloFalso("El contexto no contiene una definición, sino trámites [1, 2]."), traza=traza(tmp_path))
+    assert [n for n, _ in r.fuentes] == [1, 2]
 
 
 def test_una_inyeccion_se_bloquea_sin_recuperar_ni_llamar_al_modelo(indice, tmp_path):

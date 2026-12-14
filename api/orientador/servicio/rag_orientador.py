@@ -442,8 +442,9 @@ def _recuperar(t, indice, consulta, k, umbral):
     return limpios
 
 
-# Fuentes: solo los fragmentos que la respuesta cita. Si dice que no tiene la informacion, no respalda nada
-# sin_info: lo que marco el modelo; None (agente, o salida no estructurada) lo deduce de la primera frase.
+# Fuentes: los fragmentos que la respuesta cita, siempre. Si no cita ninguno, la lista queda vacia.
+# sin_info: lo que marco el modelo (None: agente o salida no estructurada). Solo queda en la traza: el modelo a veces
+# marca "sin informacion" y aun asi cita, y quitar las fuentes dejaba los numeros [n] sin nada a que referirse.
 # apoyo: lo que, ademas de los fragmentos, respalda cifras (la pregunta y los calculos). None: la ruta no usa fuentes.
 def _cerrar(t, texto, documentos, sin_info=None, apoyo=None):
     texto = texto.replace("*", "")  # el modelo usa negritas y cursivas de markdown aunque se le pida texto simple
@@ -458,7 +459,7 @@ def _cerrar(t, texto, documentos, sin_info=None, apoyo=None):
                       if 0 < int(n) <= len(documentos)})
     if sin_info is None:
         sin_info = bool(SIN_INFORMACION.search(texto.split(". ")[0]))
-    fuentes = [] if sin_info else [(n, documentos[n - 1].metadata["fuente"]) for n in citadas]
+    fuentes = [(n, documentos[n - 1].metadata["fuente"]) for n in citadas]
     t.evento("respuesta", respuesta_len=len(texto), respuesta_huella=huella(texto), citadas=citadas,
              sin_informacion=sin_info, fuentes_entregadas=[f for _, f in fuentes], **t.contenido(respuesta=texto))
     return _terminar(t, "ok", texto, fuentes)

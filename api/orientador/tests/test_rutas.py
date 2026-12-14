@@ -194,11 +194,11 @@ def test_una_respuesta_parcial_conserva_sus_fuentes_aunque_empiece_con_no_tengo(
     assert r.fuentes and r.respuesta.startswith("No tengo el plazo")  # la frase sola habria borrado la fuente
 
 
-def test_si_el_modelo_marca_sin_informacion_no_se_entregan_fuentes(indice, tmp_path, monkeypatch):
+def test_la_marca_sin_informacion_no_borra_las_fuentes_citadas(indice, tmp_path, monkeypatch):
     ruta(monkeypatch, "tramite")
-    vacia = rag_orientador.Generada(respuesta="Esa informacion no aparece en las fuentes [1].", sin_informacion=True)
-    r = rag_orientador.responder("¿Algo ajeno?", indice, Generador(vacia), traza=traza(tmp_path))
-    assert r.fuentes == []
+    contradictoria = rag_orientador.Generada(respuesta="No hay definicion, pero si su solicitud [1].", sin_informacion=True)
+    r = rag_orientador.responder("¿Qué es?", indice, Generador(contradictoria), traza=traza(tmp_path))
+    assert r.fuentes
     assert next(e for e in r.eventos if e["evento"] == "generacion")["estructurada"] is True
 
 
