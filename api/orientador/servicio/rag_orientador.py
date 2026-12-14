@@ -15,6 +15,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from typing import Literal
 
+from langchain_core.documents import Document
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableBranch, RunnableLambda
 from pydantic import BaseModel, Field, ValidationError
@@ -371,6 +372,32 @@ def _ruta_rag(e):  # tramite y reclamo: el mismo RAG, el reclamo con una instruc
     return _cerrar(t, texto or SIN_RESPUESTA, limpios, sin_info, apoyo=[e["pregunta"]])
 
 
+PIDE_RSH = re.compile(r"\b(rsh|registro social|calificacion socioeconomica|cse)\b")
+
+
+# El tramo del Registro Social de Hogares no se puede calcular, pero si el ingreso corregido. La respuesta la arma
+# Python: el modelo solo saca los datos de la pregunta, porque al redactar omitia el resultado.
+def _ruta_rsh(e):
+    from .documentos import buscar_fuente
+    from .herramientas import calcular_ingreso_corregido_rsh as calcular
+
+    t = e["t"]
+    inicio = time.perf_counter()
+    salida = e["modelo"].bind_tools([calcular], tool_choice="any").invoke([HumanMessage(content=e["pregunta"])])
+    llamadas = salida.tool_calls or []
+    t.evento("agente_paso", paso=1, herramientas=[ll["name"] for ll in llamadas],
+             latencia_ms=round((time.perf_counter() - inicio) * 1000), **_uso(salida),
+             **t.contenido(argumentos=[ll["args"] for ll in llamadas]))
+    if not llamadas:
+        return _terminar(t, "sin_contexto", SIN_RESPUESTA, [])
+    try:
+        resultado = calcular.invoke(llamadas[0]["args"])
+    except ValidationError:  # un ingreso negativo o texto en vez de numero
+        return _terminar(t, "sin_contexto", SIN_RESPUESTA, [])
+    regla = buscar_fuente("rsh.txt", 7)  # la seccion que describe el calculo, para citarla
+    documentos = [Document(page_content=regla["texto"], metadata={"fuente": regla["fuente"]})] if regla else []
+    return _cerrar(t, resultado + (" [1]" if documentos else ""), documentos, apoyo=[e["pregunta"], resultado])
+
 def _ruta_agente(e):
     from langchain_core.tools import StructuredTool
 
@@ -419,6 +446,8 @@ def _ruta_agente(e):
 RUTAS = RunnableBranch(
     (lambda e: e["categoria"] == "fuera_de_tema", RunnableLambda(_ruta_fuera_de_tema)),
     (lambda e: e["categoria"] == "conversacion", RunnableLambda(_ruta_conversacion)),
+    (lambda e: e["categoria"] == "calculo" and PIDE_RSH.search(normalizar(e["original"]))
+     and "fonasa" not in normalizar(e["original"]), RunnableLambda(_ruta_rsh)),
     (lambda e: e["categoria"] == "calculo", RunnableLambda(_ruta_agente)),
     RunnableLambda(_ruta_rag),  # tramite, reclamo y cualquier categoria desconocida
 )

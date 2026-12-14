@@ -34,3 +34,10 @@ def test_ingreso_por_integrante_divide_y_valida():
     assert texto.startswith("Ingreso por integrante: $300.000 al mes ($1.200.000 entre 4 integrantes)")
     sin_integrantes = {"name": "calcular_ingreso_por_integrante", "args": {"ingreso_hogar": 1000, "integrantes": 0}}
     assert rag_orientador._ejecutar(herramientas.HERRAMIENTAS, sin_integrantes).startswith("No se pudo calcular")
+
+
+def test_el_indice_de_necesidades_reproduce_el_ejemplo_oficial():
+    from api.orientador.servicio.herramientas import indice_necesidades
+
+    assert round(indice_necesidades(3, [35, 38, 8]), 4) == 2.4577  # pagina 14: $1.100.000 -> $447.578
+    assert int(1_100_000 / indice_necesidades(3, [35, 38, 8])) == 447_578

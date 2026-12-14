@@ -232,3 +232,20 @@ def test_una_regla_evita_la_llamada_de_clasificacion(indice, tmp_path, monkeypat
     r = rag_orientador.responder("¡Hola!", indice, ModeloGuion("¡Hola! ¿En qué te ayudo?"), traza=traza(tmp_path))
     evento = next(e for e in r.eventos if e["evento"] == "clasificacion")
     assert r.ruta == "conversacion" and evento["origen"] == "regla" and not evento.get("input_tokens")
+
+
+def test_el_calculo_del_registro_social_muestra_el_resultado_y_no_usa_los_tramos_de_fonasa(indice, tmp_path, monkeypatch):
+    ruta(monkeypatch, "calculo")
+    class Extractor:
+        def bind_tools(self, herramientas, tool_choice):
+            assert [h.name for h in herramientas] == ["calcular_ingreso_corregido_rsh"]
+            return self
+
+        def invoke(self, mensajes):
+            return AIMessage(content="", tool_calls=[{"name": "calcular_ingreso_corregido_rsh", "id": "1",
+                                                      "args": {"ingreso_hogar": 600000, "integrantes": 4}}])
+
+    r = rag_orientador.responder("Gano 600 mil y somos 4, ¿qué tramo del RSH me corresponde?", indice, Extractor(),
+                                 traza=traza(tmp_path))
+    assert r.ruta == "calculo" and "$227.357" in r.respuesta and "Fonasa" not in r.respuesta
+    assert r.fuentes[0][1].startswith("rsh.txt, sección 7.")
